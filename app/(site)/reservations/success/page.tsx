@@ -1,7 +1,5 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import { format } from "date-fns";
-import { pl } from "date-fns/locale";
 import { createClient } from "@/utils/supabase/server";
 import { confirmOnlinePayment } from "@/lib/finance/online-payment";
 import { CalendarClock, CalendarPlus, CheckCircle2, Clock3, Download, Home, ListChecks, XCircle } from "lucide-react";
@@ -161,8 +159,9 @@ export default async function ReservationSuccessPage(props: PageProps) {
 
     const totalPrice = Number(reservation.totalPrice);
     const totalDuration = reservation.services.reduce((acc, s) => acc + s.duration, 0);
-    const formattedDate = format(new Date(reservation.startTime), "EEEE, d MMMM yyyy", { locale: pl });
-    const formattedTime = format(new Date(reservation.startTime), "HH:mm");
+    const start = new Date(reservation.startTime);
+    const formattedDate = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(start);
+    const formattedTime = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" }).format(start);
     const isPendingPayment = reservation.status === "PENDING_PAYMENT";
     const isExpired =
         reservation.status === "CANCELLED" ||

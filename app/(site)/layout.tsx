@@ -6,8 +6,8 @@ import ClientBottomNav, { ClientBottomNavSpacer } from "@/app/components/ClientB
 import { createClient } from "@/utils/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { SERVICE_PROMO_TARGETS } from "@/lib/promotions-shared";
-import { getActiveMembershipPromos } from "@/lib/membership/promotions";
-import { getCurrentVipMembership } from "@/lib/membership/current";
+import { hasVisibleMembershipPromo } from "@/lib/membership/promotions";
+import { blocksNewCheckout, getCurrentVipMembership } from "@/lib/membership/current";
 
 /**
  * Powłoka publicznej witryny salonu: NavBar, treść i stopka.
@@ -42,7 +42,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         },
       })
       .then((c) => c > 0),
-    getActiveMembershipPromos(now).then((p) => p.length > 0).catch(() => false),
+    hasVisibleMembershipPromo(now).catch(() => false),
     authUser ? getCurrentVipMembership(authUser.id, now).catch(() => null) : Promise.resolve(null),
   ]);
 
@@ -53,7 +53,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         isVip={Boolean(databaseUser && vipMembership)}
         unreadNotificationsCount={unreadNotificationsCount}
         hasActiveServicePromo={hasActiveServicePromo}
-        hasActiveMembershipPromo={hasActiveMembershipPromo}
+        hasActiveMembershipPromo={hasActiveMembershipPromo && !blocksNewCheckout(vipMembership)}
       />
       <main className="grow">{children}</main>
       <SiteFooterGate>

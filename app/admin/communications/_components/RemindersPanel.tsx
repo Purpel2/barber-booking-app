@@ -6,6 +6,8 @@ import { Sparkles, Clock } from "lucide-react";
 import { notify } from "@/lib/ui/notify";
 import { triggerRemindersCronAction, updateNotificationRules, type AutomatedReminderRules } from "../actions";
 
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+
 /** Harmonogram automatycznych przypomnień. */
 export function RemindersPanel({ initialRules }: { initialRules: AutomatedReminderRules }) {
     const [reminderRules, setReminderRules] = useState<AutomatedReminderRules>(initialRules);
@@ -218,7 +220,7 @@ export function RemindersPanel({ initialRules }: { initialRules: AutomatedRemind
                         </div>
 
                         <div className="p-3 rounded-lg bg-surface-container text-xs tabular-nums text-on-surface-variant break-all">
-                            curl -X POST https://twoja-domena.pl/api/cron/reminders \<br />
+                            curl -X POST {APP_URL}/api/cron/reminders \<br />
                             &nbsp;&nbsp;-H &quot;Authorization: Bearer &lt;CRON_SECRET&gt;&quot;
                         </div>
                     </div>

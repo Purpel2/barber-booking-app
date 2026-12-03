@@ -25,6 +25,7 @@ export interface AdminUserListItem {
     phone: string;
     avatarUrl?: string | null;
     role: string;
+    isStaff: boolean;
     staffRoleId?: string | null;
     staffRoleName?: string | null;
     staffRoleColor?: string | null;
@@ -56,14 +57,13 @@ export async function getNoShowLimit(): Promise<number> {
 }
 
 /**
- * Pobiera listę zarejestrowanych klientów w salonie z historią No-Show i wskaźnikami.
+ * Pobiera listę wszystkich kont (klienci i personel) z historią No-Show i wskaźnikami.
  */
 export async function getAdminUsers(): Promise<AdminUserListItem[]> {
     await assertPermission("VIEW_CUSTOMERS");
 
     const now = new Date();
     const users = await prisma.user.findMany({
-        where: { role: "USER" },
         include: {
             staffRole: {
                 select: { id: true, name: true, color: true },
@@ -108,6 +108,7 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
             phone,
             avatarUrl: u.avatarUrl,
             role: u.role,
+            isStaff: u.role !== "USER",
             staffRoleId: u.staffRole?.id || null,
             staffRoleName: u.staffRole?.name || null,
             staffRoleColor: u.staffRole?.color || null,
@@ -226,10 +227,11 @@ export async function toggleBlockUser(userId: string) {
     try {
         const user = await prisma.user.findUnique({
             where: { id: userId },
-            select: { isBlocked: true, fullName: true },
+            select: { isBlocked: true, fullName: true, role: true },
         });
 
         if (!user) return { error: "Nie znaleziono użytkownika." };
+        if (user.role !== "USER") return { error: "Konta personelu zarządzasz w zakładce Zespół." };
 
         const newBlockedState = !user.isBlocked;
 
@@ -263,6 +265,10 @@ export async function archiveUserAccount(userId: string) {
     await assertPermission("MANAGE_STAFF");
 
     try {
+        const target = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+        if (!target) return { error: "Nie znaleziono użytkownika." };
+        if (target.role !== "USER") return { error: "Konta personelu zarządzasz w zakładce Zespół." };
+
         await prisma.user.update({
             where: { id: userId },
             data: {

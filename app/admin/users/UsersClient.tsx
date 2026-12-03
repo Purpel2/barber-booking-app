@@ -32,6 +32,7 @@ import {
     restoreUserAccount,
 } from "./actions";
 import { RebookClientModal } from "./_components/RebookClientModal";
+import { Checkbox } from "@/app/admin/_kit/ui/Checkbox";
 
 const dateFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "2-digit" });
 const nextFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -44,12 +45,13 @@ interface UsersClientProps {
 type UserFilter = "all" | "due" | "flagged" | "blocked" | "vip" | "archived";
 
 /**
- * Baza klientów: retencja (ostatnia/następna wizyta, "do ponownego umówienia"), ostrzeżenia No-Show
+ * Baza klientów (opcjonalnie z kontami personelu): retencja (ostatnia/następna wizyta, "do ponownego umówienia"), ostrzeżenia No-Show
  * z limitem z ustawień, "Umów ponownie". Role personelu: /admin/staff/roles.
  */
 export default function UsersClient({ initialUsers, noShowLimit }: UsersClientProps) {
     const [users, setUsers] = useState<AdminUserListItem[]>(initialUsers);
     const [filter, setFilter] = useState<UserFilter>("all");
+    const [showStaff, setShowStaff] = useState(false);
     const [isPending, startTransition] = useTransition();
 
     const [rebookUserId, setRebookUserId] = useState<string | null>(null);
@@ -132,8 +134,11 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         });
     }
 
+    const visibleUsers = useMemo(() => (showStaff ? users : users.filter((u) => !u.isStaff)), [users, showStaff]);
+    const staffCount = useMemo(() => users.filter((u) => u.isStaff).length, [users]);
+
     const filteredUsers = useMemo(() => {
-        return users.filter((u) => {
+        return visibleUsers.filter((u) => {
             if (filter === "due") return u.isDueForRebook;
             if (filter === "flagged") return u.noShowCount > 0;
             if (filter === "blocked") return u.isBlocked;
@@ -141,7 +146,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
             if (filter === "archived") return u.isArchived;
             return !u.isArchived;
         });
-    }, [users, filter]);
+    }, [visibleUsers, filter]);
 
     const columns: DataGridColumn<AdminUserListItem>[] = [
         {
@@ -164,6 +169,11 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                             >
                                 {user.fullName}
                             </Link>
+                            {user.isStaff && (
+                                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-surface-container-high text-on-surface-variant border border-outline-variant/40 shrink-0">
+                                    {user.staffRoleName ?? (user.role === "ADMIN" ? "Admin" : "Personel")}
+                                </span>
+                            )}
                             {user.isVip && (
                                 <span className="px-1.5 py-0.5 rounded text-xs font-black bg-primary/20 text-primary border border-primary/40 flex items-center gap-0.5">
                                     <Sparkles className="w-3 h-3" /> VIP
@@ -310,7 +320,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                     }
                     notify.success(`Zablokowano konta (${count} użytkowników)`);
                     setUsers((prev) =>
-                        prev.map((u) => (selectedIds.includes(u.id) ? { ...u, isBlocked: true } : u))
+                        prev.map((u) => (selectedIds.includes(u.id) && !u.isStaff ? { ...u, isBlocked: true } : u))
                     );
                 });
             },
@@ -329,7 +339,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                     }
                     notify.success(`Odblokowano konta (${count} użytkowników)`);
                     setUsers((prev) =>
-                        prev.map((u) => (selectedIds.includes(u.id) ? { ...u, isBlocked: false } : u))
+                        prev.map((u) => (selectedIds.includes(u.id) && !u.isStaff ? { ...u, isBlocked: false } : u))
                     );
                 });
             },
@@ -348,7 +358,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                     }
                     notify.success(`Zarchiwizowano konta (${count} użytkowników)`);
                     setUsers((prev) =>
-                        prev.map((u) => (selectedIds.includes(u.id) ? { ...u, isArchived: true } : u))
+                        prev.map((u) => (selectedIds.includes(u.id) && !u.isStaff ? { ...u, isArchived: true } : u))
                     );
                 });
             },
@@ -359,14 +369,14 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         {
             id: "all",
             label: "Klienci",
-            count: users.filter((u) => !u.isArchived).length,
+            count: visibleUsers.filter((u) => !u.isArchived).length,
             active: filter === "all",
             onClick: () => setFilter("all"),
         },
         {
             id: "due",
             label: "Do ponownego umówienia",
-            count: users.filter((u) => u.isDueForRebook).length,
+            count: visibleUsers.filter((u) => u.isDueForRebook).length,
             icon: <CalendarClock className="w-3.5 h-3.5 text-warning" />,
             active: filter === "due",
             onClick: () => setFilter("due"),
@@ -374,7 +384,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         {
             id: "flagged",
             label: "Z ostrzeżeniami",
-            count: users.filter((u) => u.noShowCount > 0 && !u.isArchived).length,
+            count: visibleUsers.filter((u) => u.noShowCount > 0 && !u.isArchived).length,
             icon: <AlertTriangle className="w-3.5 h-3.5 text-warning" />,
             active: filter === "flagged",
             onClick: () => setFilter("flagged"),
@@ -382,7 +392,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         {
             id: "blocked",
             label: "Zablokowani",
-            count: users.filter((u) => u.isBlocked).length,
+            count: visibleUsers.filter((u) => u.isBlocked).length,
             icon: <Lock className="w-3.5 h-3.5 text-on-surface-variant" />,
             active: filter === "blocked",
             onClick: () => setFilter("blocked"),
@@ -390,7 +400,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         {
             id: "vip",
             label: "Klubowicze VIP",
-            count: users.filter((u) => u.isVip).length,
+            count: visibleUsers.filter((u) => u.isVip).length,
             icon: <Sparkles className="w-3.5 h-3.5 text-primary" />,
             active: filter === "vip",
             onClick: () => setFilter("vip"),
@@ -398,16 +408,16 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         {
             id: "archived",
             label: "Archiwum",
-            count: users.filter((u) => u.isArchived).length,
+            count: visibleUsers.filter((u) => u.isArchived).length,
             icon: <Archive className="w-3.5 h-3.5 text-on-surface-variant" />,
             active: filter === "archived",
             onClick: () => setFilter("archived"),
         },
-    ], [users, filter]);
+    ], [visibleUsers, filter]);
 
     const renderRowActions = (user: AdminUserListItem) => (
         <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-            {!user.isArchived && !user.isBlocked && user.lastVisitAt && (
+            {!user.isStaff && !user.isArchived && !user.isBlocked && user.lastVisitAt && (
                 <button
                     type="button"
                     onClick={() => setRebookUserId(user.id)}
@@ -429,22 +439,24 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                 <Eye className="w-3.5 h-3.5" />
             </Link>
 
-            <button
-                type="button"
-                onClick={() => handleConfirmToggleBlock(user)}
-                disabled={isPending || user.isArchived}
-                className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer disabled:opacity-30 ${
-                    user.isBlocked
-                        ? "bg-success-bg border-success-border text-success-fg hover:bg-success/20"
-                        : "bg-surface-container border-surface-container-high text-on-surface-variant hover:text-danger-fg hover:border-danger-border"
-                }`}
-                title={user.isBlocked ? "Odblokuj konto" : "Zablokuj konto"}
-                aria-label={user.isBlocked ? "Odblokuj konto" : "Zablokuj konto"}
-            >
-                {user.isBlocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-            </button>
+            {!user.isStaff && (
+                <button
+                    type="button"
+                    onClick={() => handleConfirmToggleBlock(user)}
+                    disabled={isPending || user.isArchived}
+                    className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer disabled:opacity-30 ${
+                        user.isBlocked
+                            ? "bg-success-bg border-success-border text-success-fg hover:bg-success/20"
+                            : "bg-surface-container border-surface-container-high text-on-surface-variant hover:text-danger-fg hover:border-danger-border"
+                    }`}
+                    title={user.isBlocked ? "Odblokuj konto" : "Zablokuj konto"}
+                    aria-label={user.isBlocked ? "Odblokuj konto" : "Zablokuj konto"}
+                >
+                    {user.isBlocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
+                </button>
+            )}
 
-            {user.isArchived ? (
+            {user.isStaff ? null : user.isArchived ? (
                 <button
                     type="button"
                     onClick={() => handleRestore(user)}
@@ -484,6 +496,13 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                 pageSize={25}
                 searchPlaceholder="Szukaj po nazwisku, emailu, telefonie..."
                 filterChips={filterChips}
+                extraToolbarActions={
+                    <Checkbox
+                        checked={showStaff}
+                        onChange={(e) => setShowStaff(e.target.checked)}
+                        label={`Pokaż pracowników (${staffCount})`}
+                    />
+                }
                 bulkActions={bulkActions}
                 rowActions={renderRowActions}
                 exportFilename="baza-klientow-fresh-cut"
