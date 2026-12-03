@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 
 /**
  * Automatyczne wygaszanie porzuconych rezerwacji oczekujących na płatność online.
- * Rezerwacje ze statusem PENDING_PAYMENT, których paymentExpiresAt minął (domyślnie 15 min),
+ * Rezerwacje ze statusem PENDING_PAYMENT, których paymentExpiresAt minął (ważność sesji Stripe z zapasem),
  * zostają oznaczone jako CANCELLED, aby natychmiast odblokować termin w kalendarzu.
  */
 export async function expirePendingReservations(
@@ -20,7 +20,7 @@ export async function expirePendingReservations(
     },
     data: {
       status: "CANCELLED",
-      cancellationReason: "Automatyczne wygaśnięcie: brak wpłaty online w wymaganym oknie czasowym (15 min).",
+      cancellationReason: "Automatyczne wygaśnięcie: brak wpłaty online w wymaganym czasie.",
     },
   });
 
@@ -33,7 +33,7 @@ export async function expirePendingReservations(
 
 /**
  * Zwraca warunek Prisma WHERE dla rezerwacji rzeczywiście blokujących kalendarz.
- * Uwzględnia rezerwacje potwierdzone oraz te w trakcie płatności, o ile ich okno 15 min jeszcze nie minęło.
+ * Uwzględnia rezerwacje potwierdzone oraz te w trakcie płatności, o ile czas na płatność jeszcze nie minął.
  */
 export function getActiveReservationBlockCondition(now = new Date()): Prisma.ReservationWhereInput {
   return {

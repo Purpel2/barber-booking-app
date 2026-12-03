@@ -45,7 +45,6 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
     const [bookingsData, setBookingsData] = useState({
         bookingHorizonDays: initialSettings.bookingHorizonDays,
         minBookingHoursAhead: initialSettings.minBookingHoursAhead || 1,
-        pendingPaymentTimeoutMin: initialSettings.pendingPaymentTimeoutMin || 15,
         minCancelHours: initialSettings.minCancelHours,
         defaultBreakStart: initialSettings.defaultBreakStart || "12:00",
         defaultBreakEnd: initialSettings.defaultBreakEnd || "12:30",
@@ -96,7 +95,6 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
         return (
             bookingsData.bookingHorizonDays !== initialSettings.bookingHorizonDays ||
             bookingsData.minBookingHoursAhead !== (initialSettings.minBookingHoursAhead || 1) ||
-            bookingsData.pendingPaymentTimeoutMin !== (initialSettings.pendingPaymentTimeoutMin || 15) ||
             bookingsData.minCancelHours !== initialSettings.minCancelHours ||
             JSON.stringify(openingHours) !== JSON.stringify(initialSettings.openingHours) ||
             bookingsData.defaultBreakStart !== (initialSettings.defaultBreakStart || "12:00") ||
@@ -205,7 +203,6 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
                 setBookingsData({
                     bookingHorizonDays: initialSettings.bookingHorizonDays,
                     minBookingHoursAhead: initialSettings.minBookingHoursAhead || 1,
-                    pendingPaymentTimeoutMin: initialSettings.pendingPaymentTimeoutMin || 15,
                     minCancelHours: initialSettings.minCancelHours,
                     defaultBreakStart: initialSettings.defaultBreakStart || "12:00",
                     defaultBreakEnd: initialSettings.defaultBreakEnd || "12:30",

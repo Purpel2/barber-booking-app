@@ -22,7 +22,6 @@ export interface SalonSettingsData {
 
     bookingHorizonDays: number;
     minBookingHoursAhead: number;
-    pendingPaymentTimeoutMin: number;
     minCancelHours: number;
     openingHours: OpeningHour[];
     defaultBreakStart: string;
@@ -61,7 +60,6 @@ const DEFAULT_SETTINGS = {
 
     bookingHorizonDays: 30,
     minBookingHoursAhead: 1,
-    pendingPaymentTimeoutMin: 15,
     minCancelHours: 1,
     defaultBreakStart: "12:00",
     defaultBreakEnd: "12:30",
@@ -154,7 +152,6 @@ export async function updateSalonSettings(payload: Partial<Omit<SalonSettingsDat
 
                 ...(payload.bookingHorizonDays !== undefined ? { bookingHorizonDays: Number(payload.bookingHorizonDays) } : {}),
                 ...(payload.minBookingHoursAhead !== undefined ? { minBookingHoursAhead: Number(payload.minBookingHoursAhead) } : {}),
-                ...(payload.pendingPaymentTimeoutMin !== undefined ? { pendingPaymentTimeoutMin: Number(payload.pendingPaymentTimeoutMin) } : {}),
                 ...(payload.minCancelHours !== undefined ? { minCancelHours: Number(payload.minCancelHours) } : {}),
                 ...(payload.defaultBreakStart ? { defaultBreakStart: payload.defaultBreakStart.trim() } : {}),
                 ...(payload.defaultBreakEnd ? { defaultBreakEnd: payload.defaultBreakEnd.trim() } : {}),

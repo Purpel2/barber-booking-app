@@ -10,7 +10,6 @@ interface BookingsSectionProps {
     data: {
         bookingHorizonDays: number;
         minBookingHoursAhead: number;
-        pendingPaymentTimeoutMin: number;
         minCancelHours: number;
         openingHours: OpeningHour[];
         defaultBreakStart: string;
@@ -101,7 +100,7 @@ export function BookingsSection({ data, onChange, onOpeningHoursChange }: Bookin
                         </span>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-surface-container-high/40">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-surface-container-high/40">
                         <div>
                             <FieldLabel
                                 label="Najpóźniejsza rezerwacja przed wizytą (godziny)"
@@ -123,26 +122,6 @@ export function BookingsSection({ data, onChange, onOpeningHoursChange }: Bookin
                             </span>
                         </div>
 
-                        <div>
-                            <FieldLabel
-                                label="Czas na opłacenie online (minuty)"
-                                htmlFor="pendingPaymentTimeoutMin"
-                                required
-                            />
-                            <Input
-                                id="pendingPaymentTimeoutMin"
-                                type="number"
-                                min={5}
-                                max={120}
-                                value={data.pendingPaymentTimeoutMin}
-                                onChange={(e) =>
-                                    onChange("pendingPaymentTimeoutMin", Math.max(5, parseInt(e.target.value) || 15))
-                                }
-                            />
-                            <span className="text-xs text-on-surface-variant mt-1 block">
-                                Domyślnie: 15 min na dokonanie płatności
-                            </span>
-                        </div>
 
                         <div>
                             <FieldLabel

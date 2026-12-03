@@ -52,7 +52,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
                 mapUrl: "https://maps.google.com",
                 bookingHorizonDays: 30,
                 minBookingHoursAhead: 1,
-                pendingPaymentTimeoutMin: 15,
                 minCancelHours: 24,
                 salonOpenTime: "09:00",
                 salonCloseTime: "20:00",
@@ -80,7 +79,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
             expect(result.companyName).toBe("Fresh Cut Barbershop");
             expect(result.nip).toBe("5252819283");
             expect(result.minBookingHoursAhead).toBe(1);
-            expect(result.pendingPaymentTimeoutMin).toBe(15);
             expect(result.bookingHorizonDays).toBe(30);
             expect(result.moduleVipClubEnabled).toBe(true);
             expect(prisma.salonSettings.create).toHaveBeenCalled();
@@ -101,7 +99,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
                 mapUrl: "https://maps.google.com/?cid=123",
                 bookingHorizonDays: 45,
                 minBookingHoursAhead: 2,
-                pendingPaymentTimeoutMin: 20,
                 minCancelHours: 12,
                 salonOpenTime: "08:30",
                 salonCloseTime: "20:30",
@@ -131,7 +128,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
             expect(result.mapUrl).toBe("https://maps.google.com/?cid=123");
             expect(result.bookingHorizonDays).toBe(45);
             expect(result.minBookingHoursAhead).toBe(2);
-            expect(result.pendingPaymentTimeoutMin).toBe(20);
             expect(result.noShowExpirationDays).toBe(90);
             expect(result.moduleVipClubEnabled).toBe(false);
             expect(result.termsOfService).toBe("Regulamin testowy");

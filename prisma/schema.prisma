@@ -863,7 +863,6 @@ model SalonSettings {
   defaultBreakEnd          String @default("12:30")
   bookingHorizonDays       Int    @default(30)
   minBookingHoursAhead     Int    @default(1)
-  pendingPaymentTimeoutMin Int    @default(15)
 
   minCancelHours         Int     @default(1)
   allowOnSitePayment     Boolean @default(true)
