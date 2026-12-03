@@ -10,74 +10,248 @@ datasource db {
 
 enum Role {
   USER
+  STAFF
   ADMIN
 }
 
+enum Permission {
+  VIEW_SALON_CALENDAR
+  MANAGE_APPOINTMENTS
+  MANAGE_STAFF
+  MANAGE_SCHEDULES
+  MANAGE_SERVICES
+  MANAGE_PRODUCTS
+  VIEW_CUSTOMERS
+  MANAGE_NO_SHOW
+  VIEW_FINANCES
+  ISSUE_REFUNDS
+  EXPORT_DATA
+  MANAGE_SETTINGS
+  MANAGE_COMMUNICATIONS
+}
+
 enum ReservationStatus {
+  PENDING_PAYMENT
   CONFIRMED
-  CANCELLED
+  IN_PROGRESS
   COMPLETED
+  CANCELLED
+  NO_SHOW
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  firstName    String
-  lastName     String
-  fullName     String
-  phonePrefix  String        @default("+48")
-  phoneBody    String
-  role         Role          @default(USER)
-  avatarUrl    String?
-  favoriteBarberId     String?
-  favoriteBarber       Barber?         @relation(fields: [favoriteBarberId], references: [id], onDelete: SetNull)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @default(now()) @updatedAt
-  reservations Reservation[]
-  reviews      Review[]
-  subscriptions UserSubscription[]
-  notifications Notification[]
+  id                String                    @id @default(cuid())
+  email             String?                   @unique
+  firstName         String
+  lastName          String
+  fullName          String
+  phonePrefix       String                    @default("+48")
+  phoneBody         String
+  role              Role                      @default(USER)
+  staffRoleId       String?
+  staffRole         StaffRole?                @relation(fields: [staffRoleId], references: [id])
+  customPermissions Permission[]              @default([])
+  avatarUrl         String?
+  isGuest           Boolean                   @default(false)
+  favoriteBarberId  String?
+  contactInquiries  ContactInquiry[]
+  favoriteBarber    Barber?                   @relation(fields: [favoriteBarberId], references: [id], onDelete: SetNull)
+  barber            Barber?                   @relation("UserToBarber")
+  noShowCount       Int                       @default(0)
+  noShowBypass      Boolean                   @default(false)
+  lastNoShowAt      DateTime?
+  /// Odwołania po terminie bezpłatnego odwołania; pierwsze bez ostrzeżenia, kolejne z ostrzeżeniem
+  lateCancelCount   Int                       @default(0)
+  lastLateCancelAt  DateTime?
+  isBlocked         Boolean                   @default(false)
+  isArchived        Boolean                   @default(false)
+  technicalNotes    String?
+  tags              String[]                  @default([])
+  preferences       Json?
+  /// Ustawienia stanowiska (powiadomienia barbera, domyślny tryb stanowiska, maskowanie kwot); format w lib/staff/settings.ts
+  staffSettings     Json?
+  /// Ostatnia wysłana prośba o opinię Google; kolejna najwcześniej po 180 dniach
+  lastReviewPromptAt DateTime?
+  /// Zgody marketingowe (RODO / Prawo telekomunikacyjne) — domyślnie brak zgody
+  marketingEmailConsent Boolean   @default(false)
+  /// Osobna zgoda: prośba o opinię po wizycie (oferty i nowości — marketingEmailConsent)
+  reviewEmailConsent    Boolean   @default(false)
+  marketingConsentAt    DateTime?
+  /// Skąd zgoda: REGISTER, PROFILE, SALON (ustna/pisemna w salonie), IMPORT
+  marketingConsentSource String?
+  /// Data rezygnacji (link "wypisz się" / prośba klienta)
+  marketingOptOutAt     DateTime?
+  /// Token linku rezygnacji z komunikacji marketingowej
+  unsubscribeToken      String?   @unique
+  deletedAt         DateTime?
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @default(now()) @updatedAt
+  reservations      Reservation[]
+  reviews           Review[]
+  subscriptions     UserSubscription[]
+  discountCodes     DiscountCode[]            @relation("DiscountCodeOwner")
+  discountRedemptions DiscountCodeRedemption[]
+  notifications     Notification[]
+  transactions      Transaction[]
+  auditLogs         AuditLog[]
+  savedViews        DataGridSavedView[]
+  shiftCloses       CashShiftClose[]
+  restrictions      ClientBarberRestriction[]
+  /// Formuła strzyżenia klienta (Mój fotel)
+  cutProfile        ClientCutProfile?         @relation("ClientCutProfileOwner")
+  /// Klient w Stripe (Customer Portal), tworzony przy płatności za subskrypcję lub wizytę
+  stripeCustomerId  String?                   @unique
+  timeOffReviews    TimeOffRequest[]          @relation("TimeOffReviewer")
+  /// Formuły ostatnio edytowane przez tego pracownika
+  editedCutProfiles ClientCutProfile[]        @relation("ClientCutProfileEditor")
 
+  @@index([phoneBody])
+}
+
+/// Formuła strzyżenia klienta: preferencje widoczne przy fotelu.
+/// Osobne kolumny: typy, walidacja i wyszukiwanie (np. „fade wysoki”).
+model ClientCutProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation("ClientCutProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
+  /// Boki i kark: długości / nasadki (np. „boki 1.5, kark 0.5”)
+  sides       String?
+  /// Rodzaj przejścia (np. „skin fade średni”, „taper”)
+  fade        String?
+  /// Góra: długość i styl (np. „4 cm, teksturowana, na bok”)
+  top         String?
+  /// Broda: długość, linia, kontur
+  beard       String?
+  /// Produkt do stylizacji
+  product     String?
+  /// Notatki barbera (wolny tekst)
+  notes       String?
+  updatedById String?
+  updatedBy   User?    @relation("ClientCutProfileEditor", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([updatedById])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?
+  oldValues Json?
+  newValues Json?
+  reason    String?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+}
+
+model DataGridSavedView {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gridKey       String
+  name          String
+  isDefault     Boolean  @default(false)
+  columnOrder   Json?
+  hiddenColumns Json?
+  sortField     String?
+  sortDirection String?
+  filterGroup   Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, gridKey, name])
+}
+
+model StripeProcessedEvent {
+  id        String   @id
+  type      String
+  createdAt DateTime @default(now())
+}
+
+model StaffRole {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  description String?
+  isProvider  Boolean      @default(true)
+  color       String       @default("#e05252")
+  permissions Permission[] @default([])
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  users       User[]
 }
 
 model Barber {
-  id           String           @id @default(cuid())
-  name         String
-  isActive     Boolean  @default(true)
-  role         String?
-  bio          String?
-  imageUrl     String
-  services     Service[]
-  schedules    BarberSchedule[]
-  daysOff      BarberDayOff[]
-  reservations Reservation[]
-  reviews      Review[]
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @default(now()) @updatedAt
-  profile      BarberProfile? 
-  portfolio    PortfolioItem[]
-  preferredByUsers User[]
-  dayOverrides  BarberDayOverride[]
+  id                      String                    @id @default(cuid())
+  userId                  String?                   @unique
+  user                    User?                     @relation("UserToBarber", fields: [userId], references: [id], onDelete: SetNull)
+  name                    String
+  /// Czytelny identyfikator w publicznych linkach (/portfolio?barber=adam). Stały — nie zmienia się przy zmianie imienia.
+  slug                    String                    @unique
+  isActive                Boolean                   @default(true)
+  role                    String?
+  bio                     String?
+  imageUrl                String
+  defaultChairId          String?
+  defaultChair            Chair?                    @relation("BarberDefaultChair", fields: [defaultChairId], references: [id], onDelete: SetNull)
+  breakStartMinute        Int?                      @default(720)
+  breakEndMinute          Int?                      @default(750)
+  commissionRates         BarberCommissionRate[]
+  services                Service[]
+  serviceOverrides        BarberServiceOverride[]
+  schedules               BarberSchedule[]
+  daysOff                 BarberDayOff[]
+  timeOffRequests         TimeOffRequest[]
+  reservations            Reservation[]
+  reviews                 Review[]
+  restrictions            ClientBarberRestriction[]
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @default(now()) @updatedAt
+  profile                 BarberProfile?
+  portfolio               PortfolioItem[]
+  preferredByUsers        User[]
+  dayOverrides            BarberDayOverride[]
+  absentSubstitutions     BarberSubstitution[]      @relation("AbsentBarberSubstitutions")
+  substituteSubstitutions BarberSubstitution[]      @relation("ActiveBarberSubstitutions")
+  transactions            Transaction[]             @relation("TransactionBarber")
 }
 
 model BarberProfile {
   id          String   @id @default(cuid())
   barberId    String   @unique
   barber      Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
-  bookingName String?  // "adamA"
-  quote       String?  
-  fullBio     String?  
+  bookingName String?
+  quote       String?
+  fullBio     String?
   specialties String[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
+/// Zdjęcia wgrywane przez barbera trafiają jako DRAFT; publikuje recepcja lub administrator
+enum PortfolioStatus {
+  DRAFT
+  PUBLISHED
+}
+
 model PortfolioItem {
-  id        String   @id @default(cuid())
+  id        String          @id @default(cuid())
   barberId  String
-  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  barber    Barber          @relation(fields: [barberId], references: [id], onDelete: Cascade)
   imageUrl  String
-  createdAt DateTime @default(now())
+  status    PortfolioStatus @default(PUBLISHED)
+  /// Kto wgrał zdjęcie (barber z /staff/portfolio albo administrator)
+  uploadedById String?
+  createdAt DateTime        @default(now())
+
+  @@index([status, createdAt])
 }
 
 enum ServiceCategory {
@@ -93,55 +267,170 @@ model Service {
   category    ServiceCategory @default(HAIR)
   description String
   price       Decimal         @db.Decimal(10, 2)
-  duration    Int             // czas trwania uslugi
-  bufferTime  Int             @default(15) // dodatkowy czas na sprzetanie etc..
+  duration    Int
+  bufferTime  Int             @default(15)
   imageUrl    String?
+  isActive    Boolean         @default(true)
+  /// false = usługa w ofercie, ale rezerwowana wyłącznie telefonicznie/przez recepcję (niewidoczna w rezerwacji online)
+  isOnlineBookable Boolean    @default(true)
+  /// Usługa dodatkowa (np. broda, mycie głowy) — rezerwowana tylko razem z jedną z usług głównych z `addonFor`
+  isAddon     Boolean         @default(false)
+  /// Pakiet VIP: usługa rozliczana z puli „odświeżeń” (np. „Szybkie odświeżenie”), nie z pełnych wizyt
+  isVipRefresh Boolean        @default(false)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
-  reservations ReservationService[]
-  barbers      Barber[]
+  reservations    ReservationService[]
+  barbers         Barber[]
+  barberOverrides BarberServiceOverride[]
+  /// Dodatki, które można dołączyć do tej usługi głównej
+  addons          Service[]   @relation("ServiceAddons")
+  /// Usługi główne, do których ten dodatek może zostać dołączony
+  addonFor        Service[]   @relation("ServiceAddons")
+  /// Pakiet (category COMBO): usługi składowe; podpowiedź „taniej w pakiecie” w rezerwacji
+  comboItems      Service[]   @relation("ComboItems")
+  /// Pakiety, w których ta usługa występuje
+  inCombos        Service[]   @relation("ComboItems")
+  /// Pozycje promocji obejmujące tę usługę
+  promotionItems  PromotionItem[]
+}
+
+model BarberServiceOverride {
+  id             String   @id @default(cuid())
+  barberId       String
+  serviceId      String
+  customPrice    Decimal? @db.Decimal(10, 2)
+  customDuration Int?
+  customBuffer   Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  barber  Barber  @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@unique([barberId, serviceId])
+  @@index([serviceId])
+  @@index([barberId])
 }
 
 model BarberSchedule {
-  id        String   @id @default(cuid())
-  barberId  String
-  dayOfWeek Int      // 1 = poniedzialek, 5 = piatek etc
-  startMinute Int      // minuty od polnocy: 480  = 08:00
-  endMinute   Int      // minuty od polnocy: 960  = 16:00
-  isWorking Boolean  @default(true)
-  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id          String        @id @default(cuid())
+  barberId    String
+  dayOfWeek   Int
+  startMinute Int
+  endMinute   Int
+  isWorking   Boolean       @default(true)
+  barber      Barber        @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  breaks      BarberBreak[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @default(now()) @updatedAt
 
   @@unique([barberId, dayOfWeek])
 }
 
+model BarberBreak {
+  id          String         @id @default(cuid())
+  scheduleId  String
+  schedule    BarberSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  startMinute Int
+  endMinute   Int
+  name        String         @default("Przerwa obiadowa")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([scheduleId])
+}
+
 model BarberDayOff {
-  id        String   @id @default(cuid())
-  barberId  String
-  startDate DateTime
-  endDate   DateTime
-  reason    String?
-  barber    Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id          String   @id @default(cuid())
+  barberId    String
+  startDate   DateTime
+  endDate     DateTime
+  isAllDay    Boolean  @default(true)
+  startMinute Int?
+  endMinute   Int?
+  reason      String?
+  barber      Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
 
   @@index([barberId, startDate, endDate])
+}
+
+model BarberSubstitution {
+  id                 String   @id @default(cuid())
+  absentBarberId     String
+  substituteBarberId String
+  startDate          DateTime
+  endDate            DateTime
+  notes              String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  absentBarber     Barber @relation("AbsentBarberSubstitutions", fields: [absentBarberId], references: [id], onDelete: Cascade)
+  substituteBarber Barber @relation("ActiveBarberSubstitutions", fields: [substituteBarberId], references: [id], onDelete: Cascade)
+
+  @@index([absentBarberId, startDate, endDate])
+  @@index([substituteBarberId, startDate, endDate])
 }
 
 model BarberDayOverride {
   id          String   @id @default(cuid())
   barberId    String
   barber      Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
-  date        String   // Format "YYYY-MM-DD", np. "2026-10-10"
-  startMinute Int      // Np. 480 (8:00)
-  endMinute   Int      // Np. 960 (16:00)
+  date        String
+  startMinute Int
+  endMinute   Int
   isWorking   Boolean  @default(true)
+  /// Przerwy tego dnia [{startMinute,endMinute,name}] — kopia z szablonu w chwili zapisu. NULL = przerwy z grafiku stałego
+  breaks      Json?
+  /// Szablon zmiany, z którego powstał dzień (etykieta w grafiku miesiąca); godziny i przerwy są kopią
+  templateId  String?
+  template    ShiftTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@unique([barberId, date])
+  @@index([date])
+}
+
+/// Propozycja zmiany terminu / zwrotu wysłana klientowi po zmianie grafiku (link z tokenem).
+/// Ważna tylko, dopóki wizyta ma ten sam termin i barbera co w chwili wysłania — zmiana przez recepcję ją unieważnia.
+model ReservationChangeOffer {
+  id                String      @id @default(cuid())
+  reservationId     String
+  reservation       Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  /// SHA-256 tokenu z linku (sam token nie jest przechowywany)
+  tokenHash         String      @unique
+  reason            String
+  /// OPEN | RESCHEDULED | CANCELLED | SUPERSEDED
+  status            String      @default("OPEN")
+  snapshotStartTime DateTime
+  snapshotBarberId  String
+  expiresAt         DateTime
+  createdById       String?
+  resolvedAt        DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@index([reservationId, status])
+}
+
+/// Szablon zmiany do grafiku miesiąca (np. Rano 8–16, Popołudnie 12–20)
+model ShiftTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  /// Skrót w komórce grafiku (np. „R”, „P”)
+  shortLabel  String
+  startMinute Int
+  endMinute   Int
+  /// [{startMinute,endMinute,name}]
+  breaks      Json     @default("[]")
+  color       String   @default("#e9c176")
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  dayOverrides BarberDayOverride[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 enum PaymentMethod {
@@ -153,92 +442,151 @@ enum PaymentStatus {
   PENDING
   PAID
   FAILED
+  REFUNDED
 }
 
 model Reservation {
-  id            String               @id @default(cuid())
-  userId        String
-  barberId      String
-  startTime     DateTime
-  endTime       DateTime             // startTime + duration + bufferTime
-  totalPrice    Decimal              @db.Decimal(10, 2)
-  status        ReservationStatus    @default(CONFIRMED)
-  paymentMethod PaymentMethod        @default(ON_SITE)
-  paymentStatus PaymentStatus        @default(PENDING)
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @default(now()) @updatedAt
+  id                 String            @id @default(cuid())
+  userId             String
+  barberId           String
+  chairId            String?
+  startTime          DateTime
+  endTime            DateTime
+  totalPrice         Decimal           @db.Decimal(10, 2)
+  status             ReservationStatus @default(CONFIRMED)
+  paymentMethod      PaymentMethod     @default(ON_SITE)
+  paymentStatus      PaymentStatus     @default(PENDING)
+  paymentExpiresAt   DateTime?
+  /// Faktyczny start obsługi (IN_PROGRESS): licznik i przekroczenie czasu przy fotelu
+  startedAt          DateTime?
+  internalNotes      String?
+  cancellationReason String?
+  /// Wysłano prośbę o opinię po wizycie (e-mail z linkiem Google)
+  reviewPromptSentAt DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @default(now()) @updatedAt
 
-  user          User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
-  barber        Barber               @relation(fields: [barberId], references: [id], onDelete: Restrict)
-  services      ReservationService[]
-  review  Review?
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  barber             Barber               @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  chair              Chair?               @relation(fields: [chairId], references: [id], onDelete: SetNull)
+  services           ReservationService[]
+  review             Review?
+  transaction        Transaction?
+  /// Jedna korzyść VIP na wizytę (unikalność w bazie — nie da się rozliczyć tej samej wizyty dwa razy)
+  subscriptionUsage  SubscriptionUsage?
+  changeOffers       ReservationChangeOffer[]
+  discountRedemption DiscountCodeRedemption?
 
   @@index([barberId, status, startTime, endTime])
+  @@index([chairId, startTime, endTime])
+  @@index([status, paymentExpiresAt])
   @@index([userId, startTime])
 }
 
-// tabela laczaca zamrazajaca ceny i czas z momentu odbywania wizyty
-
 model ReservationService {
-  id            String      @id @default(cuid())
-  reservationId String
-  serviceId     String
-  priceAtBooking Decimal    @db.Decimal(10, 2)
-  duration      Int
-  bufferTime    Int
+  id             String  @id @default(cuid())
+  reservationId  String
+  serviceId      String
+  priceAtBooking Decimal @db.Decimal(10, 2)
+  /// Cena przed promocją (stawka barbera) — podstawa do liczenia ROI promocji
+  listPrice      Decimal? @db.Decimal(10, 2)
+  /// Kwota rabatu z promocji (listPrice - priceAtBooking przed korzyściami VIP)
+  discountAmount Decimal  @default(0) @db.Decimal(10, 2)
+  promotionId    String?
+  duration       Int
+  bufferTime     Int
 
-  reservation   Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
-  service       Service     @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  service     Service     @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  promotion   Promotion?  @relation(fields: [promotionId], references: [id], onDelete: Restrict)
 
   @@unique([reservationId, serviceId])
   @@index([serviceId])
+  @@index([promotionId])
 }
 
 model Review {
-  id            String       @id @default(cuid())
+  id            String   @id @default(cuid())
   rating        Int
   comment       String?
+  adminReply    String?
   userId        String
   barberId      String
-  reservationId String       @unique
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @default(now()) @updatedAt
+  reservationId String   @unique
+  isApproved    Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
 
-  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  barber        Barber       @relation(fields: [barberId], references: [id], onDelete: Cascade)
-  reservation   Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  barber      Barber      @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  reservation Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
 
   @@index([barberId])
+  @@index([isApproved])
+}
+
+model PublicFaqItem {
+  id          String   @id @default(cuid())
+  question    String
+  answer      String
+  category    String   @default("OGOLNE")
+  order       Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+  @@index([category])
 }
 
 model MembershipPlan {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  price       Int
-  interval    String   @default("msc")
-  features    String[]
-  isPopular   Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  subscriptions UserSubscription[]
+  id                     String                   @id @default(cuid())
+  name                   String                   @unique
+  price                  Int
+  interval               String                   @default("msc")
+  features               String[]
+  isPopular              Boolean                  @default(false)
+  /// false = zarchiwizowany (niewidoczny w sprzedaży); usuwanie planu z subskrybentami zablokowane
+  isActive               Boolean                  @default(true)
+  /// Cena cykliczna w Stripe (price_…) — bez niej plan nie może być sprzedany online
+  stripePriceId          String?
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  subscriptions          UserSubscription[]
+  benefitQuotas          MembershipBenefitQuota[]
+  promotions             MembershipPromotionPlan[]
 }
 
 model UserSubscription {
-    id            String         @id @default(cuid())
-    userId        String
-    planId        String
-    status        String         @default("ACTIVE") // ACTIVE, CANCELED, EXPIRED
-    paymentMethod String         @default("ONLINE")
-    expiresAt     DateTime
-    createdAt     DateTime       @default(now())
-    updatedAt     DateTime       @updatedAt
+  id            String   @id @default(cuid())
+  userId        String
+  planId        String
+  status        String   @default("ACTIVE")
+  paymentMethod String   @default("ONLINE")
+  expiresAt     DateTime
+  /// Stripe Billing — źródło prawdy o płatności
+  stripeSubscriptionId String?  @unique
+  stripeCustomerId     String?
+  /// Status w Stripe: active, past_due, unpaid, canceled, incomplete, paused…
+  stripeStatus         String?
+  /// Hostowana faktura Stripe ostatniej opłaconej płatności (invoice.paid)
+  lastInvoiceUrl       String?
+  lastInvoiceAt        DateTime?
+  /// Początek bieżącego okresu rozliczeniowego — limity wizyt liczone od tej daty
+  currentPeriodStart   DateTime?
+  cancelAtPeriodEnd    Boolean  @default(false)
+  pausedAt             DateTime?
+  /// Jednorazowe darmowe wizyty dodane przez salon w bieżącym okresie (zerowane przy odnowieniu)
+  bonusVisits          Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-    user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-    plan          MembershipPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  user   User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   MembershipPlan      @relation(fields: [planId], references: [id], onDelete: Restrict)
+  usages SubscriptionUsage[]
 
-    @@index([userId])
-    @@index([planId])
+  @@index([userId])
+  @@index([planId])
 }
 
 enum NotificationType {
@@ -262,4 +610,675 @@ model Notification {
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  name          String
+  brand         String
+  category      String
+  description   String?
+  price         Decimal         @db.Decimal(10, 2)
+  costPrice     Decimal?        @db.Decimal(10, 2)
+  stock         Int             @default(0)
+  minStockAlert Int             @default(3)
+  supplier      String?
+  imageUrl      String?
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  saleItems     SaleItem[]
+  movements     StockMovement[]
+
+  @@index([isActive, category])
+}
+
+enum StockMovementType {
+  DELIVERY
+  SALE
+  CORRECTION
+  RETURN
+  DAMAGE
+  /// Zużycie wewnętrzne salonu (backbar: szampony, kołnierzyki, ostrza)
+  INTERNAL_USE
+}
+
+model StockCount {
+  id           String          @id @default(cuid())
+  userId       String?
+  notes        String?
+  itemsCounted Int
+  totalDelta   Int
+  createdAt    DateTime        @default(now())
+  movements    StockMovement[]
+
+  @@index([createdAt])
+}
+
+model StockMovement {
+  id            String            @id @default(cuid())
+  productId     String
+  /// Restrict: historii magazynowej nie wolno usuwać — produkty archiwizujemy (isActive = false)
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockCountId  String?
+  stockCount    StockCount?       @relation(fields: [stockCountId], references: [id], onDelete: Restrict)
+  delta         Int
+  type          StockMovementType
+  invoiceNumber String?
+  costPrice     Decimal?          @db.Decimal(10, 2)
+  notes         String?
+  userId        String?
+  createdAt     DateTime          @default(now())
+
+  @@index([productId, createdAt])
+  @@index([type, createdAt])
+  @@index([stockCountId])
+}
+
+enum PosPaymentType {
+  CASH
+  CARD
+  BLIK
+}
+
+enum TransactionType {
+  APPOINTMENT
+  PRODUCT_SALE
+  MEMBERSHIP
+  REFUND
+  TIP
+}
+
+model Transaction {
+  id             String          @id @default(cuid())
+  number         String          @unique
+  userId         String?
+  user           User?           @relation(fields: [userId], references: [id])
+  totalAmount    Decimal         @db.Decimal(10, 2)
+  discountAmount Decimal         @default(0) @db.Decimal(10, 2)
+  tipAmount      Decimal         @default(0) @db.Decimal(10, 2)
+  paymentMethod  PaymentMethod
+  paymentType    PosPaymentType?
+  type           TransactionType
+  items          SaleItem[]
+  payments       TransactionPayment[]
+  reservationId  String?         @unique
+  reservation    Reservation?    @relation(fields: [reservationId], references: [id])
+  /// Barber, któremu przypisujemy prowizję (wizyta, dopłata przy fotelu do wizyty online, sprzedaż w Magazynie, zwrot = jak oryginał)
+  barberId       String?
+  barber         Barber?         @relation("TransactionBarber", fields: [barberId], references: [id], onDelete: SetNull)
+  refundOfId     String?
+  refundOf       Transaction?    @relation("TransactionRefunds", fields: [refundOfId], references: [id], onDelete: Restrict)
+  refunds        Transaction[]   @relation("TransactionRefunds")
+  notes          String?
+  /// Stripe PaymentIntent płatności online (zwroty bez parsowania notes); unikalny = idempotencja księgowania
+  stripePaymentIntentId String?    @unique
+  /// Potwierdzenie płatności Stripe (charge.receipt_url) dla płatności online
+  receiptUrl            String?
+  createdAt      DateTime        @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([refundOfId])
+  @@index([barberId, createdAt])
+}
+
+model TransactionPayment {
+  id            String         @id @default(cuid())
+  transactionId String
+  transaction   Transaction    @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  method        PosPaymentType
+  amount        Decimal        @db.Decimal(10, 2)
+  createdAt     DateTime       @default(now())
+
+  @@index([transactionId])
+  @@index([method, createdAt])
+}
+
+model SaleItem {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product?    @relation(fields: [productId], references: [id])
+  serviceName   String?
+  quantity      Int         @default(1)
+  unitPrice     Decimal     @db.Decimal(10, 2)
+  totalPrice    Decimal     @db.Decimal(10, 2)
+  /// Cena katalogowa za sztukę przed rabatem (podstawa ROI promocji); null = brak ceny katalogowej
+  listPrice      Decimal?            @db.Decimal(10, 2)
+  /// Rabat na całej pozycji (listPrice × quantity − totalPrice)
+  discountAmount Decimal             @default(0) @db.Decimal(10, 2)
+  discountSource SaleDiscountSource?
+  promotionId    String?
+  promotion      Promotion?          @relation(fields: [promotionId], references: [id], onDelete: Restrict)
+
+  @@index([promotionId])
+}
+
+enum DiscountType {
+  PERCENTAGE
+  FIXED_AMOUNT
+}
+
+enum PromoTarget {
+  ALL_SERVICES
+  CATEGORY
+  SPECIFIC_SERVICE
+  /// Kosmetyki (sprzedaż detaliczna): wszystkie produkty na sprzedaż
+  ALL_PRODUCTS
+  /// Kosmetyki: kategoria produktu (targetId = Product.category)
+  PRODUCT_CATEGORY
+  /// Kosmetyki: wybrane produkty (targetId = lista ID po przecinku)
+  SPECIFIC_PRODUCT
+  /// Wybrane usługi i pakiety z ceną dla każdej pozycji (PromotionItem)
+  ITEMS
+  /// Klub VIP: rabat na pierwszy miesiąc subskrypcji (plany i rabaty w MembershipPromotionPlan)
+  MEMBERSHIP
+}
+
+/// Sposób wyceny pozycji promocji
+enum PromoPricing {
+  FIXED_PRICE
+  AMOUNT_OFF
+  PERCENT_OFF
+}
+
+/// Pozycja promocji: konkretna usługa lub pakiet z własną ceną albo rabatem
+model PromotionItem {
+  id          String       @id @default(cuid())
+  promotionId String
+  promotion   Promotion    @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  serviceId   String
+  service     Service      @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  pricingMode PromoPricing
+  value       Decimal      @db.Decimal(10, 2)
+
+  @@unique([promotionId, serviceId])
+  @@index([serviceId])
+}
+
+/// Źródło rabatu na pozycji sprzedaży — promocja albo rabat VIP (nie sumują się: wygrywa korzystniejszy)
+enum SaleDiscountSource {
+  PROMOTION
+  VIP
+}
+
+model Promotion {
+  id            String       @id @default(cuid())
+  name          String
+  discountType  DiscountType
+  discountValue Decimal      @db.Decimal(10, 2)
+  targetType    PromoTarget
+  targetId      String?
+  startDate     DateTime
+  endDate       DateTime
+  isActive      Boolean      @default(true)
+  /// Off-peak: dni tygodnia ISO (1 = pon … 7 = nd); pusta lista = każdy dzień
+  daysOfWeek    Int[]        @default([])
+  /// Off-peak: okno godzinowe startu wizyty [startMinute, endMinute) w minutach od północy (Warszawa); null = bez ograniczenia
+  startMinute   Int?
+  endMinute     Int?
+  createdAt     DateTime     @default(now())
+
+  bookedServices ReservationService[]
+  soldItems      SaleItem[]
+  /// Pozycje dla targetType ITEMS
+  items          PromotionItem[]
+  /// Klub VIP (targetType MEMBERSHIP): rabat na pierwszy miesiąc osobno dla każdego planu
+  membershipPlans MembershipPromotionPlan[]
+}
+
+/// Promocja Klubu VIP dla jednego planu: własny rabat i własny kupon Stripe (amount_off, duration = once).
+/// Kwota kuponu = cena planu − cena 1. miesiąca zaokrąglona w dół do pełnych złotych.
+model MembershipPromotionPlan {
+  id             String         @id @default(cuid())
+  promotionId    String
+  promotion      Promotion      @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  planId         String
+  plan           MembershipPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  discountType   DiscountType
+  discountValue  Decimal        @db.Decimal(10, 2)
+  stripeCouponId String?
+
+  @@unique([promotionId, planId])
+  @@index([planId])
+}
+
+model SalonSettings {
+  id String @id @default("default")
+
+  companyName       String  @default("Fresh Cut Barbershop")
+  nip               String?
+  regon             String?
+  addressStreet     String  @default("ul. Marszałkowska 10/2")
+  addressCity       String  @default("Warszawa")
+  addressPostalCode String  @default("00-001")
+  phoneContact      String  @default("+48 22 123 45 67")
+  emailContact      String  @default("kontakt@freshcut.pl")
+  logoUrl           String?
+  mapUrl            String? @default("https://maps.google.com")
+
+  defaultBreakStart        String @default("12:00")
+  defaultBreakEnd          String @default("12:30")
+  bookingHorizonDays       Int    @default(30)
+  minBookingHoursAhead     Int    @default(1)
+  pendingPaymentTimeoutMin Int    @default(15)
+
+  minCancelHours         Int     @default(1)
+  allowOnSitePayment     Boolean @default(true)
+  allowOnlinePayment     Boolean @default(true)
+  enforceOnlineOnStrikes Boolean @default(true)
+  maxNoShowStrikes       Int     @default(3)
+  noShowExpirationDays   Int     @default(60)
+  autoUnblockOnClear     Boolean @default(true)
+  vipDiscountEnabled     Boolean @default(true)
+  /// Opłata za nieobecność (zł, 0 = brak) — pokazywana przy rezerwacji i w powiadomieniu o nieobecności
+  noShowFeeAmount        Decimal @default(0) @db.Decimal(10, 2)
+  /// Opłata za odwołanie po terminie bezpłatnego odwołania (zł, 0 = brak)
+  lateCancelFeeAmount    Decimal @default(0) @db.Decimal(10, 2)
+
+  termsOfService     String? @db.Text
+  privacyPolicy      String? @db.Text
+  cancellationPolicy String? @db.Text
+
+  moduleInventoryEnabled Boolean @default(true)
+  moduleVipClubEnabled   Boolean @default(true)
+
+  updatedAt DateTime @default(now()) @updatedAt
+
+  /// Link do wystawienia opinii w Google (Google Business Profile)
+  googleReviewUrl        String?
+  /// Automatyczna prośba o opinię po rozliczonej wizycie (e-mail, tylko klienci ze zgodą na prośby o opinię)
+  reviewPromptEnabled    Boolean @default(false)
+  reviewPromptDelayHours Int     @default(3)
+}
+
+model SalonOpeningHour {
+  dayOfWeek   Int     @id
+  isOpen      Boolean @default(true)
+  openMinute  Int     @default(540)
+  closeMinute Int     @default(1200)
+}
+
+model ContactInquiry {
+  id        String   @id @default(cuid())
+  /// Numer zgłoszenia dla ludzi (#0042) — widoczny u klienta, w skrzynce salonu i w e-mailach
+  number    Int      @unique @default(autoincrement())
+  /// Konto klienta (zalogowany nadawca albo dopasowanie po e-mailu) — zgłoszenie widoczne w „Wiadomości → Moje zgłoszenia”
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  /// Pierwsza wiadomość klienta; dalsza rozmowa w InquiryMessage
+  message   String
+  /// Ostatnia odpowiedź salonu (pełny wątek w InquiryMessage)
+  reply     String?
+  status    String   @default("NEW")
+  repliedAt   DateTime?
+  repliedById String?
+  closedAt    DateTime?
+  /// CLIENT | SALON
+  closedBy    String?
+  /// Ostatnie otwarcie wątku przez klienta — nieprzeczytane odpowiedzi salonu
+  clientLastReadAt DateTime?
+  messages  InquiryMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([status])
+}
+
+/// Kolejne wiadomości w zgłoszeniu (klient ↔ salon)
+model InquiryMessage {
+  id         String         @id @default(cuid())
+  inquiryId  String
+  inquiry    ContactInquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  /// CLIENT | SALON
+  authorRole String
+  authorId   String?
+  body       String
+  createdAt  DateTime       @default(now())
+
+  @@index([inquiryId, createdAt])
+}
+
+model Chair {
+  id           String        @id @default(cuid())
+  number       Int           @unique
+  name         String
+  isActive     Boolean       @default(true)
+  barbers      Barber[]      @relation("BarberDefaultChair")
+  reservations Reservation[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Segment {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  filterJson  Json
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model CashShiftClose {
+  id             String   @id @default(cuid())
+  closedByUserId String
+  closedByUser   User     @relation(fields: [closedByUserId], references: [id])
+  openingCash    Decimal  @db.Decimal(10, 2)
+  expectedCash   Decimal  @db.Decimal(10, 2)
+  actualCash     Decimal  @db.Decimal(10, 2)
+  difference     Decimal  @db.Decimal(10, 2)
+  notes          String?
+  closedAt       DateTime @default(now())
+
+  @@index([closedAt])
+}
+
+model ClientBarberRestriction {
+  id          String   @id @default(cuid())
+  userId      String
+  barberId    String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  barber      Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  reason      String?
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, barberId])
+}
+
+model BarberCommissionRate {
+  id                       String   @id @default(cuid())
+  barberId                 String
+  barber                   Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  serviceCommissionPercent Decimal  @default(40.00) @db.Decimal(5, 2)
+  productCommissionPercent Decimal  @default(10.00) @db.Decimal(5, 2)
+  effectiveFrom            DateTime @default(now())
+  notes                    String?
+  createdAt                DateTime @default(now())
+
+  @@index([barberId, effectiveFrom])
+}
+
+enum BlockScope {
+  SALON
+  BARBER
+}
+
+model TimeSlotBlock {
+  id           String     @id @default(cuid())
+  title        String
+  category     String     @default("TECHNICAL")
+  scope        BlockScope @default(SALON)
+  barberIds    String[]   @default([])
+
+  startDate   String?
+  endDate     String?
+  startMinute Int     @default(0)
+  endMinute   Int     @default(1440)
+  isAllDay    Boolean @default(false)
+  isRecurring Boolean @default(false)
+  daysOfWeek  Int[]   @default([])
+  dayOfWeek   Int?
+
+  reason        String?
+  clientMessage String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model SalonHoliday {
+  id        String   @id @default(cuid())
+  date      String
+  name      String
+  isClosed  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model StaffInvitation {
+  id         String   @id @default(cuid())
+  token      String   @unique
+  email      String
+  roleId     String
+  roleName   String?
+  inviteLink String?
+  expiresAt  DateTime
+  status     String   @default("PENDING")
+  createdAt  DateTime @default(now())
+}
+
+model MembershipBenefitQuota {
+  id                     String              @id @default(cuid())
+  planId                 String
+  plan                   MembershipPlan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  serviceId              String?
+  fullServicesCount      Int                 @default(1)
+  refreshServicesCount   Int                 @default(0)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  usages                 SubscriptionUsage[]
+
+  @@unique([planId, serviceId])
+}
+
+model SubscriptionUsage {
+  id             String                  @id @default(cuid())
+  subscriptionId String
+  subscription   UserSubscription        @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  quotaId        String?
+  quota          MembershipBenefitQuota? @relation(fields: [quotaId], references: [id], onDelete: SetNull)
+  reservationId  String                  @unique
+  reservation    Reservation             @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  benefitType    String                  @default("FULL_SERVICE")
+  usedAt         DateTime                @default(now())
+
+  @@index([subscriptionId])
+}
+
+model WaitlistEntry {
+  id           String   @id @default(cuid())
+  userId       String
+  userEmail    String?
+  userName     String?
+  userPhone    String?
+  barberId     String
+  barberName   String?
+  targetDate   String?
+  timeRange    String   @default("ALL_DAY")
+  serviceIds   String[] @default([])
+  serviceNames String[] @default([])
+  status       String   @default("WAITING")
+  offeredSlot  Json?
+  /// Rezerwacja do przeniesienia po akceptacji oferty (klient chce wcześniejszy termin)
+  currentReservationId String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  @@index([barberId, status])
+  @@index([targetDate, status])
+  @@index([userId, status])
+}
+
+model CommunicationTemplate {
+  id         String   @id @default(cuid())
+  name       String
+  title      String
+  message    String
+  priority   String   @default("INFO")
+  imageUrl   String?
+  buttonText String?
+  buttonUrl  String?
+  buttons    Json?
+  isSystem   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model NotificationCampaign {
+  id              String    @id @default(cuid())
+  title           String
+  message         String
+  imageUrl        String?
+  buttons         Json?
+  targetFilter    Json?
+  channels        String[]  @default(["IN_APP"])
+  status          String    @default("DRAFT")
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  totalRecipients Int       @default(0)
+  deliveredCount  Int       @default(0)
+  openedCount     Int       @default(0)
+  clickedCount    Int       @default(0)
+  createdAt       DateTime  @default(now())
+
+  deliveryLogs NotificationDeliveryLog[]
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model NotificationDeliveryLog {
+  id          String                @id @default(cuid())
+  campaignId  String?
+  campaign    NotificationCampaign? @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  referenceId String?
+  userId      String?
+  channel     String
+  recipient   String
+  /// QUEUED → PROCESSING → SENT (przyjęte przez bramkę) → DELIVERED / BOUNCED / COMPLAINED (webhook Resend);
+  /// także FAILED, SKIPPED (kanał nieskonfigurowany), CANCELLED (anulowana kampania).
+  status      String
+  error       String?
+  metadata    Json?
+  /// Id wiadomości u dostawcy (Resend email_id) do mapowania zdarzeń webhooka
+  providerMessageId String?
+  sentAt      DateTime              @default(now())
+
+  @@index([sentAt, status])
+  @@index([campaignId])
+  @@index([campaignId, status])
+  @@index([referenceId, channel])
+  @@index([providerMessageId])
+}
+
+/// Reguły automatycznych przypomnień (jeden wiersz id="default")
+model ReminderRuleSet {
+  id                     String   @id @default("default")
+  reminderHoursBefore    Int      @default(2)
+  followUpHoursAfter     Int      @default(2)
+  vipExpiryDaysBefore    Int      @default(3)
+  sendEmailConfirmations Boolean  @default(true)
+  sendInAppAlerts        Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
+
+/// Zdarzenia limitowane: klucz to skrót SHA-256 (np. formularz kontaktowy + IP), bez surowego adresu IP.
+model RateLimitEvent {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+enum TimeOffStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+/// Wniosek urlopowy barbera; akceptacja administratora tworzy BarberDayOff (wyjątek grafiku)
+model TimeOffRequest {
+  id           String        @id @default(cuid())
+  barberId     String
+  barber       Barber        @relation(fields: [barberId], references: [id], onDelete: Cascade)
+  /// Dni w strefie salonu, "YYYY-MM-DD" (włącznie)
+  startDate    String
+  endDate      String
+  reason       String?
+  status       TimeOffStatus @default(PENDING)
+  reviewedById String?
+  reviewedBy   User?         @relation("TimeOffReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt   DateTime?
+  reviewNote   String?
+  /// BarberDayOff utworzony po akceptacji
+  dayOffId     String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([barberId, status])
+  @@index([status, startDate])
+}
+
+/// Historia ostrzeżeń po usunięciu konta (prawnie uzasadniony interes: ochrona przed obchodzeniem
+/// blokady no-show). Tylko pseudonim numeru telefonu (HMAC-SHA256 z ABUSE_LEDGER_SECRET) i liczniki — bez danych osobowych
+/// w postaci jawnej. Wpis wygasa (`expiresAt`) i jest kasowany przez cron; przy nowym koncie z tym numerem liczniki wracają.
+model AbuseLedger {
+  phoneHash       String    @id
+  noShowCount     Int       @default(0)
+  lastNoShowAt    DateTime?
+  lateCancelCount Int       @default(0)
+  isBlocked       Boolean   @default(false)
+  expiresAt       DateTime
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([expiresAt])
+}
+
+/// Kody rabatowe w rezerwacji online. GENERAL — dla każdego (limit użyć łącznie),
+/// PERSONAL — tylko dla przypisanego klienta (np. rocznica konta, rekompensata).
+enum DiscountCodeKind {
+  GENERAL
+  PERSONAL
+}
+
+model DiscountCode {
+  id            String           @id @default(cuid())
+  /// Zapis wielkimi literami, bez spacji (normalizeDiscountCode)
+  code          String           @unique
+  kind          DiscountCodeKind @default(GENERAL)
+  userId        String?
+  user          User?            @relation("DiscountCodeOwner", fields: [userId], references: [id], onDelete: Cascade)
+  discountType  DiscountType
+  value         Decimal          @db.Decimal(10, 2)
+  /// Łączny limit użyć (null = bez limitu). Użycie = rezerwacja nieanulowana.
+  maxUses       Int?
+  /// Ile razy jeden klient może użyć kodu
+  perUserLimit  Int              @default(1)
+  validFrom     DateTime?
+  validUntil    DateTime?
+  isActive      Boolean          @default(true)
+  description   String?
+  createdById   String?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  redemptions   DiscountCodeRedemption[]
+
+  @@index([userId])
+}
+
+model DiscountCodeRedemption {
+  id            String       @id @default(cuid())
+  codeId        String
+  code          DiscountCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Jedna wizyta = jeden kod. Anulowana wizyta zwalnia użycie (liczone są tylko nieanulowane).
+  reservationId String       @unique
+  reservation   Reservation  @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  amount        Decimal      @db.Decimal(10, 2)
+  createdAt     DateTime     @default(now())
+
+  @@index([codeId])
+  @@index([userId])
 }

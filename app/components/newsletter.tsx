@@ -1,49 +1,71 @@
 "use client";
-import { toast } from "react-hot-toast";
 
+import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { Check } from "lucide-react";
+import { notify } from "@/lib/ui/notify";
+import { getMyMarketingConsentAction, updateMyMarketingConsentAction, type MyMarketingConsent } from "@/app/(site)/profile/notifications/actions";
+
+type State = { kind: "loading" } | { kind: "guest" } | { kind: "member"; consent: MyMarketingConsent };
+
+/**
+ * Sekcja newslettera oparta na zgodzie marketingowej e-mail z konta klienta (tej samej co w ustawieniach).
+ * Zalogowany klient włącza zgodę jednym kliknięciem, gość przechodzi do rejestracji z zaznaczoną zgodą.
+ */
 export default function Newsletter() {
+    const [state, setState] = useState<State>({ kind: "loading" });
+    const [isPending, startTransition] = useTransition();
 
-    async function handleSubmit(formData: FormData) {
-        const email = formData.get("email"); //pozniej podpiac do bazy
+    useEffect(() => {
+        let alive = true;
+        getMyMarketingConsentAction()
+            .then((consent) => alive && setState(consent ? { kind: "member", consent } : { kind: "guest" }))
+            .catch(() => alive && setState({ kind: "guest" }));
+        return () => {
+            alive = false;
+        };
+    }, []);
 
-        toast.success("Witamy w klubie. Sprawdź pocztę!", {
-            duration: 4000,
-            style: {
-                background: "#2a2a2a",
-                color: "#e9c176",
-                border: "1px solid rgba(233, 193, 118, 0.2)",
-            },
-            iconTheme: {
-                primary: "#e9c176",
-                secondary: "#2a2a2a",
-            },
+    const subscribe = () =>
+        startTransition(async () => {
+            if (state.kind !== "member") return;
+            const res = await updateMyMarketingConsentAction({ email: true });
+            if (!res.success) return void notify.error(res.message ?? "Nie udało się zapisać zgody.");
+            setState({ kind: "member", consent: { ...state.consent, email: true, optedOut: false } });
+            notify.success("Zapisano. Nowości i oferty będziemy wysyłać na Twój e-mail.");
         });
-    }
+
+    const cta = "inline-flex items-center justify-center gap-2 min-h-12 px-8 bg-primary text-on-primary font-headline font-black text-sm tracking-widest uppercase rounded-xl hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
     return (
-        <section className="py-12 px-8 text-center bg-surface-container-low border-t border-outline-variant/10">
-            <h2 className="font-headline text-5xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-6">
+        <section className="py-12 px-6 sm:px-8 text-center bg-surface-container-low border-t border-outline-variant/10">
+            <h2 className="font-headline text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter leading-none mb-6">
                 ZAPISZ SIĘ DO <span className="text-primary">NEWSLETTERA</span>
             </h2>
-            <p className="text-on-surface-variant text-lg mb-12 max-w-xl mx-auto leading-relaxed">
-                Zostaw maila i wpadnij na naszą zamkniętą listę. Podrzucamy tylko tajne zniżki na kosmetyki, porady od naszych barberów i cynk, gdy otwieramy grafik na gorące okresy.
+            <p className="text-on-surface-variant text-base sm:text-lg mb-10 max-w-xl mx-auto leading-relaxed">
+                Podrzucamy tylko zniżki, porady od naszych barberów i cynk, gdy otwieramy grafik na gorące okresy. Wypisać się możesz jednym kliknięciem w każdej wiadomości.
             </p>
 
-            <form action={handleSubmit} className="max-w-lg mx-auto relative group">
-                <input
-                    className="w-full bg-background border-2 border-outline-variant/20 py-5 pl-6 pr-6 sm:pr-40 placeholder:text-sm sm:placeholder:text-base rounded-none focus:outline-none focus:border-primary text-on-surface placeholder:text-on-surface-variant/50 transition-all"
-                    placeholder="Twój adres e-mail"
-                    type="email"
-                    required
-                    name="email"
-                />
-                <button
-                    type="submit"
-                    className="cursor-pointer absolute right-2 top-2 bottom-2 bg-primary text-on-primary px-8 font-bold uppercase tracking-widest hover:bg-primary/90 transition-all active:scale-95"
-                >
-                    Zapisz
-                </button>
-            </form>
+            <div className="min-h-12 flex flex-wrap items-center justify-center gap-3" aria-live="polite">
+                {state.kind === "loading" ? null : state.kind === "guest" ? (
+                    <>
+                        <Link href="/register" className={cta}>
+                            Załóż konto i dołącz
+                        </Link>
+                        <Link href="/login?redirect=/" className="min-h-12 inline-flex items-center px-4 text-sm font-semibold text-on-surface-variant hover:text-primary rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            Mam konto — zaloguj
+                        </Link>
+                    </>
+                ) : state.consent.email ? (
+                    <p className="inline-flex items-center gap-2 text-sm font-bold text-success-fg">
+                        <Check className="w-5 h-5" aria-hidden /> Jesteś na liście. Zgodę zmienisz w Ustawieniach konta.
+                    </p>
+                ) : (
+                    <button type="button" onClick={subscribe} disabled={isPending} className={cta}>
+                        {isPending ? "Zapisywanie…" : "Zapisz mnie"}
+                    </button>
+                )}
+            </div>
         </section>
     );
 }

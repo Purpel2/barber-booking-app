@@ -30,12 +30,33 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
 
 # vercel
 .vercel
 
+# uploads
+/public/uploads/
+
+# kopie bazy danych
+/backups/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright (e2e)
+/test-results/
+/playwright-report/
+/blob-report/
+/testy/test-results/
+/testy/playwright-report/
+/testy/blob-report/
+/testy/e2e/.auth/
+
+# pliki lokalne
+/INNE/
+/CLAUDE.md
+/AGENTS.md
+/prisma/backfill-data/

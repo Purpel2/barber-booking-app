@@ -14,18 +14,15 @@ export async function createClient() {
         process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY!,
         {
             cookies: {
-                //pobieranie ciasteczek z zapytania
                 getAll() {
                     return cookieStore.getAll()
                 },
-                //ustawienie ciasteczek
                 setAll(cookiesToSet) {
                     try {
                         cookiesToSet.forEach(({ name, value, options }) =>
                             cookieStore.set(name, value, options)
                         )
                     } catch {
-                        //obslugiwane przez proxy.ts / server component
                     }
                 },
             },

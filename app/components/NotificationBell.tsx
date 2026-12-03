@@ -3,277 +3,166 @@
 import { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-    Bell,
-    CheckCheck,
-    Scissors,
-    XCircle,
-    CreditCard,
-    Megaphone,
-    Tag,
-    ChevronRight,
-    Loader2,
-    Settings,
-} from "lucide-react";
-import {
-    getUserNotifications,
-    markNotificationAsRead,
-    markAllNotificationsAsRead,
-} from "../profile/notifications/actions";
-import NotificationSettingsModal from "../profile/notifications/_components/NotificationSettingsModal";
+import { Bell, CheckCheck, ChevronRight, Loader2, Settings } from "lucide-react";
+import { getUserNotifications, markNotificationAsRead, markAllNotificationsAsRead } from "@/app/(site)/profile/notifications/actions";
+import NotificationSettingsModal from "@/app/(site)/profile/notifications/_components/NotificationSettingsModal";
+import { NotificationRow, notificationHref, type InboxNotification } from "@/app/components/notifications/NotificationRow";
+import { badgeCount } from "@/lib/notifications/inbox";
 
-export interface NotificationItem {
-    id: string;
-    title: string;
-    message: string;
-    type: "APPOINTMENT" | "CANCELLATION" | "SUBSCRIPTION" | "PROMOTION" | "ANNOUNCEMENT";
-    linkUrl: string | null;
-    isRead: boolean;
-    createdAt: Date;
-}
+export type NotificationItem = InboxNotification & { createdAt: Date };
 
 interface NotificationBellProps {
     initialUnreadCount?: number;
 }
 
-/**
- * Funkcja formatująca czas względny do obecnego.
- * @param date - Data do sformatowania.
- * @returns - Sformatowany czas względny.
- */
-function formatRelativeTime(date: Date): string {
-    const now = new Date();
-    const diffMs = now.getTime() - new Date(date).getTime();
-    const diffMins = Math.floor(diffMs / (1000 * 60));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffMins < 1) return "Przed chwilą";
-    if (diffMins < 60) return `${diffMins} min temu`;
-    if (diffHours < 24) return `${diffHours} godz. temu`;
-    if (diffDays === 1) return "Wczoraj";
-    return `${diffDays} dni temu`;
-}
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /**
- * Funkcja zwracająca ikonę dla danego typu powiadomienia.
- * @param type - Typ powiadomienia.
- * @returns - Ikona odpowiadająca typowi powiadomienia.
- */
-function getNotificationIcon(type: NotificationItem["type"]) {
-    switch (type) {
-        case "PROMOTION":
-            return <Tag className="w-4 h-4 text-emerald-400" />;
-        case "APPOINTMENT":
-            return <Scissors className="w-4 h-4 text-primary" />;
-        case "SUBSCRIPTION":
-            return <CreditCard className="w-4 h-4 text-amber-400" />;
-        case "CANCELLATION":
-            return <XCircle className="w-4 h-4 text-red-400" />;
-        case "ANNOUNCEMENT":
-        default:
-            return <Megaphone className="w-4 h-4 text-sky-400" />;
-    }
-}
-
-/**
- * funkcja renderująca dzwonek powiadomień z licznikiem nieprzeczytanych powiadomień i rozwijanym menu powiadomień
- * @param initialUnreadCount - początkowa liczba nieprzeczytanych powiadomień
- * @returns - Zwraca element JSX reprezentujący dzwonek powiadomień
+ * Dzwonek w nawigacji: czerwona kropka z liczbą nieprzeczytanych, jedno mrugnięcie przy nowym powiadomieniu
+ * (bez ciągłego migania; wyłączone przy „ograniczonym ruchu”), lista 5 ostatnich w stylu skrzynki.
  */
 export default function NotificationBell({ initialUnreadCount = 0 }: NotificationBellProps) {
     const [isOpen, setIsOpen] = useState(false);
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
-    const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+    const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isPending, startTransition] = useTransition();
+    const [openedAt, setOpenedAt] = useState(() => new Date());
+    const [blinkKey, setBlinkKey] = useState(0);
+    const [lastCount, setLastCount] = useState(initialUnreadCount);
+    if (initialUnreadCount !== lastCount) {
+        setLastCount(initialUnreadCount);
+        setUnreadCount(initialUnreadCount);
+        if (initialUnreadCount > lastCount) setBlinkKey((k) => k + 1);
+    }
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
 
     useEffect(() => {
-        setUnreadCount(initialUnreadCount);
-    }, [initialUnreadCount]);
-
-    useEffect(() => {
-        function handleClickOutside(event: MouseEvent) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        }
-
-        if (isOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
-        }
+        if (!isOpen) return;
+        const onDown = (e: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setIsOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+        document.addEventListener("mousedown", onDown);
+        document.addEventListener("keydown", onKey);
         return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("mousedown", onDown);
+            document.removeEventListener("keydown", onKey);
         };
     }, [isOpen]);
 
     const handleToggle = async () => {
-        const nextState = !isOpen;
-        setIsOpen(nextState);
-
-        if (nextState && notifications.length === 0) {
-            setIsLoading(true);
-            try {
-                const res = await getUserNotifications();
-                setNotifications(res.notifications as NotificationItem[]);
-                setUnreadCount(res.unreadCount);
-            } finally {
-                setIsLoading(false);
-            }
+        const next = !isOpen;
+        setIsOpen(next);
+        if (!next) return;
+        setOpenedAt(new Date());
+        setIsLoading(notifications === null);
+        try {
+            const res = await getUserNotifications();
+            setNotifications(res.notifications as NotificationItem[]);
+            setUnreadCount(res.unreadCount);
+        } finally {
+            setIsLoading(false);
         }
     };
 
-    const handleMarkAllRead = () => {
+    const markAll = () =>
         startTransition(async () => {
             await markAllNotificationsAsRead();
-            setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+            setNotifications((prev) => prev?.map((n) => ({ ...n, isRead: true })) ?? prev);
             setUnreadCount(0);
         });
-    };
 
-    const handleItemClick = (notification: NotificationItem) => {
-        if (!notification.isRead) {
+    const openItem = (item: InboxNotification) => {
+        if (!item.isRead) {
             startTransition(async () => {
-                await markNotificationAsRead(notification.id);
-                setNotifications((prev) =>
-                    prev.map((n) => (n.id === notification.id ? { ...n, isRead: true } : n))
-                );
-                setUnreadCount((prev) => Math.max(0, prev - 1));
+                await markNotificationAsRead(item.id);
+                setNotifications((prev) => prev?.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)) ?? prev);
+                setUnreadCount((c) => Math.max(0, c - 1));
             });
         }
-
         setIsOpen(false);
-        if (notification.linkUrl) {
-            router.push(notification.linkUrl);
-        }
+        router.push(notificationHref(item) ?? "/profile/notifications");
     };
+
+    const count = badgeCount(unreadCount);
 
     return (
         <div className="relative" ref={dropdownRef}>
             <button
                 type="button"
                 onClick={handleToggle}
-                className="hover:text-primary transition-all p-1 relative cursor-pointer focus:outline-none"
-                aria-label="Powiadomienia"
+                aria-expanded={isOpen}
+                aria-haspopup="dialog"
+                aria-label={unreadCount > 0 ? `Powiadomienia, nieprzeczytane: ${unreadCount}` : "Powiadomienia"}
+                className={`relative min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface/80 hover:text-primary transition-colors cursor-pointer ${FOCUS}`}
             >
-                <Bell className={`w-5 h-5 transition-colors ${unreadCount > 0 ? "text-primary" : "text-on-surface/70"}`} />
-                {unreadCount > 0 && (
-                    <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-primary rounded-full ring-2 ring-[#121212] animate-pulse" />
+                <Bell className="w-5 h-5" aria-hidden />
+                {count && (
+                    <span aria-hidden className="absolute top-1.5 right-1 min-w-4.5 h-4.5 px-1 rounded-full bg-danger-solid text-on-danger text-xs leading-none font-bold tabular-nums inline-flex items-center justify-center ring-2 ring-background">
+                        {count}
+                        <span key={blinkKey} className={`absolute inset-0 rounded-full bg-danger-solid motion-reduce:hidden ${blinkKey > 0 ? "animate-[ping_0.9s_ease-out_2]" : "hidden"}`} />
+                    </span>
                 )}
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-3 w-80 sm:w-96 rounded-2xl bg-surface-container border border-surface-container-high shadow-2xl p-0 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
-                    <div className="flex items-center justify-between px-4 py-3.5 border-b border-surface-container-high/60 bg-[#161515]">
-                        <div className="flex items-center gap-2">
-                            <span className="font-headline font-bold text-sm text-on-surface">Powiadomienia</span>
-                            {unreadCount > 0 ? (
-                                <span className="bg-primary/20 text-primary border border-primary/30 text-[10px] font-black px-2 py-0.5 rounded-full">
-                                    {unreadCount} nowe
-                                </span>
-                            ) : (
-                                <span className="text-[11px] text-on-surface-variant font-medium">Brak nowych</span>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5">
+                <div
+                    role="dialog"
+                    aria-label="Powiadomienia"
+                    className="fixed inset-x-3 top-full mt-1 sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 rounded-2xl bg-surface-container border border-surface-container-high shadow-2xl z-50 overflow-hidden"
+                >
+                    <div className="flex items-center justify-between gap-2 px-4 py-2 border-b border-surface-container-high">
+                        <p className="text-sm font-bold text-on-surface">
+                            Powiadomienia
+                            {unreadCount > 0 && <span className="ml-2 text-xs font-semibold text-on-surface-variant tabular-nums">{unreadCount} nowe</span>}
+                        </p>
+                        <div className="flex items-center">
                             {unreadCount > 0 && (
-                                <button
-                                    type="button"
-                                    onClick={handleMarkAllRead}
-                                    disabled={isPending}
-                                    className="text-[11px] font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-50 pr-1"
-                                >
-                                    <CheckCheck className="w-3.5 h-3.5" />
-                                    <span>Odczytaj wszystkie</span>
+                                <button type="button" onClick={markAll} disabled={isPending} aria-label="Oznacz wszystkie jako przeczytane" className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-primary hover:bg-primary/10 cursor-pointer disabled:opacity-50 ${FOCUS}`}>
+                                    <CheckCheck className="w-4 h-4" aria-hidden />
                                 </button>
                             )}
-
                             <button
                                 type="button"
                                 onClick={() => {
                                     setIsOpen(false);
                                     setIsSettingsOpen(true);
                                 }}
-                                title="Ustawienia powiadomień"
-                                className="p-1 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors cursor-pointer"
+                                aria-label="Ustawienia powiadomień"
+                                className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer ${FOCUS}`}
                             >
-                                <Settings className="w-3.5 h-3.5" />
+                                <Settings className="w-4 h-4" aria-hidden />
                             </button>
                         </div>
                     </div>
 
-                    <div className="max-h-90 overflow-y-auto divide-y divide-surface-container-high/40 custom-scrollbar pr-0.5">
+                    <div className="max-h-[min(60vh,calc(100dvh-14rem))] overflow-y-auto custom-scrollbar divide-y divide-surface-container-high/70">
                         {isLoading ? (
-                            <div className="py-10 flex flex-col items-center justify-center gap-2 text-on-surface-variant">
-                                <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                                <span className="text-xs">Wczytywanie...</span>
+                            <div className="py-10 flex items-center justify-center gap-2 text-on-surface-variant text-xs">
+                                <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden /> Wczytywanie…
                             </div>
-                        ) : notifications.length === 0 ? (
-                            <div className="py-10 px-4 text-center">
-                                <div className="w-10 h-10 rounded-full bg-surface-container-high mx-auto flex items-center justify-center text-on-surface-variant/50 mb-2">
-                                    <Bell className="w-5 h-5" />
-                                </div>
-                                <p className="text-xs font-semibold text-on-surface">Brak powiadomień</p>
-                                <p className="text-[11px] text-on-surface-variant mt-0.5">Jesteś na bieżąco ze wszystkimi wydarzeniami.</p>
-                            </div>
+                        ) : !notifications || notifications.length === 0 ? (
+                            <p className="py-10 px-4 text-center text-xs text-on-surface-variant">Brak powiadomień — jesteś na bieżąco.</p>
                         ) : (
-                            notifications.slice(0, 5).map((item) => (
-                                <div
-                                    key={item.id}
-                                    onClick={() => handleItemClick(item)}
-                                    className={`p-3.5 flex items-start gap-3 transition-colors cursor-pointer hover:bg-surface-container/60 ${!item.isRead ? "bg-primary/5 border-l-2 border-primary" : ""
-                                        }`}
-                                >
-                                    <div className="w-8 h-8 rounded-xl bg-surface-container-high border border-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
-                                        {getNotificationIcon(item.type)}
-                                    </div>
-
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <span className={`text-xs font-bold truncate ${!item.isRead ? "text-on-surface" : "text-on-surface/80"}`}>
-                                                {item.title}
-                                            </span>
-                                            <span className="text-[10px] text-on-surface-variant shrink-0 font-medium">
-                                                {formatRelativeTime(item.createdAt)}
-                                            </span>
-                                        </div>
-
-                                        <p className="text-[11px] text-on-surface-variant line-clamp-2 mt-0.5 leading-relaxed">
-                                            {item.message}
-                                        </p>
-                                    </div>
-
-                                    {!item.isRead && (
-                                        <span className="w-2 h-2 rounded-full bg-primary shrink-0 self-center" />
-                                    )}
-                                </div>
-                            ))
+                            notifications.slice(0, 5).map((item) => <NotificationRow key={item.id} item={item} now={openedAt} compact onOpen={openItem} />)
                         )}
                     </div>
 
-                    <div className="p-2 border-t border-surface-container-high/60 bg-[#161515]">
-                        <Link
-                            href="/profile/notifications"
-                            onClick={() => setIsOpen(false)}
-                            className="w-full py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-xs font-bold text-center text-primary flex items-center justify-center gap-1.5 transition-colors"
-                        >
-                            <span>Centrum powiadomień</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                        </Link>
-                    </div>
+                    <Link
+                        href="/profile/notifications"
+                        onClick={() => setIsOpen(false)}
+                        className={`min-h-11 flex items-center justify-center gap-1 border-t border-surface-container-high text-xs font-bold text-primary hover:bg-primary/10 ${FOCUS}`}
+                    >
+                        Wszystkie wiadomości <ChevronRight className="w-3.5 h-3.5" aria-hidden />
+                    </Link>
                 </div>
             )}
 
-            <NotificationSettingsModal
-                key={String(isSettingsOpen)}
-                isOpen={isSettingsOpen}
-                onClose={() => setIsSettingsOpen(false)}
-            />
+            <NotificationSettingsModal key={String(isSettingsOpen)} isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
         </div>
     );
 }

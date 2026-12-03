@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
  */
 export async function getRandomRecentReviews(limit = 12) {
     const recentReviews = await prisma.review.findMany({
-        where: { rating: { gte: 4 } },
+        where: { rating: { gte: 4 }, isApproved: true, comment: { not: null }, NOT: { comment: "" } },
         take: 40,
         orderBy: { createdAt: "desc" },
         include: {

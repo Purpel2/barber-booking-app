@@ -3,20 +3,18 @@
 import { useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Barber } from "@prisma/client";
 import { motion, useScroll, useTransform, useSpring } from "motion/react";
 
 interface BarberScrollCardsProps {
-  barbers: Barber[];
+  barbers: { id: string; slug: string; name: string; role: string | null; bio: string | null; imageUrl: string }[];
 }
 
 const emptySubscribe = () => () => {};
 
 /**
- * Komponent prezentujący listę barberów z animacją zbliżania się kart z lewej i prawej strony podczas przewijania.
- * Karty płynnie reagują na pozycję scrolla zarówno w dół, jak i w górę.
- * @param props - Właściwości komponentu zawierające tablicę barberów pobraną z bazy danych.
- * @returns - Siatka kart barberów płynnie reagująca na pozycję scrolla.
+ * Karty barberów na stronie głównej, wsuwane z lewej i prawej strony w rytm przewijania.
+ * @param props - Aktywni barberzy.
+ * @returns Siatka kart barberów albo komunikat, gdy zespołu jeszcze nie ma.
  */
 export default function BarberScrollCards({ barbers }: BarberScrollCardsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +38,7 @@ export default function BarberScrollCards({ barbers }: BarberScrollCardsProps) {
   if (!barbers || barbers.length === 0) {
     return (
       <div className="col-span-1 md:col-span-2 text-center text-on-surface-variant text-sm italic py-12">
-        Brak zarejestrowanych barberów. Sprawdź bazę danych.
+        Zespół przedstawimy tu wkrótce.
       </div>
     );
   }
@@ -63,14 +61,14 @@ export default function BarberScrollCards({ barbers }: BarberScrollCardsProps) {
             }
             className="group relative bg-surface-container overflow-hidden rounded-xl border border-outline-variant/10 will-change-transform"
           >
-            <div className="aspect-video overflow-hidden bg-black flex items-center justify-center">
+            <div className="relative aspect-4/3 overflow-hidden bg-surface-container-high">
               <Image
                 src={barber.imageUrl || "/images/placeholder.webp"}
                 alt={`Barber ${barber.name}`}
-                width={500}
-                height={650}
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                className="w-full h-auto object-contain translate-y-22.5 transition-transform duration-500 group-hover:scale-105"
+                fill
+                quality={85}
+                sizes="(max-width: 767px) calc(100vw - 4rem), calc(50vw - 6rem)"
+                className="object-cover object-top origin-top transition-transform duration-500 group-hover:scale-105"
               />
             </div>
             <div className="p-8">
@@ -82,7 +80,7 @@ export default function BarberScrollCards({ barbers }: BarberScrollCardsProps) {
               </div>
               <p className="text-on-surface-variant mb-6 text-sm leading-relaxed">{barber.bio}</p>
               <Link
-                href={`/portfolio/${barber.name.toLowerCase().replace(/\s+/g, "-")}`}
+                href={`/portfolio?barber=${encodeURIComponent(barber.slug)}`}
                 className="block w-full text-center py-3 rounded-lg border border-primary/20 text-primary font-headline font-bold text-xs tracking-widest hover:bg-primary hover:text-on-primary transition-all"
               >
                 ZOBACZ PORTFOLIO
