@@ -378,7 +378,11 @@ export async function getCalendarSalonData(
                         .filter((w): w is { startMinute: number; endMinute: number } => w !== null)
                 ),
                 ...dayOverrides
-                    .map((o) => clampToOpening({ startMinute: o.startMinute, endMinute: o.endMinute }, openingForDay(openingHours, isoDayOfWeekFromKey(o.date))))
+                    .map((o) => {
+                        const opening = openingForDay(openingHours, isoDayOfWeekFromKey(o.date));
+                        const shift = { startMinute: o.startMinute, endMinute: o.endMinute };
+                        return opening.isOpen ? clampToOpening(shift, opening) : shift;
+                    })
                     .filter((w): w is { startMinute: number; endMinute: number } => w !== null),
                 ...openingHours
                     .filter((h) => h.isOpen && rangeDaysOfWeek.has(h.dayOfWeek) && !(h.openMinute === 0 && h.closeMinute === 1440))

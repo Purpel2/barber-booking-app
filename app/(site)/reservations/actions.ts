@@ -17,7 +17,6 @@ import { PROMOTIONS_BETTER, previewWithCode, type CodePreviewFields } from "@/li
 import { checkDiscountCode, lockDiscountCode } from "@/lib/discount-codes/server";
 import { normalizeDiscountCode } from "@/lib/discount-codes/core";
 import { checkRateLimits, clientIp, consumeRateLimit, rateLimitKey } from "@/lib/security/rate-limit";
-import { getSalonRules } from "@/lib/salon-rules";
 import { checkClientBarberRestriction } from "@/lib/reservations/restrictions";
 import { evaluateNoShowState } from "@/lib/reservations/no-show";
 import { getSubscriptionBenefitBalance, lockSubscriptionBalance, type SubscriptionBenefitBalance } from "@/lib/membership/subscription-benefits";
@@ -26,7 +25,9 @@ import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { addToWaitlist, cancelWaitlistEntry, findActiveWaitlistEntry, settleWaitlistAfterBooking, skipWaitlistOffer } from "@/lib/waitlist";
 import { notifyEvent } from "@/lib/notifications/events";
 import { validatePhone } from "@/lib/validation/phone";
-import { timed, ttlCache } from "@/lib/perf/timing";
+import { timed } from "@/lib/perf/timing";
+import { getRangeAvailability } from "@/lib/booking/range-availability";
+import { SLOT_STEP } from "@/lib/booking/slot-grid";
 
 /**
  * Funkcja getWarsawMinuteOfDay zwraca liczbę minut od północy w strefie czasowej Warszawy.
@@ -44,22 +45,6 @@ function getWarsawMinuteOfDay(date: Date): number {
     const h = Number(parts.find((p) => p.type === "hour")?.value || 0) % 24;
     const m = Number(parts.find((p) => p.type === "minute")?.value || 0);
     return h * 60 + m;
-}
-
-/**
- * Funkcja getWarsawDateString zwraca datę w formacie "YYYY-MM-DD" dla strefy czasowej Warszawy.
- * Jest używana do porównywania dat w kontekście rezerwacji i dostępności barbera.
- * @param date - Obiekt Date, dla którego ma zostać zwrócona data w formacie "YYYY-MM-DD". Domyślnie używana jest bieżąca data.
- * @returns - String
- */
-function getWarsawDateString(date: Date = new Date()): string {
-    const formatter = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Warsaw",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    });
-    return formatter.format(date);
 }
 
 /**
@@ -517,34 +502,35 @@ export async function previewBookingQuoteAction(input: {
 }
 
 /**
- * Funkcja getMonthCalendarData pobiera dane kalendarza dla danego barbera w określonym miesiącu i roku, zwracając procent zajętości slotów czasowych dla każdego dnia miesiąca.
- * Zwraca obiekt, w którym klucze to daty w formacie "YYYY-MM-DD", a wartości to procent zajętości slotów (0-100) lub null, jeśli barber jest niedostępny w danym dniu.
- * W przypadku wystąpienia błędów podczas pobierania danych, funkcja loguje błąd i zwraca pusty obiekt.
- * Funkcja jest używana w kontekście serwera (server-side) i może być wywoływana w komponentach serwera lub w akcjach serwera.
- * W przypadku powodzenia, zwracane dane zawierają informacje o procentowej zajętości slotów dla każdego dnia miesiąca, uwzględniając harmonogram barbera, nadpisania dni pracy oraz rezerwacje.
- * @param barberId - Identyfikator barbera, dla którego mają zostać pobrane dane kalendarza.
- * @param year - Rok, dla którego mają zostać pobrane dane kalendarza.
- * @param month - Miesiąc, dla którego mają zostać pobrane dane kalendarza.
- * @returns - Obiekt z danymi kalendarza dla danego barbera w określonym miesiącu i roku.
+ * Zajętość dni miesiąca w kreatorze rezerwacji: procent zajętych 15-minutowych slotów (0–100) albo null, gdy barber nie pracuje.
+ * Liczona tymi samymi regułami co godziny dnia (grafik, wyjątki, urlopy, godziny otwarcia salonu, święta, blokady, wizyty),
+ * więc dzień dostępny w kalendarzu ma też godziny do wyboru. Dla „Dowolnego barbera” bierze najmniej zajętego.
  */
-export async function getMonthCalendarData(
-    barberId: string,
-    year: number,
-    month: number
-): Promise<Record<string, number | null>> {
+export async function getMonthCalendarData(barberId: string, year: number, month: number): Promise<Record<string, number | null>> {
     return timed(`getMonthCalendarData ${barberId} ${year}-${month}`, async () => {
-        const salonRules = await monthSalonRules.get();
-        if (barberId === ANY_BARBER) {
-            const barbers = await prisma.barber.findMany({ where: { isActive: true }, select: { id: true } });
-            const maps = await Promise.all(barbers.map((b) => computeMonthCalendarForBarber(b.id, year, month, salonRules)));
-            const merged: Record<string, number | null> = {};
-            for (const key of new Set(maps.flatMap((m) => Object.keys(m)))) {
-                const vals = maps.map((m) => m[key]).filter((v): v is number => typeof v === "number");
-                merged[key] = vals.length > 0 ? Math.min(...vals) : null;
+        try {
+            const barberIds =
+                barberId === ANY_BARBER
+                    ? (await prisma.barber.findMany({ where: { isActive: true }, select: { id: true } })).map((b) => b.id)
+                    : [barberId];
+            const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+            const monthKey = `${year}-${String(month).padStart(2, "0")}`;
+            const dateKeys = Array.from({ length: lastDay }, (_, i) => `${monthKey}-${String(i + 1).padStart(2, "0")}`);
+            const availability = await getRangeAvailability({ barberIds, dateKeys, durationFor: () => SLOT_STEP });
+
+            const result: Record<string, number | null> = {};
+            for (const key of dateKeys) {
+                const loads = barberIds
+                    .map((id) => availability.get(id)?.get(key))
+                    .filter((d): d is NonNullable<typeof d> => Boolean(d?.isWorking && d.slots.length > 0))
+                    .map((d) => Math.round((d.unavailableSlots.length / d.slots.length) * 100));
+                result[key] = loads.length > 0 ? Math.min(...loads) : null;
             }
-            return merged;
+            return result;
+        } catch (err: unknown) {
+            console.error("Błąd getMonthCalendarData:", err);
+            return {};
         }
-        return computeMonthCalendarForBarber(barberId, year, month, salonRules);
     });
 }
 
@@ -560,186 +546,6 @@ export async function getCalendarMonthsData(barberId: string, year: number, mont
     });
     const parts = await Promise.all(months.map((m) => getMonthCalendarData(barberId, m.year, m.month)));
     return Object.assign({}, ...parts);
-}
-
-/**
- * Widok miesiąca w kreatorze jest prezentacyjny (procent zajętości dnia) — reguły salonu mogą być do 60 s
- * nieaktualne. Walidacja terminu przy zapisie (createReservation) zawsze czyta bazę bez pamięci podręcznej.
- */
-const monthSalonRules = ttlCache(60_000, () => getSalonRules());
-
-async function computeMonthCalendarForBarber(
-    barberId: string,
-    year: number,
-    month: number,
-    salonRules: Awaited<ReturnType<typeof getSalonRules>>
-): Promise<Record<string, number | null>> {
-    try {
-        const result: Record<string, number | null> = {};
-
-        const now = new Date();
-        const todayWarsawStr = getWarsawDateString(now);
-        const currentWarsawMinute = getWarsawMinuteOfDay(now);
-
-        const lastDay = new Date(year, month, 0).getDate();
-        const monthStart = new Date(Date.UTC(year, month - 1, 1, 0, 0, 0, 0));
-        const monthEnd = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
-
-        const formattedMonth = String(month).padStart(2, '0');
-        const startDateStr = `${year}-${formattedMonth}-01`;
-        const endDateStr = `${year}-${formattedMonth}-${String(lastDay).padStart(2, '0')}`;
-
-        const [schedules, dayOverrides, allDaysOff, allReservations] = await Promise.all([
-            prisma.barberSchedule.findMany({ where: { barberId } }),
-            prisma.barberDayOverride.findMany({
-                where: {
-                    barberId,
-                    date: {
-                        gte: startDateStr,
-                        lte: endDateStr,
-                    },
-                },
-            }),
-            prisma.barberDayOff.findMany({
-                where: {
-                    barberId,
-                    startDate: { lte: monthEnd },
-                    endDate: { gte: monthStart },
-                },
-            }),
-            prisma.reservation.findMany({
-                where: {
-                    barberId,
-                    startTime: {
-                        gte: monthStart,
-                        lte: monthEnd,
-                    },
-                    status: { not: "CANCELLED" },
-                },
-                include: {
-                    services: { select: { duration: true, bufferTime: true } },
-                },
-            }),
-        ]);
-        const scheduleMap = new Map(schedules.map((s) => [s.dayOfWeek, s]));
-        const overrideMap = new Map(dayOverrides.map((o) => [o.date, o]));
-
-        type ReservationWithServices = typeof allReservations[number];
-        const reservationsByDay = new Map<number, ReservationWithServices[]>();
-        for (const res of allReservations) {
-            const dayStr = getWarsawDateString(new Date(res.startTime));
-            const day = Number(dayStr.slice(8, 10));
-            if (!reservationsByDay.has(day)) {
-                reservationsByDay.set(day, []);
-            }
-            reservationsByDay.get(day)!.push(res);
-        }
-
-        for (let day = 1; day <= lastDay; day++) {
-            const formattedDay = String(day).padStart(2, '0');
-            const dateString = `${year}-${formattedMonth}-${formattedDay}`;
-
-            const mmDd = dateString.slice(5);
-            const isHoliday = salonRules.holidays.some(
-                (h) => (h.date === dateString || h.date === mmDd) && h.isClosed
-            );
-            if (isHoliday) {
-                result[dateString] = null;
-                continue;
-            }
-
-            const date = new Date(year, month - 1, day);
-            const rawDay = date.getDay();
-            const dayOfWeek = rawDay === 0 ? 7 : rawDay;
-
-            const override = overrideMap.get(dateString);
-
-            if (override) {
-                if (!override.isWorking) {
-                    result[dateString] = null;
-                    continue;
-                }
-                const workStart = override.startMinute;
-                const workEnd = override.endMinute;
-                const totalSlots = Math.ceil((workEnd - workStart) / 15);
-
-                const dayReservations = reservationsByDay.get(day) || [];
-                const busyRanges = dayReservations.map((res) => {
-                    const resTime = new Date(res.startTime);
-                    const startMin = getWarsawMinuteOfDay(resTime);
-                    const dur = res.services?.reduce(
-                        (sum, s) => sum + (s.duration || 30) + (s.bufferTime || 0),
-                        0
-                    ) || 30;
-                    return { start: startMin, end: startMin + dur };
-                });
-
-                let bookedSlots = 0;
-                for (let t = workStart; t < workEnd; t += 15) {
-                    const isPast = (dateString < todayWarsawStr) || (dateString === todayWarsawStr && t <= currentWarsawMinute);
-                    if (isPast || busyRanges.some((busy) => t < busy.end && t + 15 > busy.start)) {
-                        bookedSlots++;
-                    }
-                }
-
-                result[dateString] = totalSlots > 0 ? Math.round((bookedSlots / totalSlots) * 100) : 0;
-                continue;
-            }
-
-            if (dayOfWeek === 7 || dayOfWeek === 6) {
-                result[dateString] = null;
-                continue;
-            }
-
-            const schedule = scheduleMap.get(dayOfWeek);
-            if (schedule && !schedule.isWorking) {
-                result[dateString] = null;
-                continue;
-            }
-
-            const startOfDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
-            const endOfDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
-
-            const dayOff = allDaysOff.find(
-                (d) => d.startDate <= endOfDay && d.endDate >= startOfDay
-            );
-
-            if (dayOff) {
-                result[dateString] = null;
-                continue;
-            }
-
-            const workStart = schedule?.startMinute ?? 480;
-            const workEnd = schedule?.endMinute ?? 960;
-            const totalSlots = Math.ceil((workEnd - workStart) / 15);
-
-            const dayReservations = reservationsByDay.get(day) || [];
-            const busyRanges = dayReservations.map((res) => {
-                const resTime = new Date(res.startTime);
-                const startMin = getWarsawMinuteOfDay(resTime);
-                const dur = res.services?.reduce(
-                    (sum, s) => sum + (s.duration || 30) + (s.bufferTime || 0),
-                    0
-                ) || 30;
-                return { start: startMin, end: startMin + dur };
-            });
-
-            let bookedSlots = 0;
-            for (let t = workStart; t < workEnd; t += 15) {
-                const isPast = (dateString < todayWarsawStr) || (dateString === todayWarsawStr && t <= currentWarsawMinute);
-                if (isPast || busyRanges.some((busy) => t < busy.end && t + 15 > busy.start)) {
-                    bookedSlots++;
-                }
-            }
-
-            result[dateString] = totalSlots > 0 ? Math.round((bookedSlots / totalSlots) * 100) : 0;
-        }
-
-        return result;
-    } catch (err: unknown) {
-        console.error("Błąd getMonthCalendarData:", err);
-        return {};
-    }
 }
 
 type CreateReservationInput = {

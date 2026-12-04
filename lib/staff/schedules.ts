@@ -191,7 +191,8 @@ export function resolveDailySchedule(input: DailyScheduleInput): BarberDailySche
     }
 
     const salonClosed = !opening.isOpen;
-    workHours = clampToOpening(workHours, opening);
+    const extraDayWhenClosed = Boolean(dayOverride?.isWorking) && salonClosed;
+    workHours = extraDayWhenClosed ? workHours : clampToOpening(workHours, opening);
 
     if (!explicitBreaks && breaksList.length === 0 && barber.breakStartMinute != null && barber.breakEndMinute != null) {
         breaksList.push({

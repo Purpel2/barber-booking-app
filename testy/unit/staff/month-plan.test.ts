@@ -104,6 +104,7 @@ describe("Plan miesiąca: tylko odstępstwa od grafiku stałego", () => {
         const e = effectiveDay({ kind: "SHIFT", startMinute: 420, endMinute: 960, breaks: [], templateId: null }, weekly, OPEN as any, 2);
         expect(e).toMatchObject({ isWorking: true, startMinute: 480, endMinute: 960, clamped: true });
         expect(effectiveDay({ kind: "DEFAULT" }, weekly, OPEN as any, 7)).toMatchObject({ isWorking: false, salonClosed: true });
+        expect(effectiveDay({ kind: "SHIFT", startMinute: 480, endMinute: 780, breaks: [], templateId: null }, weekly, OPEN as any, 7)).toMatchObject({ isWorking: true, startMinute: 480, endMinute: 780, clamped: false, salonClosed: true });
     });
     it("kolizja: wizyta 17:00 przy zmianie do 16:00, w przerwie, w dniu wolnym", () => {
         const day = effectiveDay(morning, weekly, OPEN as any, 2);

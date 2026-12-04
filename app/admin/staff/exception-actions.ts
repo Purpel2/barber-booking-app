@@ -14,6 +14,7 @@ import {
     findExceptionCollisions,
     type ScheduleExceptionType,
 } from "@/lib/staff/schedule-exceptions";
+import { getSalonOpeningHours, isoDayOfWeekFromKey, openingForDay } from "@/lib/settings/opening-hours";
 
 export interface ScheduleExceptionInput {
     barberId: string;
@@ -47,6 +48,7 @@ export interface ScheduleExceptionItem {
     startMinute: number | null;
     endMinute: number | null;
     reason: string | null;
+    isExtraDay?: boolean;
 }
 
 const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -141,17 +143,25 @@ async function loadCollisions(input: ScheduleExceptionInput): Promise<ExceptionC
 /** Podgląd kolizji przed zapisem (ten sam modal). */
 export async function previewScheduleExceptionAction(
     input: ScheduleExceptionInput
-): Promise<{ error?: string; collisions?: ExceptionCollisionItem[] }> {
+): Promise<{ error?: string; collisions?: ExceptionCollisionItem[]; salonClosedDays?: string[] }> {
     await assertPermission("MANAGE_SCHEDULES");
     const invalid = validateInput(input);
     if (invalid) return { error: invalid };
-    return { collisions: await loadCollisions(input) };
+    const [collisions, salonClosedDays] = await Promise.all([loadCollisions(input), loadSalonClosedDays(input)]);
+    return { collisions, salonClosedDays };
+}
+
+/** Dni wyjątku „Inne godziny”, w które salon jest zamknięty: barber przyjmuje wtedy wyłącznie w godzinach wyjątku. */
+async function loadSalonClosedDays(input: ScheduleExceptionInput): Promise<string[]> {
+    if (input.type !== "HOURS") return [];
+    const opening = await getSalonOpeningHours();
+    return enumerateDayKeys(input.startDate, input.endDate).filter((d) => !openingForDay(opening, isoDayOfWeekFromKey(d)).isOpen);
 }
 
 /** Zapis wyjątku. Kolizje nie blokują zapisu — wracają do modala do obsłużenia. */
 export async function saveScheduleExceptionAction(
     input: ScheduleExceptionInput
-): Promise<{ error?: string; success?: boolean; entityId?: string; collisions?: ExceptionCollisionItem[] }> {
+): Promise<{ error?: string; success?: boolean; entityId?: string; collisions?: ExceptionCollisionItem[]; salonClosedDays?: string[] }> {
     const admin = await assertPermission("MANAGE_SCHEDULES");
     const invalid = validateInput(input);
     if (invalid) return { error: invalid };
@@ -220,7 +230,8 @@ export async function saveScheduleExceptionAction(
         });
 
         revalidateScheduleViews();
-        return { success: true, entityId, collisions: await loadCollisions(input) };
+        const [collisions, salonClosedDays] = await Promise.all([loadCollisions(input), loadSalonClosedDays(input)]);
+        return { success: true, entityId, collisions, salonClosedDays };
     } catch (error) {
         console.error("Błąd zapisu wyjątku w grafiku:", error);
         return { error: "Nie udało się zapisać wyjątku w grafiku." };
@@ -233,7 +244,7 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
     const today = toWarsawDayKey(new Date());
     const todayStart = warsawDayStart(today);
 
-    const [daysOff, overrides, blocks, barbers] = await Promise.all([
+    const [daysOff, overrides, blocks, barbers, weekly, opening] = await Promise.all([
         prisma.barberDayOff.findMany({
             where: { endDate: { gte: todayStart }, ...(barberId ? { barberId } : {}) },
             orderBy: { startDate: "asc" },
@@ -253,8 +264,15 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
             orderBy: { startDate: "asc" },
         }),
         prisma.barber.findMany({ select: { id: true, name: true } }),
+        prisma.barberSchedule.findMany({ where: { isWorking: true, ...(barberId ? { barberId } : {}) }, select: { barberId: true, dayOfWeek: true } }),
+        getSalonOpeningHours(),
     ]);
     const nameOf = new Map(barbers.map((b) => [b.id, b.name]));
+    const worksWeekly = new Set(weekly.map((w) => `${w.barberId}:${w.dayOfWeek}`));
+    const isExtraDay = (barber: string, date: string) => {
+        const dow = isoDayOfWeekFromKey(date);
+        return !worksWeekly.has(`${barber}:${dow}`) || !openingForDay(opening, dow).isOpen;
+    };
 
     const items: ScheduleExceptionItem[] = [
         ...daysOff.map((d) => ({
@@ -278,6 +296,7 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
             startMinute: o.isWorking ? o.startMinute : null,
             endMinute: o.isWorking ? o.endMinute : null,
             reason: o.isWorking ? "Inne godziny" : "Dzień wolny",
+            isExtraDay: o.isWorking && isExtraDay(o.barberId, o.date),
         })),
         ...blocks.flatMap((b) =>
             b.barberIds.map((id) => ({

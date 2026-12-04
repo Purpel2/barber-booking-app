@@ -11,24 +11,3 @@ export async function timed<T>(label: string, fn: () => Promise<T>): Promise<T> 
         console.info(`[perf] ${label} ${Math.round(performance.now() - t0)} ms`);
     }
 }
-
-/** Pamięć podręczna z czasem życia (per instancja serwera) — wyłącznie dla danych prezentacyjnych. */
-export function ttlCache<T>(ttlMs: number, load: () => Promise<T>): { get: () => Promise<T>; clear: () => void } {
-    let value: { at: number; data: Promise<T> } | null = null;
-    return {
-        get: () => {
-            const now = Date.now();
-            if (!value || now - value.at > ttlMs) {
-                const data = load();
-                value = { at: now, data };
-                data.catch(() => {
-                    value = null;
-                });
-            }
-            return value.data;
-        },
-        clear: () => {
-            value = null;
-        },
-    };
-}

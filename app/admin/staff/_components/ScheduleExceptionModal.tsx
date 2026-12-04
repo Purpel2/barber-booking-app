@@ -50,6 +50,7 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
     const [timeTo, setTimeTo] = useState("13:00");
     const [reason, setReason] = useState<ReasonValue>({ choice: NO_REASON, custom: "" });
     const [collisions, setCollisions] = useState<ExceptionCollisionItem[] | null>(null);
+    const [salonClosedDays, setSalonClosedDays] = useState<string[]>([]);
     const [isSaved, setIsSaved] = useState(false);
     const [rowState, setRowState] = useState<Record<string, RowState>>({});
     const [targetByReservation, setTargetByReservation] = useState<Record<string, string>>({});
@@ -66,6 +67,7 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
 
     const resetCheck = () => {
         setCollisions(null);
+        setSalonClosedDays([]);
         setIsSaved(false);
     };
 
@@ -77,6 +79,7 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
                 return;
             }
             setCollisions(res.collisions ?? []);
+            setSalonClosedDays(res.salonClosedDays ?? []);
         });
     };
 
@@ -89,6 +92,7 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
             }
             setIsSaved(true);
             setCollisions(res.collisions ?? []);
+            setSalonClosedDays(res.salonClosedDays ?? []);
             notify.success(
                 (res.collisions?.length ?? 0) > 0
                     ? `Wyjątek zapisany. Do obsłużenia: ${res.collisions!.length} wiz.`
@@ -260,6 +264,13 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
                         optional
                     />
                 </fieldset>
+
+                {salonClosedDays.length > 0 && (
+                    <p className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg">
+                        <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden />
+                        Salon jest wtedy zamknięty ({salonClosedDays.map((d) => d.split("-").reverse().slice(0, 2).join(".")).join(", ")}). Klienci mogą umówić się online tylko do tego barbera i tylko w godzinach wyjątku.
+                    </p>
+                )}
 
                 {collisions && (
                     <section aria-live="polite" className="space-y-2">

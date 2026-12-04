@@ -124,6 +124,9 @@ export function effectiveDay(cell: PlanCell, weekly: WeeklyDay, opening: Opening
                 : null;
     const open = openingForDay(opening, dayOfWeek);
     if (!raw) return { isWorking: false, startMinute: 0, endMinute: 0, breaks: [], clamped: false, salonClosed: !open.isOpen };
+    if (cell.kind === "SHIFT" && !open.isOpen) {
+        return { isWorking: true, startMinute: raw.startMinute, endMinute: raw.endMinute, breaks: clipBreaksToShift(raw.breaks, raw.startMinute, raw.endMinute), clamped: false, salonClosed: true };
+    }
     const c = clampToOpening(raw, open);
     if (!c) return { isWorking: false, startMinute: 0, endMinute: 0, breaks: [], clamped: open.isOpen, salonClosed: !open.isOpen };
     return {

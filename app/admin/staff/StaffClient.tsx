@@ -214,7 +214,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                     <span className="min-w-0">
                         <span className="block font-bold text-on-surface truncate">
                             {withBarber ? `${e.barberName} · ` : ""}
-                            {meta.label}
+                            {e.isExtraDay ? "Dodatkowy dzień pracy" : meta.label}
                         </span>
                         <span className="block text-on-surface-variant tabular-nums truncate">
                             {describeException(e)}
@@ -226,7 +226,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                     type="button"
                     onClick={() => setToDelete(e)}
                     className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-danger cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    aria-label={`Usuń wyjątek: ${meta.label} ${describeException(e)}`}
+                    aria-label={`Usuń wyjątek: ${e.isExtraDay ? "Dodatkowy dzień pracy" : meta.label} ${describeException(e)}`}
                 >
                     <Trash2 className="w-4 h-4" aria-hidden />
                 </button>

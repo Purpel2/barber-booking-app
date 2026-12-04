@@ -51,4 +51,21 @@ describe("Wyjątek godzin pracy zmienia sloty rezerwacji online", () => {
         expect(day.slots.every((t) => t >= "12:00" && t < "14:00")).toBe(true);
         expect(day.slots).not.toContain("09:00");
     });
+
+    it("dodatkowy dzień pracy w dniu zamkniętym salonu daje godziny wyjątku, a grafik stały w taki dzień nie", () => {
+        const CLOSED_SAT = Array.from({ length: 7 }, (_, i) => ({ dayOfWeek: i + 1, isOpen: i + 1 < 6, openMinute: 480, closeMinute: 960 }));
+        const base = {
+            barberId: "b1",
+            dateStr: "2026-12-05",
+            barber: { id: "b1", name: "Adam", isActive: true, breakStartMinute: null, breakEndMinute: null },
+            dayOffs: [],
+            substitution: null,
+            openingHours: CLOSED_SAT as any,
+        };
+        const extra = resolveDailySchedule({ ...base, dayOverride: { isWorking: true, startMinute: 480, endMinute: 780 }, weeklySchedule: null });
+        expect(extra.workHours).toEqual({ startMinute: 480, endMinute: 780 });
+        const weeklyOnly = resolveDailySchedule({ ...base, dayOverride: null, weeklySchedule: { isWorking: true, startMinute: 480, endMinute: 780, breaks: [] } });
+        expect(weeklyOnly.workHours).toBeNull();
+        expect(weeklyOnly.dayOffReason).toBe("Salon zamknięty");
+    });
 });
