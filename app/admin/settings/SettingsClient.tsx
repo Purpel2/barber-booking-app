@@ -72,6 +72,7 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
 
     const [modulesData, setModulesData] = useState({
         moduleVipClubEnabled: initialSettings.moduleVipClubEnabled ?? true,
+        demoLoginEnabled: initialSettings.demoLoginEnabled ?? false,
     });
 
     const [rules, setRules] = useState<SalonRulesConfig>(initialRules);
@@ -126,7 +127,8 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
 
     const isModulesDirty = useMemo(() => {
         return (
-            modulesData.moduleVipClubEnabled !== (initialSettings.moduleVipClubEnabled ?? true)
+            modulesData.moduleVipClubEnabled !== (initialSettings.moduleVipClubEnabled ?? true) ||
+            modulesData.demoLoginEnabled !== (initialSettings.demoLoginEnabled ?? false)
         );
     }, [modulesData, initialSettings]);
 
@@ -231,6 +233,7 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
             case "modules":
                 setModulesData({
                     moduleVipClubEnabled: initialSettings.moduleVipClubEnabled ?? true,
+                    demoLoginEnabled: initialSettings.demoLoginEnabled ?? false,
                 });
                 break;
         }

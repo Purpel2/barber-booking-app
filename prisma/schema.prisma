@@ -198,7 +198,8 @@ model Barber {
   isActive                Boolean                   @default(true)
   role                    String?
   bio                     String?
-  imageUrl                String
+  /// Zdjęcie barbera; brak = inicjał imienia na stronie
+  imageUrl                String?
   defaultChairId          String?
   defaultChair            Chair?                    @relation("BarberDefaultChair", fields: [defaultChairId], references: [id], onDelete: SetNull)
   breakStartMinute        Int?                      @default(720)
@@ -883,6 +884,8 @@ model SalonSettings {
 
   moduleInventoryEnabled Boolean @default(true)
   moduleVipClubEnabled   Boolean @default(true)
+  /// Przyciski kont testowych na stronie logowania (hasło w zmiennej DEMO_ACCOUNTS_PASSWORD)
+  demoLoginEnabled       Boolean @default(false)
 
   updatedAt DateTime @default(now()) @updatedAt
 

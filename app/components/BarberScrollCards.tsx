@@ -3,10 +3,11 @@
 import { useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { BarberInitial } from "@/lib/ui/BarberInitial";
 import { motion, useScroll, useTransform, useSpring } from "motion/react";
 
 interface BarberScrollCardsProps {
-  barbers: { id: string; slug: string; name: string; role: string | null; bio: string | null; imageUrl: string }[];
+  barbers: { id: string; slug: string; name: string; role: string | null; bio: string | null; imageUrl: string | null }[];
 }
 
 const emptySubscribe = () => () => {};
@@ -62,14 +63,18 @@ export default function BarberScrollCards({ barbers }: BarberScrollCardsProps) {
             className="group relative bg-surface-container overflow-hidden rounded-xl border border-outline-variant/10 will-change-transform"
           >
             <div className="relative aspect-4/3 overflow-hidden bg-surface-container-high">
-              <Image
-                src={barber.imageUrl || "/images/placeholder.webp"}
-                alt={`Barber ${barber.name}`}
-                fill
-                quality={85}
-                sizes="(max-width: 767px) calc(100vw - 4rem), calc(50vw - 6rem)"
-                className="object-cover object-top origin-top transition-transform duration-500 group-hover:scale-105"
-              />
+              {barber.imageUrl ? (
+                <Image
+                  src={barber.imageUrl}
+                  alt={`Barber ${barber.name}`}
+                  fill
+                  quality={85}
+                  sizes="(max-width: 767px) calc(100vw - 4rem), calc(50vw - 6rem)"
+                  className="object-cover object-top origin-top transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <BarberInitial name={barber.name} className="text-8xl md:text-9xl" />
+              )}
             </div>
             <div className="p-8">
               <div className="flex justify-between items-start mb-4">

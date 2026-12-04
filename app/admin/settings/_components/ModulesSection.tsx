@@ -1,11 +1,12 @@
 "use client";
 
 import { Card } from "@/app/admin/_kit/ui";
-import { Sliders, Sparkles, Check } from "lucide-react";
+import { Sliders, Sparkles, Check, KeyRound } from "lucide-react";
 
 interface ModulesSectionProps {
     data: {
         moduleVipClubEnabled: boolean;
+        demoLoginEnabled: boolean;
     };
     onChange: (field: string, value: boolean) => void;
 }
@@ -19,6 +20,13 @@ export function ModulesSection({ data, onChange }: ModulesSectionProps) {
             description: "Subskrypcje VIP, darmowe strzyżenia w pakietach i dedykowane zniżki",
             icon: Sparkles,
             enabled: data.moduleVipClubEnabled,
+        },
+        {
+            key: "demoLoginEnabled",
+            label: "Konta testowe na stronie logowania",
+            description: "Przyciski Admin, Barber i Klient wypełniające formularz logowania. Hasło kont ustawiasz w zmiennej DEMO_ACCOUNTS_PASSWORD. Wyłącz przed udostępnieniem salonu klientom.",
+            icon: KeyRound,
+            enabled: data.demoLoginEnabled,
         },
     ];
 

@@ -5,6 +5,7 @@ import { assertAdmin } from "@/lib/auth/permissions";
 import { assertDevEnvironment } from "@/lib/env/dev-guard";
 import { singlePaymentLinesCreateInput } from "@/lib/finance/ledger";
 import { revalidatePath } from "next/cache";
+import { warsawDayKeyFromToday } from "@/lib/time-utils";
 import type { ReservationStatus, PaymentMethod, PaymentStatus } from "@prisma/client";
 
 export interface GeneratorInitialData {
@@ -12,7 +13,7 @@ export interface GeneratorInitialData {
         id: string;
         name: string;
         role: string | null;
-        imageUrl: string;
+        imageUrl: string | null;
     }[];
     services: {
         id: string;
@@ -235,7 +236,7 @@ export async function generateAppointmentsAction(params: CustomGenerateParams): 
             return { success: false, error: "Nieprawidłowy zakres dat." };
         }
 
-        const refNow = new Date("2026-10-24T12:00:00.000Z");
+        const refNow = new Date();
         const generatedReservations: string[] = [];
 
         const existingBookings = await prisma.reservation.findMany({
@@ -470,8 +471,8 @@ export async function runQuickPresetAction(
         if (presetId === "FULL_MONTH_AND_FUTURE") {
             return await generateAppointmentsAction({
                 count: 50,
-                startDate: "2026-09-24",
-                endDate: "2026-11-07",
+                startDate: warsawDayKeyFromToday(-30),
+                endDate: warsawDayKeyFromToday(14),
                 barberId: "ALL",
                 userId: "RANDOM",
                 serviceId: "RANDOM",
@@ -488,8 +489,8 @@ export async function runQuickPresetAction(
         if (presetId === "TODAY_FULL_DAY") {
             return await generateAppointmentsAction({
                 count: 8,
-                startDate: "2026-10-24",
-                endDate: "2026-10-24",
+                startDate: warsawDayKeyFromToday(),
+                endDate: warsawDayKeyFromToday(),
                 barberId: "ALL",
                 userId: "RANDOM",
                 serviceId: "RANDOM",
@@ -514,15 +515,15 @@ export async function runQuickPresetAction(
 
             const targetUser = options?.targetUserId
                 ? users.find((u) => u.id === options.targetUserId) || users[0]
-                : users.find((u) => ["frajer", "test", "ashlubikeczup"].some((tag) => u.email?.includes(tag))) || users[0];
+                : users.find((u) => u.email?.includes("klient")) || users[0];
 
             const barber = barbers[0];
             const service = services[0];
 
             const dates = [
-                new Date("2026-10-05T10:00:00.000Z"),
-                new Date("2026-10-12T13:30:00.000Z"),
-                new Date("2026-10-19T11:00:00.000Z"),
+                new Date(`${warsawDayKeyFromToday(-21)}T09:00:00.000Z`),
+                new Date(`${warsawDayKeyFromToday(-14)}T12:30:00.000Z`),
+                new Date(`${warsawDayKeyFromToday(-7)}T10:00:00.000Z`),
             ];
 
             for (const d of dates) {

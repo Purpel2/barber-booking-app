@@ -78,7 +78,7 @@ interface BarberItem {
     slug?: string;
     name: string;
     role?: string | null;
-    imageUrl: string;
+    imageUrl: string | null;
 }
 
 interface ServiceWithBarbers {
@@ -237,7 +237,7 @@ function BookingContent() {
 
     const isAnyBarber = selectedBarberId === ANY_BARBER;
     const currentBarber = isAnyBarber
-        ? { id: ANY_BARBER, name: "Dowolny barber", role: "Przydzielimy wolnego barbera", imageUrl: "" }
+        ? { id: ANY_BARBER, name: "Dowolny barber", role: "Przydzielimy wolnego barbera", imageUrl: null }
         : barbers.find((b) => b.id === selectedBarberId);
     const [configLoaded, setConfigLoaded] = useState(false);
     const [quoteResult, setQuoteResult] = useState<{ key: string; quote: ServerQuote | null } | null>(null);

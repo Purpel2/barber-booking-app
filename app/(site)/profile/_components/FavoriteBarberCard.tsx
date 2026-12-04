@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import { Avatar } from "@/lib/ui/Avatar";
-import { User as UserIcon, Scissors, Check, Loader2, ArrowLeftRight } from "lucide-react";
+import { BarberInitial } from "@/lib/ui/BarberInitial";
+import { Scissors, Check, Loader2, ArrowLeftRight } from "lucide-react";
 import { updateFavoriteBarber } from "../actions";
 
 interface BarberItem {
@@ -132,10 +133,7 @@ export default function FavoriteBarberCard({ favoriteBarber, barbers, className 
                                     className="object-cover object-[50%_10%] origin-[50%_30%] group-hover:scale-105 transition-transform duration-500"
                                 />
                             ) : (
-                                <div className="w-full h-full flex flex-col items-center justify-center bg-surface-input text-primary gap-1">
-                                    <UserIcon className="w-10 h-10" />
-                                    <span className="text-xs font-bold uppercase tracking-wider text-primary/60">Barber</span>
-                                </div>
+                                <BarberInitial name={favoriteBarber.name} className="text-6xl" />
                             )}
                             <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                         </div>

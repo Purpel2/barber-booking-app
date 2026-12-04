@@ -2,7 +2,7 @@
 
 import { Checkbox } from "@/app/admin/_kit/ui/Checkbox";
 import { useState, useTransition } from "react";
-import { Percent, Scissors, UserRound } from "lucide-react";
+import { Percent, Plus, Scissors, Trash2, UserRound, X } from "lucide-react";
 import { Modal } from "@/app/admin/_kit/ui";
 import { ImageUploadField } from "@/app/admin/_kit/ImageUploadField";
 import { notify } from "@/lib/ui/notify";
@@ -15,6 +15,9 @@ import {
     type StaffServiceOption,
 } from "../actions";
 import { updateBarberCommissionRate } from "@/app/admin/reports/actions";
+import { BARBER_FULL_BIO_MAX, BARBER_QUOTE_MAX, BARBER_SPECIALTIES_MAX, BARBER_SPECIALTY_MAX_LENGTH, normalizeSpecialties } from "@/lib/barbers/page-text-rules";
+
+type ProfileTab = "details" | "page";
 
 interface BarberProfileModalProps {
     member: StaffMemberDetail | null;
@@ -29,14 +32,19 @@ const toMinute = (hhmm: string) => {
 };
 
 /**
- * Profil pracownika w jednym miejscu: zdjęcie (upload do Storage), dane, prowizja i wykonywane usługi.
+ * Profil pracownika w dwóch zakładkach: „Dane” (zdjęcie, dane, krótkie bio, prowizja, usługi) i „Strona Barberzy” (cytat, pełna biografia, specjalizacje).
  */
 export function BarberProfileModal({ member, services, onClose, onSaved }: BarberProfileModalProps) {
     const isEdit = Boolean(member);
     const [name, setName] = useState(member?.name ?? "");
     const [slug, setSlug] = useState(member?.slug ?? "");
     const [role, setRole] = useState(member?.role ?? "Barber");
+    const [tab, setTab] = useState<ProfileTab>("details");
     const [bio, setBio] = useState(member?.bio ?? "");
+    const [quote, setQuote] = useState(member?.profile.quote ?? "");
+    const [fullBio, setFullBio] = useState(member?.profile.fullBio ?? "");
+    const [specialties, setSpecialties] = useState<string[]>(member?.profile.specialties ?? []);
+    const [specialtyDraft, setSpecialtyDraft] = useState("");
     const [imageUrl, setImageUrl] = useState<string | null>(member?.imageUrl ?? null);
     const [lunchStart, setLunchStart] = useState("12:00");
     const [lunchEnd, setLunchEnd] = useState("12:30");
@@ -55,10 +63,12 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
             return;
         }
 
+        const finalSpecialties = specialtyDraft.trim() ? normalizeSpecialties([...specialties, specialtyDraft]) : specialties;
+
         startTransition(async () => {
             let barberId = member?.barberId ?? null;
             if (member) {
-                const res = await updateBarberProfileAction({ barberId: member.barberId, slug, name, role, bio, imageUrl });
+                const res = await updateBarberProfileAction({ barberId: member.barberId, slug, name, role, bio, imageUrl, quote, fullBio, specialties: finalSpecialties });
                 if (res.error) return void notify.error(res.error);
             } else {
                 const res = await createBarber({
@@ -66,6 +76,9 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
                     role,
                     bio,
                     imageUrl: imageUrl ?? undefined,
+                    quote,
+                    fullBio,
+                    specialties: finalSpecialties,
                     breakStartMinute: toMinute(lunchStart),
                     breakEndMinute: toMinute(lunchEnd),
                 });
@@ -96,6 +109,20 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
         });
     };
 
+    const addSpecialty = () => {
+        const next = normalizeSpecialties([...specialties, specialtyDraft]);
+        if (next.length > BARBER_SPECIALTIES_MAX) {
+            notify.error(`Można dodać najwyżej ${BARBER_SPECIALTIES_MAX} specjalizacji.`);
+            return;
+        }
+        setSpecialties(next);
+        setSpecialtyDraft("");
+    };
+
+    const tabClass = (active: boolean) =>
+        `min-h-11 px-4 rounded-xl text-xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+            active ? "bg-primary text-on-primary" : "bg-surface-input border border-surface-container-high text-on-surface-variant hover:text-on-surface"
+        }`;
     const field = "w-full min-h-11 bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-xs rounded-xl px-3 outline-none focus-visible:ring-2 focus-visible:ring-primary";
     const primaryServices = services.filter((s) => !s.isAddon);
     const addonServices = services.filter((s) => s.isAddon);
@@ -142,8 +169,92 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
                 </div>
             }
         >
-            <div className="space-y-5">
-                <ImageUploadField label="Zdjęcie" value={imageUrl} previewName={name} onChange={setImageUrl} upload={uploadBarberImageAction} />
+            <div role="tablist" aria-label="Sekcje profilu" className="flex flex-wrap gap-2 mb-5">
+                <button type="button" role="tab" id="profile-tab-details" aria-controls="profile-panel-details" aria-selected={tab === "details"} onClick={() => setTab("details")} className={tabClass(tab === "details")}>
+                    Dane
+                </button>
+                <button type="button" role="tab" id="profile-tab-page" aria-controls="profile-panel-page" aria-selected={tab === "page"} onClick={() => setTab("page")} className={tabClass(tab === "page")}>
+                    Strona Barberzy
+                </button>
+            </div>
+
+            <div role="tabpanel" id="profile-panel-page" aria-labelledby="profile-tab-page" hidden={tab !== "page"} className="space-y-5">
+                <p className="text-xs text-on-surface-variant">
+                    Treści sekcji barbera na stronie /barbers. Puste pola się nie wyświetlają, a bez pełnej biografii strona pokazuje krótkie bio z zakładki „Dane”.
+                </p>
+                <label className="block text-xs font-bold text-on-surface">
+                    Cytat
+                    <input value={quote} onChange={(e) => setQuote(e.target.value)} maxLength={BARBER_QUOTE_MAX} placeholder="Np. Dobre cięcie zaczyna się od rozmowy." className={`${field} mt-1`} />
+                    <span className="block mt-1 font-normal text-on-surface-variant tabular-nums">{quote.length}/{BARBER_QUOTE_MAX}</span>
+                </label>
+                <label className="block text-xs font-bold text-on-surface">
+                    Pełna biografia
+                    <textarea rows={10} value={fullBio} onChange={(e) => setFullBio(e.target.value)} maxLength={BARBER_FULL_BIO_MAX} className="w-full mt-1 bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-xs rounded-xl p-3 outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+                    <span className="block mt-1 font-normal text-on-surface-variant">Nowa linia zaczyna nowy akapit. <span className="tabular-nums">{fullBio.length}/{BARBER_FULL_BIO_MAX}</span></span>
+                </label>
+                <fieldset className="space-y-2">
+                    <legend className="text-xs font-bold text-on-surface">
+                        Główne specjalizacje <span className="font-normal text-on-surface-variant tabular-nums">({specialties.length}/{BARBER_SPECIALTIES_MAX})</span>
+                    </legend>
+                    {specialties.length > 0 && (
+                        <ul className="flex flex-wrap gap-2">
+                            {specialties.map((s) => (
+                                <li key={s} className="inline-flex items-center gap-1 pl-3 rounded-xl border border-primary/40 bg-primary/10 text-xs text-on-surface">
+                                    {s}
+                                    <button
+                                        type="button"
+                                        onClick={() => setSpecialties((prev) => prev.filter((x) => x !== s))}
+                                        aria-label={`Usuń specjalizację: ${s}`}
+                                        className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-danger-fg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        <X className="w-3.5 h-3.5" aria-hidden />
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                    <div className="flex gap-2">
+                        <input
+                            value={specialtyDraft}
+                            onChange={(e) => setSpecialtyDraft(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                    e.preventDefault();
+                                    if (specialtyDraft.trim()) addSpecialty();
+                                }
+                            }}
+                            maxLength={BARBER_SPECIALTY_MAX_LENGTH}
+                            placeholder="Np. Skin Fade"
+                            aria-label="Nowa specjalizacja"
+                            disabled={specialties.length >= BARBER_SPECIALTIES_MAX}
+                            className={`${field} flex-1 disabled:opacity-50`}
+                        />
+                        <button
+                            type="button"
+                            onClick={addSpecialty}
+                            disabled={!specialtyDraft.trim() || specialties.length >= BARBER_SPECIALTIES_MAX}
+                            className="min-h-11 inline-flex items-center gap-1.5 px-4 rounded-xl text-xs font-bold bg-surface-input border border-surface-container-high text-on-surface hover:border-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        >
+                            <Plus className="w-3.5 h-3.5" aria-hidden />
+                            Dodaj
+                        </button>
+                    </div>
+                    <p className="text-xs text-on-surface-variant">Enter dodaje specjalizację. Kolejność na stronie jest taka jak tutaj.</p>
+                </fieldset>
+            </div>
+
+            <div role="tabpanel" id="profile-panel-details" aria-labelledby="profile-tab-details" hidden={tab !== "details"} className="space-y-5">
+                <div className="space-y-2">
+                    <ImageUploadField label="Zdjęcie" value={imageUrl} previewName={name} onChange={setImageUrl} upload={uploadBarberImageAction} />
+                    {imageUrl ? (
+                        <button type="button" onClick={() => setImageUrl(null)} className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-danger-fg bg-surface-input border border-surface-container-high cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden />
+                            Usuń zdjęcie
+                        </button>
+                    ) : (
+                        <p className="text-xs text-on-surface-variant">Bez zdjęcia strona pokazuje pierwszą literę imienia.</p>
+                    )}
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label className="text-xs font-bold text-on-surface">
@@ -174,7 +285,7 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
                     </label>
                 )}
                 <label className="block text-xs font-bold text-on-surface">
-                    Bio (strona zespołu)
+                    Krótkie bio (karta na stronie głównej)
                     <textarea rows={3} value={bio} onChange={(e) => setBio(e.target.value)} className="w-full mt-1 bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-xs rounded-xl p-3 outline-none" />
                 </label>
 

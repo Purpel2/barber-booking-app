@@ -42,6 +42,7 @@ export interface SalonSettingsData {
     cancellationPolicy?: string | null;
 
     moduleVipClubEnabled: boolean;
+    demoLoginEnabled: boolean;
     updatedAt: string;
 }
 
@@ -77,6 +78,7 @@ const DEFAULT_SETTINGS = {
     cancellationPolicy: "Bezpłatne odwołanie wizyty przysługuje do 2 godzin przed planowanym rozpoczęciem.",
 
     moduleVipClubEnabled: true,
+    demoLoginEnabled: false,
 };
 
 type SettingsRow = Awaited<ReturnType<typeof prisma.salonSettings.findUnique>>;
@@ -171,6 +173,7 @@ export async function updateSalonSettings(payload: Partial<Omit<SalonSettingsDat
                 ...(payload.cancellationPolicy !== undefined ? { cancellationPolicy: payload.cancellationPolicy ? payload.cancellationPolicy.trim() : null } : {}),
 
                 ...(payload.moduleVipClubEnabled !== undefined ? { moduleVipClubEnabled: Boolean(payload.moduleVipClubEnabled) } : {}),
+                ...(payload.demoLoginEnabled !== undefined ? { demoLoginEnabled: Boolean(payload.demoLoginEnabled) } : {}),
             },
             create: {
                 ...DEFAULT_SETTINGS,

@@ -27,6 +27,7 @@ import {
 } from "@/lib/storage/service-images";
 import { uniqueBarberSlug } from "@/lib/barbers/slug-server";
 import { BARBER_SLUG_MAX, BARBER_SLUG_RE } from "@/lib/barbers/slug";
+import { revalidateBarberPages, saveBarberPageTexts, validateBarberPageTexts } from "@/lib/barbers/page-texts";
 
 export interface StaffRoleItem {
     id: string;
@@ -397,6 +398,7 @@ export interface StaffMemberDetail {
     }[];
     commission: { servicePercent: number; productPercent: number; isDefault: boolean };
     serviceIds: string[];
+    profile: { quote: string | null; fullBio: string | null; specialties: string[] };
 }
 
 export interface StaffServiceOption {
@@ -439,6 +441,7 @@ export async function getStaffMembers(): Promise<StaffMemberDetail[]> {
                 take: 1,
             },
             services: { select: { id: true } },
+            profile: { select: { quote: true, fullBio: true, specialties: true } },
         },
         orderBy: { name: "asc" },
     });
@@ -481,6 +484,7 @@ export async function getStaffMembers(): Promise<StaffMemberDetail[]> {
               }
             : { servicePercent: 40, productPercent: 10, isDefault: true },
         serviceIds: Array.from(new Set([...b.services.map((s) => s.id), ...allTeamServiceIds])),
+        profile: { quote: b.profile?.quote ?? null, fullBio: b.profile?.fullBio ?? null, specialties: b.profile?.specialties ?? [] },
     }));
 }
 
@@ -500,7 +504,7 @@ export async function getStaffServiceOptions(): Promise<StaffServiceOption[]> {
     }));
 }
 
-/** Edycja profilu: imię, stanowisko, bio, zdjęcie (URL z uploadu do Storage). */
+/** Edycja profilu: imię, stanowisko, krótkie bio, zdjęcie (URL z uploadu do Storage, null = bez zdjęcia) oraz cytat, pełna biografia i specjalizacje ze strony Barberzy. */
 export async function updateBarberProfileAction(data: {
     barberId: string;
     slug?: string;
@@ -508,12 +512,17 @@ export async function updateBarberProfileAction(data: {
     role?: string;
     bio?: string;
     imageUrl?: string | null;
+    quote?: string;
+    fullBio?: string;
+    specialties?: string[];
 }) {
     const admin = await assertPermission("MANAGE_STAFF");
     if (!data.name.trim()) return { error: "Imię i nazwisko jest wymagane." };
     if (data.imageUrl && !/^(https?:\/\/|\/)/.test(data.imageUrl)) {
         return { error: "Nieprawidłowy adres zdjęcia — wgraj plik ponownie." };
     }
+    const profileError = validateBarberPageTexts(data);
+    if (profileError) return { error: profileError };
     try {
         const before = await prisma.barber.findUnique({ where: { id: data.barberId }, select: { name: true, slug: true, role: true, bio: true, imageUrl: true } });
         if (!before) return { error: "Nie znaleziono pracownika." };
@@ -534,9 +543,10 @@ export async function updateBarberProfileAction(data: {
                 name: data.name.trim(),
                 role: data.role?.trim() || "Barber",
                 bio: data.bio?.trim() || null,
-                ...(data.imageUrl ? { imageUrl: data.imageUrl } : {}),
+                imageUrl: data.imageUrl || null,
             },
         });
+        await saveBarberPageTexts(data.barberId, data);
         await recordAuditLog({
             userId: admin.id,
             action: "BARBER_PROFILE_UPDATED",
@@ -545,10 +555,7 @@ export async function updateBarberProfileAction(data: {
             oldValues: before,
             newValues: data,
         });
-        revalidatePath("/admin/staff");
-        revalidatePath("/admin/calendar");
-        revalidatePath("/reservations");
-        revalidatePath("/");
+        revalidateBarberPages();
         return { success: true };
     } catch (error) {
         console.error("Błąd zapisu profilu barbera:", error);
@@ -634,6 +641,9 @@ export async function createBarber(data: {
     breakStartMinute?: number;
     breakEndMinute?: number;
     userId?: string;
+    quote?: string;
+    fullBio?: string;
+    specialties?: string[];
 }) {
     await assertPermission("MANAGE_STAFF");
 
@@ -641,6 +651,8 @@ export async function createBarber(data: {
         if (!data.name || data.name.trim().length === 0) {
             return { error: "Imię i nazwisko pracownika jest wymagane." };
         }
+        const profileError = validateBarberPageTexts(data);
+        if (profileError) return { error: profileError };
 
         const newBarber = await prisma.barber.create({
             data: {
@@ -648,7 +660,7 @@ export async function createBarber(data: {
                 slug: await uniqueBarberSlug(data.name),
                 role: data.role?.trim() || "Barber",
                 bio: data.bio?.trim() || null,
-                imageUrl: data.imageUrl?.trim() || "/barbers/default.jpg",
+                imageUrl: data.imageUrl?.trim() || null,
                 breakStartMinute: data.breakStartMinute ?? 720,
                 breakEndMinute: data.breakEndMinute ?? 750,
                 userId: data.userId || null,
@@ -669,9 +681,9 @@ export async function createBarber(data: {
             });
         }
 
-        revalidatePath("/admin/staff");
-        revalidatePath("/admin/calendar");
-        revalidatePath("/reservations");
+        await saveBarberPageTexts(newBarber.id, data);
+
+        revalidateBarberPages();
         return { success: true, barberId: newBarber.id };
     } catch (error) {
         console.error("Błąd podczas dodawania nowego fryzjera:", error);
@@ -702,9 +714,7 @@ export async function toggleBarberActive(barberId: string, isActive: boolean) {
             reason: `${isActive ? "Aktywacja" : "Dezaktywacja"} pracownika ${before.name}`,
         });
 
-        revalidatePath("/admin/staff");
-        revalidatePath("/admin/calendar");
-        revalidatePath("/reservations");
+        revalidateBarberPages();
         return { success: true, isActive };
     } catch (error) {
         console.error("Błąd podczas zmiany statusu aktywności fryzjera:", error);

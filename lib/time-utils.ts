@@ -79,3 +79,10 @@ export function buildUtcDateFromLocal(dateStr: string, minutesFromMidnight: numb
     const offsetMs = Date.UTC(lYear, lMonth - 1, lDay, lHour, lMinute) - tempDate.getTime();
     return new Date(tempDate.getTime() - offsetMs);
 }
+
+/** Dzisiejszy dzień w strefie Europe/Warsaw jako YYYY-MM-DD, przesunięty o podaną liczbę dni. */
+export function warsawDayKeyFromToday(offsetDays = 0, now: Date = new Date()): string {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+    const [y, m, d] = today.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d + offsetDays, 12)).toISOString().slice(0, 10);
+}

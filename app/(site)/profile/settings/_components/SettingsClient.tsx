@@ -34,7 +34,7 @@ interface BarberOption {
     id: string;
     name: string;
     role: string | null;
-    imageUrl: string;
+    imageUrl: string | null;
 }
 
 const AVATAR_MAX_DIMENSION = 512;
@@ -70,7 +70,7 @@ interface SettingsClientProps {
             id: string;
             name: string;
             role: string | null;
-            imageUrl: string;
+            imageUrl: string | null;
         } | null;
     };
     barbers: BarberOption[];

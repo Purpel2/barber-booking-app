@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { BarberInitial } from "@/lib/ui/BarberInitial";
 import { ArrowRight, Star } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -69,9 +70,7 @@ export default function BarberItem({ barber, index, rating }: BarberItemProps) {
                             className="object-cover object-[50%_15%] origin-[50%_30%] grayscale-65 group-hover:grayscale-0 group-hover:scale-105 transition-[filter,transform] duration-500 transform-gpu"
                         />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-on-surface-variant/30">
-                            Brak zdjęcia
-                        </div>
+                        <BarberInitial name={barber.name} className="text-9xl" />
                     )}
                 </div>
             </motion.div>

@@ -10,6 +10,7 @@ import { restoreAbuseHistory } from "@/lib/clients/abuse-ledger";
 import { checkRateLimits, clientIp } from "@/lib/security/rate-limit";
 import { supabaseAuthMessage } from "@/lib/auth/supabase-errors";
 import { uniqueBarberSlug } from "@/lib/barbers/slug-server";
+import { revalidateBarberPages } from "@/lib/barbers/page-texts";
 
 const MIN = 60_000;
 
@@ -104,7 +105,6 @@ export async function registerUser(formData: FormData) {
                                 name: fullName,
                                 slug: await uniqueBarberSlug(fullName, tx),
                                 role: matchedInvite.roleName || roleDoc.name || "Barber",
-                                imageUrl: "/images/barbers/default.jpg",
                                 isActive: true,
                             },
                         });
@@ -121,6 +121,7 @@ export async function registerUser(formData: FormData) {
         }
 
         await restoreAbuseHistory(authUserId, phone.phonePrefix, phone.phoneBody);
+        if (inviteToken) revalidateBarberPages();
 
         return { success: true };
     } catch (error) {

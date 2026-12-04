@@ -8,7 +8,7 @@ import Newsletter from "@/app/components/newsletter";
 import { AnimatePresence, motion } from "motion/react";
 import { X, ArrowRight, Calendar } from "lucide-react";
 
-type Barber = { id: string; slug: string; name: string; imageUrl: string };
+type Barber = { id: string; slug: string; name: string; imageUrl: string | null };
 
 type PortfolioItem = { id: string; barberId: string; imageUrl: string };
 

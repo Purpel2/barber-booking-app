@@ -34,6 +34,7 @@ import {
     getGeneratorData,
 } from "../actions";
 import { btnDanger } from "@/lib/ui/buttons";
+import { warsawDayKeyFromToday } from "@/lib/time-utils";
 
 interface AdminGeneratorClientProps {
     initialData: GeneratorInitialData;
@@ -63,8 +64,8 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
 
     const [formParams, setFormParams] = useState<CustomGenerateParams>({
         count: 20,
-        startDate: "2026-09-24",
-        endDate: "2026-11-07",
+        startDate: warsawDayKeyFromToday(-30),
+        endDate: warsawDayKeyFromToday(14),
         barberId: "ALL",
         userId: "RANDOM",
         serviceId: "RANDOM",
@@ -185,26 +186,26 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
         if (preset === "TODAY") {
             setFormParams((prev) => ({
                 ...prev,
-                startDate: "2026-10-24",
-                endDate: "2026-10-24",
+                startDate: warsawDayKeyFromToday(),
+                endDate: warsawDayKeyFromToday(),
             }));
         } else if (preset === "MONTH") {
             setFormParams((prev) => ({
                 ...prev,
-                startDate: "2026-09-24",
-                endDate: "2026-10-24",
+                startDate: warsawDayKeyFromToday(-30),
+                endDate: warsawDayKeyFromToday(),
             }));
         } else if (preset === "NEXT_WEEK") {
             setFormParams((prev) => ({
                 ...prev,
-                startDate: "2026-10-24",
-                endDate: "2026-10-31",
+                startDate: warsawDayKeyFromToday(),
+                endDate: warsawDayKeyFromToday(7),
             }));
         } else if (preset === "NEXT_TWO_WEEKS") {
             setFormParams((prev) => ({
                 ...prev,
-                startDate: "2026-10-24",
-                endDate: "2026-11-07",
+                startDate: warsawDayKeyFromToday(),
+                endDate: warsawDayKeyFromToday(14),
             }));
         }
     }
@@ -396,7 +397,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                                 Miesiąc wstecz + 2 tyg. w przód
                             </h3>
                             <p className="text-xs text-on-surface-variant leading-relaxed">
-                                Generuje zrównoważony ruch od 24.09 do 07.11 dla Adama i Mateusza. Miks 80% potwierdzonych, anulowanych, 2-3 no-show oraz transakcje POS.
+                                Generuje ruch od miesiąca wstecz do 2 tygodni w przód dla wszystkich aktywnych barberów. Miks 80% potwierdzonych, anulowanych, 2-3 no-show oraz transakcje POS.
                             </p>
                         </div>
                         <button
@@ -413,12 +414,12 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">
-                                    Dziś 24.10
+                                    Dziś
                                 </span>
                                 <span className="text-xs font-mono text-on-surface-variant">8 wizyt</span>
                             </div>
                             <h3 className="font-bold text-sm text-on-surface group-hover:text-primary transition-colors">
-                                Dzisiejszy ruch salonu (24.10)
+                                Dzisiejszy ruch salonu
                             </h3>
                             <p className="text-xs text-on-surface-variant leading-relaxed">
                                 Zapełnia harmonogram na dzisiaj wizytami w godzinach 08:30 – 16:00 z przerwą obiadową. Idealne do podglądu kalendarza dziennego.
