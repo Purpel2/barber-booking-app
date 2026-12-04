@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { prisma } from "@/lib/prisma";
 import type { Permission, Role } from "@prisma/client";
@@ -67,6 +67,7 @@ export const getCurrentAuthUser = cache(async (): Promise<CurrentUserWithStaff |
 
         return dbUser as CurrentUserWithStaff;
     } catch (error) {
+        unstable_rethrow(error);
         console.error("Błąd podczas pobierania danych zalogowanego użytkownika:", error);
         return null;
     }

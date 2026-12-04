@@ -70,7 +70,7 @@ describe("Bezpieczeństwo płatności online", () => {
         },
         data: {
           status: "CANCELLED",
-          cancellationReason: expect.stringContaining("15 min"),
+          cancellationReason: expect.stringContaining("wymaganym czasie"),
         },
       });
     });

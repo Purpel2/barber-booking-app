@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 import { parseWarsawTimeToUTC } from "@/lib/calendar";
 import { withBarberDayLock } from "@/lib/db/locks";
@@ -119,6 +120,7 @@ export const getProfileData = cache(async () => {
 
         return { user: dbUser, reservations, barbers, activeSubscription, noShowEvaluation };
     } catch (err: unknown) {
+        unstable_rethrow(err);
         console.error("Błąd getProfileData:", err);
         return null;
     }

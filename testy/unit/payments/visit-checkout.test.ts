@@ -6,7 +6,6 @@ import {
 import { prisma } from "@/lib/prisma";
 import * as permissions from "@/lib/auth/permissions";
 import * as auditLoggerModule from "@/lib/admin/audit-logger";
-import { createManualAppointment } from "@/app/admin/calendar/actions";
 
 vi.mock("@/lib/prisma", () => ({
     prisma: {
@@ -46,10 +45,6 @@ vi.mock("@/lib/prisma", () => ({
         },
         $transaction: vi.fn(),
     },
-}));
-
-vi.mock("@/app/admin/calendar/actions", () => ({
-    createManualAppointment: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -277,8 +272,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
                     }),
                 })
             );
-
-            expect(createManualAppointment).not.toHaveBeenCalled();
         });
 
         it("prawidłowo oblicza rabat procentowy (%) z zaokrągleniem", async () => {
@@ -531,70 +524,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.transactionNumber).toBe("TRX-STRIPE-0");
             expect(prisma.transaction.create).not.toHaveBeenCalled();
             expect(prisma.reservation.update).toHaveBeenCalledWith({ where: { id: "res-online-0" }, data: { status: "COMPLETED", paymentStatus: "PAID" } });
-        });
-
-        it("rebooking: po rozliczeniu umawia kolejną wizytę u tego samego barbera z tymi samymi usługami", async () => {
-            vi.mocked(createManualAppointment).mockResolvedValue({ success: true, reservationId: "res-next" });
-            vi.mocked(prisma.reservation.findUnique).mockResolvedValue({
-                id: "res-rebook",
-                userId: "user-42",
-                barberId: "barber-7",
-                status: "IN_PROGRESS",
-                services: [
-                    { id: "rs-1", serviceId: "svc-cut", priceAtBooking: 80, service: { name: "Strzyżenie" } },
-                    { id: "rs-2", serviceId: "svc-beard", priceAtBooking: 40, service: { name: "Broda" } },
-                ],
-                barber: { id: "barber-7", name: "Kuba" },
-                transaction: null,
-            } as unknown as Awaited<ReturnType<typeof prisma.reservation.findUnique>>);
-
-            const res = await finalizeAppointmentCheckoutAction({
-                reservationId: "res-rebook",
-                discountType: "NONE",
-                discountValue: 0,
-                tipAmount: 0,
-                paymentType: "CARD",
-                rebook: { date: "2026-11-25", time: "10:00" },
-            });
-
-            expect(res.success).toBe(true);
-            expect(createManualAppointment).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    date: "2026-11-25",
-                    time: "10:00",
-                    barberId: "barber-7",
-                    serviceIds: ["svc-cut", "svc-beard"],
-                    customerType: "existing",
-                    existingUserId: "user-42",
-                })
-            );
-            expect(res.rebook).toEqual({ success: true, reservationId: "res-next", date: "2026-11-25", time: "10:00" });
-        });
-
-        it("rebooking: błąd terminu nie cofa rozliczenia", async () => {
-            vi.mocked(createManualAppointment).mockResolvedValue({ error: "Kolizja terminów!" });
-            vi.mocked(prisma.reservation.findUnique).mockResolvedValue({
-                id: "res-rebook-fail",
-                userId: "user-42",
-                barberId: "barber-7",
-                status: "IN_PROGRESS",
-                services: [{ id: "rs-1", serviceId: "svc-cut", priceAtBooking: 80, service: { name: "Strzyżenie" } }],
-                barber: { id: "barber-7", name: "Kuba" },
-                transaction: null,
-            } as unknown as Awaited<ReturnType<typeof prisma.reservation.findUnique>>);
-
-            const res = await finalizeAppointmentCheckoutAction({
-                reservationId: "res-rebook-fail",
-                discountType: "NONE",
-                discountValue: 0,
-                tipAmount: 0,
-                paymentType: "CARD",
-                rebook: { date: "2026-11-25", time: "10:00" },
-            });
-
-            expect(res.success).toBe(true);
-            expect(prisma.transaction.create).toHaveBeenCalled();
-            expect(res.rebook).toEqual({ success: false, error: "Kolizja terminów!" });
         });
     });
 

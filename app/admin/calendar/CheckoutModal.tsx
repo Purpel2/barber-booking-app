@@ -2,8 +2,7 @@
 
 import { VipBenefitPanel } from "./_components/VipBenefitPanel";
 import { computeCheckoutTotals } from "@/lib/finance/checkout-totals";
-import { useState, useTransition, useEffect, useMemo } from "react";
-import { nearestTimes } from "@/lib/booking/rebook-week";
+import { useState, useTransition, useEffect } from "react";
 import { formatPLN } from "@/lib/format";
 import { Spinner } from "@/lib/ui/Spinner";
 import { Avatar } from "@/lib/ui/Avatar";
@@ -19,7 +18,6 @@ import {
     Sparkles,
     CheckCircle2,
     Loader2,
-    CalendarPlus,
     Split,
     Globe,
     ShieldAlert,
@@ -31,9 +29,7 @@ import type { PosPaymentType } from "@prisma/client";
 import {
     getAppointmentCheckoutDetails,
     finalizeAppointmentCheckoutAction,
-    getRebookOptionsAction,
     type AppointmentCheckoutDetails,
-    type RebookOptionsResult,
 } from "./checkout-actions";
 
 const PAYMENT_METHODS: { method: PosPaymentType; label: string; icon: typeof CreditCard }[] = [
@@ -49,10 +45,6 @@ function parseAmount(value: string): number {
     return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0;
 }
 
-const WEEKDAY_SHORT = ["", "Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
-const shortDate = (k: string) => `${Number(k.slice(8, 10))}.${k.slice(5, 7)}`;
-const toMinute = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
-
 interface CheckoutModalProps {
     isOpen: boolean;
     reservationId: string;
@@ -63,7 +55,7 @@ interface CheckoutModalProps {
 
 /**
  * Kasa recepcji: rozliczenie rachunku wizyty — zarezerwowane usługi, rabat ręczny, napiwek,
- * płatność pojedyncza lub dzielona i rebooking. Kosmetyki nie są sprzedawane przez system.
+ * płatność pojedyncza lub dzielona. Kosmetyki nie są sprzedawane przez system.
  */
 export function CheckoutModal({
     isOpen,
@@ -88,12 +80,6 @@ export function CheckoutModal({
     const [splitAmounts, setSplitAmounts] = useState<Record<PosPaymentType, string>>(EMPTY_SPLIT);
     const [notes, setNotes] = useState("");
 
-    const [rebookOptions, setRebookOptions] = useState<RebookOptionsResult | null>(null);
-    const [rebookWeeks, setRebookWeeks] = useState<number | null>(null);
-    const [rebookDate, setRebookDate] = useState<string | null>(null);
-    const [rebookTime, setRebookTime] = useState<string | null>(null);
-    const [showAllTimes, setShowAllTimes] = useState(false);
-
     useEffect(() => {
         if (!isOpen || !reservationId) return;
 
@@ -107,9 +93,6 @@ export function CheckoutModal({
                     onClose();
                 } else {
                     setDetails(res.data);
-                    getRebookOptionsAction(reservationId)
-                        .then((r) => isMounted && setRebookOptions(r.data ?? { barberName: "", preferredTime: "", durationMinutes: 0, weeks: [] }))
-                        .catch(() => isMounted && setRebookOptions({ barberName: "", preferredTime: "", durationMinutes: 0, weeks: [] }));
                 }
             })
             .catch((err) => {
@@ -127,10 +110,6 @@ export function CheckoutModal({
             isMounted = false;
         };
     }, [isOpen, reservationId, onClose]);
-
-    const selectedWeek = useMemo(() => rebookOptions?.weeks.find((o) => o.weeks === rebookWeeks) ?? null, [rebookOptions, rebookWeeks]);
-    const selectedDay = selectedWeek?.days.find((d) => d.date === rebookDate) ?? null;
-    const selectedRebook = selectedDay && rebookTime ? { date: selectedDay.date, time: rebookTime, label: `${WEEKDAY_SHORT[selectedDay.weekday]} ${shortDate(selectedDay.date)}` } : null;
 
     if (!isOpen) return null;
 
@@ -163,21 +142,6 @@ export function CheckoutModal({
         setSplitAmounts((prev) => ({ ...prev, [method]: next > 0 ? next.toFixed(2) : "" }));
     };
 
-    const handleSelectRebook = (weeks: number | null) => {
-        setRebookWeeks(weeks);
-        const week = rebookOptions?.weeks.find((o) => o.weeks === weeks);
-        const day = week?.days.find((d) => d.date === week.defaultDate);
-        setRebookDate(day?.date ?? null);
-        setRebookTime(day?.suggestedTime ?? null);
-        setShowAllTimes(false);
-    };
-    const handleSelectRebookDay = (date: string) => {
-        const day = selectedWeek?.days.find((d) => d.date === date);
-        setRebookDate(date);
-        setRebookTime(day?.suggestedTime ?? null);
-        setShowAllTimes(false);
-    };
-
     const handleFinalize = () => {
         if (!isPaymentValid) {
             notify.error(`Płatność dzielona się nie domyka: pozostało ${formatPLN(splitRemaining)}.`);
@@ -193,18 +157,12 @@ export function CheckoutModal({
                 payments: isSplit ? splitLines : [{ method: paymentType, amount: finalTotalAmount }],
                 paymentMethod: "ON_SITE",
                 notes: notes.trim() || undefined,
-                rebook: selectedRebook ? { date: selectedRebook.date, time: selectedRebook.time } : null,
             });
 
             if (res.error) {
                 notify.error(res.error);
             } else if (res.success && res.transactionNumber) {
                 notify.success(`Wizyta rozliczona! Nr transakcji: ${res.transactionNumber}`);
-                if (res.rebook?.success && selectedRebook) {
-                    notify.success(`Kolejna wizyta: ${selectedRebook.label}, ${res.rebook.time}.`);
-                } else if (res.rebook && !res.rebook.success) {
-                    notify.error(`Rozliczono, ale nie umówiono kolejnej wizyty: ${res.rebook.error}`);
-                }
                 onSuccess(res.transactionNumber, res.totalAmount ?? finalTotalAmount);
                 onClose();
             }
@@ -685,120 +643,6 @@ export function CheckoutModal({
                             />
                         </div>
 
-                        <div className="bg-surface-container-high/30 border border-surface-container-high rounded-2xl p-4">
-                            <div className="flex items-center gap-2 mb-3">
-                                <CalendarPlus className="w-4 h-4 text-primary" aria-hidden="true" />
-                                <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface">
-                                    Następna wizyta ({details.reservation.barber.name}, te same usługi)
-                                </h3>
-                            </div>
-
-                            {rebookOptions === null ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-primary" aria-label="Ładowanie terminów" />
-                            ) : (
-                                <>
-                                    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Termin kolejnej wizyty">
-                                        <button
-                                            type="button"
-                                            role="radio"
-                                            aria-checked={rebookWeeks === null}
-                                            onClick={() => handleSelectRebook(null)}
-                                            className={`min-h-11 px-3 rounded-xl text-xs font-bold border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${rebookWeeks === null
-                                                    ? "bg-primary text-on-primary border-primary"
-                                                    : "bg-surface-container-lowest border-surface-container-high text-on-surface-variant hover:text-on-surface"
-                                                }`}
-                                        >
-                                            Bez rezerwacji
-                                        </button>
-                                        {rebookOptions.weeks.map((o) => {
-                                            const disabled = !o.defaultDate;
-                                            const def = o.days.find((d) => d.date === o.defaultDate);
-                                            return (
-                                                <button
-                                                    key={o.weeks}
-                                                    type="button"
-                                                    role="radio"
-                                                    aria-checked={rebookWeeks === o.weeks}
-                                                    onClick={() => handleSelectRebook(o.weeks)}
-                                                    disabled={disabled}
-                                                    title={disabled ? "Brak wolnych terminów w tym tygodniu" : undefined}
-                                                    className={`min-h-11 px-3 rounded-xl text-xs font-bold border cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${rebookWeeks === o.weeks
-                                                            ? "bg-primary text-on-primary border-primary"
-                                                            : "bg-surface-container-lowest border-surface-container-high text-on-surface-variant hover:text-on-surface"
-                                                        }`}
-                                                >
-                                                    +{o.weeks} tyg.{def ? ` · ${WEEKDAY_SHORT[def.weekday]} ${shortDate(def.date)}` : ""}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-
-                                    {selectedWeek && (
-                                        <div className="mt-3 pt-3 border-t border-surface-container-high/40 space-y-3">
-                                            <div>
-                                                <span className="text-xs text-on-surface-variant block mb-2">Dzień:</span>
-                                                <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5" role="radiogroup" aria-label="Dzień kolejnej wizyty">
-                                                    {selectedWeek.days.map((d) => {
-                                                        const free = d.availableTimes.length;
-                                                        const on = rebookDate === d.date;
-                                                        return (
-                                                            <button
-                                                                key={d.date}
-                                                                type="button"
-                                                                role="radio"
-                                                                aria-checked={on}
-                                                                disabled={free === 0}
-                                                                onClick={() => handleSelectRebookDay(d.date)}
-                                                                title={free === 0 ? d.unavailableReason : undefined}
-                                                                aria-label={`${WEEKDAY_SHORT[d.weekday]} ${shortDate(d.date)}: ${free > 0 ? `${free} wolnych godzin` : d.unavailableReason ?? "brak terminów"}`}
-                                                                className={`min-h-13 px-1 rounded-xl border text-xs flex flex-col items-center justify-center cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? "bg-primary/15 border-primary text-primary" : "bg-surface-container-lowest border-surface-container-high text-on-surface hover:border-primary/50"
-                                                                    }`}
-                                                            >
-                                                                <span className="font-bold">{WEEKDAY_SHORT[d.weekday]} {shortDate(d.date)}</span>
-                                                                <span className={`tabular-nums ${on ? "text-primary" : "text-on-surface-variant"}`}>{free > 0 ? `${free} wolnych` : "—"}</span>
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            </div>
-                                            {selectedDay && (
-                                                <div>
-                                                    <span className="text-xs text-on-surface-variant block mb-2">
-                                                        Godzina (ostatnio {rebookOptions.preferredTime}):
-                                                    </span>
-                                                    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Godzina kolejnej wizyty">
-                                                        {(showAllTimes ? selectedDay.availableTimes : nearestTimes(selectedDay.availableTimes, toMinute(rebookOptions.preferredTime))).map((t) => (
-                                                            <button
-                                                                key={t}
-                                                                type="button"
-                                                                role="radio"
-                                                                aria-checked={rebookTime === t}
-                                                                onClick={() => setRebookTime(t)}
-                                                                className={`min-h-11 min-w-16 px-2.5 rounded-xl text-xs tabular-nums font-bold border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${rebookTime === t
-                                                                        ? "bg-primary/15 border-primary text-primary"
-                                                                        : "bg-surface-container-lowest border-surface-container-high text-on-surface hover:border-primary/50"
-                                                                    }`}
-                                                            >
-                                                                {t}
-                                                            </button>
-                                                        ))}
-                                                        {!showAllTimes && selectedDay.availableTimes.length > 8 && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() => setShowAllTimes(true)}
-                                                                className="min-h-11 px-3 rounded-xl text-xs font-bold text-primary hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                                                            >
-                                                                Wszystkie ({selectedDay.availableTimes.length})
-                                                            </button>
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </div>
                     </div>
                 )}
             </Modal>

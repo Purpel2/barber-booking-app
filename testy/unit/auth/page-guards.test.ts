@@ -11,7 +11,7 @@ const h = vi.hoisted(() => ({
 vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), cache: (fn: any) => fn }));
 vi.mock("@/utils/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: h.getUser } }) }));
 vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: h.findUnique } } }));
-vi.mock("next/navigation", () => ({ redirect: h.redirect }));
+vi.mock("next/navigation", () => ({ redirect: h.redirect, unstable_rethrow: () => undefined }));
 
 import { assertPermission, requirePagePermission, ForbiddenError } from "@/lib/auth/permissions";
 

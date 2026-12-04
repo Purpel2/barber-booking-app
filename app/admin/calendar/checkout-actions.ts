@@ -4,7 +4,7 @@ import { computeCheckoutTotals } from "@/lib/finance/checkout-totals";
 import { prisma } from "@/lib/prisma";
 import { assertPermission } from "@/lib/auth/permissions";
 import { checkoutAccessFor, validateChairCheckoutScope } from "@/lib/staff/chair-policy";
-import { toWarsawDayKey, withAdvisoryLock } from "@/lib/db/locks";
+import { withAdvisoryLock } from "@/lib/db/locks";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { revalidatePath } from "next/cache";
 import type { PosPaymentType, PaymentMethod } from "@prisma/client";
@@ -17,12 +17,7 @@ import {
     type PaymentLineInput,
 } from "@/lib/finance/ledger";
 import { isInClosedShift } from "@/lib/finance/cash-drawer";
-import { createManualAppointment } from "./actions";
-import { getRangeAvailability } from "@/lib/booking/range-availability";
-import { blockMinutesFor } from "@/lib/booking/service-durations";
 import { servicesDueAtCheckout } from "@/lib/reservations/service-change";
-import { buildRebookWeeks, REBOOK_WEEKS, rebookWeekDays, type RebookWeek } from "@/lib/booking/rebook-week";
-import { getMinutesFromDate, minutesToTimeString } from "@/lib/time-utils";
 
 export interface CheckoutServiceItem {
     id: string;
@@ -75,11 +70,6 @@ export interface AppointmentCheckoutDetails {
     checkoutScope: "FULL" | "CHAIR";
 }
 
-export interface RebookInput {
-    date: string;
-    time: string;
-}
-
 export interface FinalizeCheckoutInput {
     reservationId: string;
     discountType: "NONE" | "PERCENTAGE" | "FIXED";
@@ -89,7 +79,6 @@ export interface FinalizeCheckoutInput {
     paymentType?: PosPaymentType;
     paymentMethod?: PaymentMethod;
     notes?: string;
-    rebook?: RebookInput | null;
 }
 
 export interface FinalizeCheckoutResult {
@@ -97,7 +86,6 @@ export interface FinalizeCheckoutResult {
     transactionNumber?: string;
     totalAmount?: number;
     error?: string;
-    rebook?: { success: true; reservationId: string; date: string; time: string } | { success: false; error: string };
 }
 
 /**
@@ -231,8 +219,7 @@ export async function getAppointmentCheckoutDetails(
  * - wizyty opłacone online: transakcja Stripe pozostaje nietknięta, napiwek trafia do osobnej
  *   transakcji typu TIP (sam napiwek) albo APPOINTMENT (dopłata za zmianę usług + napiwek),
  * - nie zmienia rachunków z pozycjami kosmetyków sprzed wyłączenia sprzedaży,
- * - nie modyfikuje transakcji z zamkniętej zmiany kasowej,
- * - opcjonalnie od razu umawia kolejną wizytę (rebooking).
+ * - nie modyfikuje transakcji z zamkniętej zmiany kasowej.
  */
 export async function finalizeAppointmentCheckoutAction(
     input: FinalizeCheckoutInput
@@ -243,9 +230,7 @@ export async function finalizeAppointmentCheckoutAction(
         return { error: "Brak identyfikatora rezerwacji." };
     }
 
-    let checkout: FinalizeCheckoutResult & {
-        rebookContext?: { userId: string; barberId: string; serviceIds: string[] };
-    };
+    let checkout: FinalizeCheckoutResult;
 
     try {
         checkout = await withAdvisoryLock(`appointment_checkout:${input.reservationId}`, async (tx) => {
@@ -446,7 +431,6 @@ export async function finalizeAppointmentCheckoutAction(
                     barberId: reservation.barberId,
                     barberName: reservation.barber.name,
                     userId: reservation.userId,
-                    rebookRequested: input.rebook ?? null,
                 },
                 reason: "Finalizacja rachunku wizyty",
             });
@@ -455,19 +439,12 @@ export async function finalizeAppointmentCheckoutAction(
                 success: true,
                 transactionNumber,
                 totalAmount: finalTotalAmount,
-                rebookContext: {
-                    userId: reservation.userId,
-                    barberId: reservation.barberId,
-                    serviceIds: Array.from(new Set(reservation.services.map((s) => s.serviceId))),
-                },
             };
         });
     } catch (error) {
         console.error("Błąd podczas finalizacji rachunku wizyty:", error);
         return { error: "Wystąpił nieoczekiwany błąd podczas rozliczania wizyty." };
     }
-
-    const { rebookContext, ...result } = checkout;
 
     revalidatePath("/admin/calendar");
     revalidatePath("/admin/transactions");
@@ -476,82 +453,5 @@ export async function finalizeAppointmentCheckoutAction(
     revalidatePath("/profile/appointments");
     revalidatePath("/staff/my-chair");
 
-    if (result.success && input.rebook && rebookContext) {
-        const next = await createManualAppointment({
-            date: input.rebook.date,
-            time: input.rebook.time,
-            barberId: rebookContext.barberId,
-            serviceIds: rebookContext.serviceIds,
-            customerType: "existing",
-            existingUserId: rebookContext.userId,
-            paymentMethod: "ON_SITE",
-            isPaid: false,
-            source: "DESK",
-            internalNotes: "Rebooking przy kasie",
-        });
-
-        result.rebook =
-            "success" in next && next.success && next.reservationId
-                ? { success: true, reservationId: next.reservationId, date: input.rebook.date, time: input.rebook.time }
-                : { success: false, error: ("error" in next && next.error) || "Nie udało się umówić kolejnej wizyty." };
-    }
-
-    return result;
-}
-
-export interface RebookOptionsResult {
-    barberName: string;
-    preferredTime: string;
-    durationMinutes: number;
-    weeks: RebookWeek[];
-}
-
-/**
- * Propozycje kolejnej wizyty: +3/+4/+5 tygodni u tego samego barbera z tymi samymi usługami,
- * każdy tydzień z dniami pon–nd i wolnymi godzinami. Dostępność wczytywana raz na 3 tygodnie,
- * długość z cennika barbera z jednym buforem, jak przy zapisie wizyty.
- */
-export async function getRebookOptionsAction(reservationId: string): Promise<{ data?: RebookOptionsResult; error?: string }> {
-    await assertPermission("MANAGE_APPOINTMENTS");
-
-    const reservation = await prisma.reservation.findUnique({
-        where: { id: reservationId },
-        select: { startTime: true, barberId: true, barber: { select: { name: true } }, services: { select: { serviceId: true } } },
-    });
-    if (!reservation) return { error: "Nie znaleziono rezerwacji." };
-
-    const serviceIds = Array.from(new Set(reservation.services.map((s) => s.serviceId)));
-    const services = await prisma.service.findMany({
-        where: { id: { in: serviceIds }, isActive: true },
-        select: {
-            id: true,
-            duration: true,
-            bufferTime: true,
-            barbers: { select: { id: true } },
-            barberOverrides: { where: { barberId: reservation.barberId }, select: { barberId: true, customDuration: true, customBuffer: true } },
-        },
-    });
-    if (services.length === 0) return { error: "Usługi z tej wizyty nie są już dostępne w cenniku." };
-
-    const durationMinutes = blockMinutesFor(services, reservation.barberId);
-    const preferredMinute = getMinutesFromDate(reservation.startTime);
-    const baseDay = toWarsawDayKey(reservation.startTime);
-    const dateKeys = REBOOK_WEEKS.flatMap((w) => rebookWeekDays(baseDay, w));
-
-    const availability = await getRangeAvailability({
-        barberIds: [reservation.barberId],
-        dateKeys,
-        durationFor: () => durationMinutes,
-        excludeReservationId: reservationId,
-    });
-    const perDay = availability.get(reservation.barberId);
-
-    return {
-        data: {
-            barberName: reservation.barber.name,
-            preferredTime: minutesToTimeString(preferredMinute),
-            durationMinutes,
-            weeks: buildRebookWeeks({ baseDay, preferredMinute, weeks: REBOOK_WEEKS, dayAvailability: (d) => perDay?.get(d) }),
-        },
-    };
+    return checkout;
 }

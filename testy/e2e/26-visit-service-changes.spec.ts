@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Zmiana usług wizyty i kolejna wizyta — Barber", () => {
+test.describe("Zmiana usług wizyty — Barber", () => {
     useRole("barber");
 
     test("„Zmień usługi” przy kliencie w fotelu (zapis)", async ({ page }, info) => {
@@ -28,31 +28,7 @@ test.describe("Zmiana usług wizyty i kolejna wizyta — Barber", () => {
     });
 });
 
-test.describe("Zmiana usług wizyty i kolejna wizyta — Recepcja", () => {
-    useRole("admin");
-
-    test("tydzień → pasek dni → godzina", async ({ page }, info) => {
-        test.skip(info.project.name === "mobile", "Kasa w kalendarzu na tablecie/desktopie.");
-        await visit(page, "/admin/calendar");
-        const card = page.locator('[role="button"][aria-label*="płatność"]').filter({ visible: true }).first();
-        test.skip((await card.count()) === 0, "Brak wizyt w kalendarzu.");
-        await card.click();
-        const checkout = page.getByRole("button", { name: "Rozlicz", exact: true });
-        test.skip((await checkout.count()) === 0, "Wizyta nie do rozliczenia.");
-        await checkout.click();
-        const weeks = page.getByRole("radiogroup", { name: "Termin kolejnej wizyty" });
-        await expect(weeks).toBeVisible({ timeout: 15_000 });
-        const enabled = weeks.locator('[role="radio"]:not([disabled])').filter({ hasText: "tyg." });
-        test.skip((await enabled.count()) === 0, "Brak wolnych terminów w kolejnych tygodniach.");
-        await enabled.first().click();
-        const days = page.getByRole("radiogroup", { name: "Dzień kolejnej wizyty" });
-        await expect(days.getByRole("radio")).toHaveCount(7);
-        await expect(days.getByRole("radio", { checked: true })).toHaveCount(1);
-        await expect(page.getByRole("radiogroup", { name: "Godzina kolejnej wizyty" }).getByRole("radio", { checked: true })).toHaveCount(1);
-    });
-});
-
-test.describe("Zmiana usług wizyty i kolejna wizyta — Administrator", () => {
+test.describe("Zmiana usług wizyty — Administrator", () => {
     useRole("admin");
 
     test("„Zmień usługi” w szczegółach wizyty pokazuje nowy koniec i kwotę", async ({ page }, info) => {

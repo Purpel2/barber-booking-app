@@ -32,6 +32,7 @@ vi.mock("next/navigation", () => ({
     redirect: vi.fn((url: string) => {
         throw new Error(`REDIRECT:${url}`);
     }),
+    unstable_rethrow: vi.fn(),
 }));
 
 describe("Uprawnienia, moduły salonu i dziennik zdarzeń", () => {

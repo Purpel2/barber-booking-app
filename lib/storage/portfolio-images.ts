@@ -4,7 +4,6 @@ import { checkImageUpload } from "./image-signature";
 import { getStorageClient, sanitizeFileName, ALLOWED_IMAGE_MIME_TYPES, MAX_IMAGE_SIZE_BYTES, type UploadImageResult } from "./service-images";
 
 export const PORTFOLIO_STORAGE_BUCKET = process.env.SUPABASE_PORTFOLIO_BUCKET || "portfolio";
-const LOCAL_DIR = ["public", "uploads", "portfolio"];
 
 /**
  * Zapis zdjęcia portfolio barbera w Supabase Storage (bucket „portfolio”, folder barbera),
@@ -40,7 +39,7 @@ export async function uploadPortfolioImage(params: { fileBuffer: Buffer | Uint8A
     }
 
     try {
-        const dir = path.join(process.cwd(), ...LOCAL_DIR, folder);
+        const dir = path.join(process.cwd(), "public", "uploads", "portfolio", folder);
         await fs.mkdir(dir, { recursive: true });
         await fs.writeFile(path.join(dir, safeName), Buffer.from(params.fileBuffer));
         return { success: true, url: `/uploads/portfolio/${folder}/${safeName}` };
@@ -65,7 +64,7 @@ export async function deletePortfolioImage(imageUrl: string): Promise<boolean> {
         const rel = imageUrl.slice("/uploads/portfolio/".length);
         if (rel.includes("..")) return false;
         try {
-            await fs.unlink(path.join(process.cwd(), ...LOCAL_DIR, rel));
+            await fs.unlink(path.join(process.cwd(), "public", "uploads", "portfolio", rel));
             return true;
         } catch {
             return false;
