@@ -81,8 +81,9 @@ export default function RegisterPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="flex flex-col gap-1.5">
-                                <label className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">Imię</label>
+                                <label htmlFor="register-first-name" className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">Imię</label>
                                 <input
+                                    id="register-first-name"
                                     type="text"
                                     name="firstName"
                                     required
@@ -91,8 +92,9 @@ export default function RegisterPage() {
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <label className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">Nazwisko</label>
+                                <label htmlFor="register-last-name" className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">Nazwisko</label>
                                 <input
+                                    id="register-last-name"
                                     type="text"
                                     name="lastName"
                                     required
@@ -132,10 +134,11 @@ export default function RegisterPage() {
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">
-                            <label className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
+                            <label htmlFor="register-email" className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
                                 Adres e-mail
                             </label>
                             <input
+                                id="register-email"
                                 name="email"
                                 type="email"
                                 required
@@ -145,11 +148,12 @@ export default function RegisterPage() {
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            <label className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
+                            <label htmlFor="register-password" className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
                                 Hasło
                             </label>
                             <div className="relative">
                                 <input
+                                    id="register-password"
                                     name="password"
                                     type={showPassword ? "text" : "password"}
                                     required
@@ -169,11 +173,12 @@ export default function RegisterPage() {
                         </div>
 
                         <div className="flex flex-col gap-1.5">
-                            <label className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
+                            <label htmlFor="register-confirm-password" className="font-label text-xs uppercase tracking-[0.15em] text-on-surface-variant ml-1">
                                 Powtórz hasło
                             </label>
                             <div className="relative">
                                 <input
+                                    id="register-confirm-password"
                                     name="confirmPassword"
                                     type={showConfirmPassword ? "text" : "password"}
                                     required
@@ -183,28 +188,31 @@ export default function RegisterPage() {
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer select-none"
+                                    aria-label={showConfirmPassword ? "Ukryj hasło" : "Pokaż hasło"}
+                                    aria-pressed={showConfirmPassword}
+                                    className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
-                                    {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                    {showConfirmPassword ? <EyeOff className="w-5 h-5" aria-hidden /> : <Eye className="w-5 h-5" aria-hidden />}
                                 </button>
                             </div>
                         </div>
 
                         <fieldset className="flex flex-col gap-2 pt-2">
-                            <legend className="font-label text-xs text-on-surface-variant ml-1 mb-1">Wiadomości od salonu (opcjonalnie)</legend>
+                            <legend className="font-label text-xs text-on-surface-variant ml-1 mb-1">Wiadomości e-mail (opcjonalnie)</legend>
                             <Checkbox
                                 name="marketingEmail"
                                 value="1"
-                                label="Oferty i nowości (także Klubu VIP) e-mailem."
+                                label="Promocje i nowości"
+                                description="Oferty salonu i Klubu VIP."
                                 className="text-sm text-on-surface-variant"
                             />
                             <Checkbox
                                 name="reviewEmail"
                                 value="1"
-                                label="Prośba o opinię po wizycie (jeden e-mail, nie częściej niż co pół roku)."
+                                label="Prośba o opinię po wizycie"
                                 className="text-sm text-on-surface-variant"
                             />
-                            <span className="text-xs text-on-surface-variant/80 ml-8">Zgodę możesz wycofać w profilu lub linkiem w każdej wiadomości. Przypomnienia o wizytach wysyłamy niezależnie od zgody.</span>
+                            <p className="text-xs text-on-surface-variant ml-1 pt-1">Przypomnienia o wizytach wysyłamy zawsze. Zgody zmienisz w profilu.</p>
                         </fieldset>
 
                         <div className="pt-4">
