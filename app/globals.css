@@ -51,6 +51,10 @@
 
     --color-modal-backdrop: rgb(0 0 0 / 0.8);
 
+    --color-surface-warm: #252019;
+    --color-surface-warm-deep: #1a1713;
+    --color-surface-warm-ink: #14120f;
+
     --color-chart-1: #e9c176;
     --color-chart-2: #38bdf8;
     --color-chart-3: #a855f7;
@@ -63,6 +67,9 @@
     --font-headline: var(--font-epilogue), sans-serif;
     --font-body: var(--font-inter), sans-serif;
     --font-label: var(--font-inter), sans-serif;
+
+    --tracking-label: 0.2em;
+    --tracking-eyebrow: 0.3em;
 
     --breakpoint-3xl: 120rem;
     --breakpoint-4xl: 160rem;

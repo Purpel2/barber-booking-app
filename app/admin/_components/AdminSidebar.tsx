@@ -178,7 +178,7 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
                                         aria-controls={listId}
                                         aria-disabled={containsActive || undefined}
                                         title={containsActive ? "Grupa bieżącej strony jest zawsze rozwinięta" : undefined}
-                                        className="w-full min-h-11 px-4 flex items-center justify-between gap-2 rounded-xl font-label text-xs font-bold text-on-surface-variant/70 uppercase tracking-[0.2em] hover:text-on-surface transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        className="w-full min-h-11 px-4 flex items-center justify-between gap-2 rounded-xl font-label text-xs font-bold text-on-surface-variant/70 uppercase tracking-label hover:text-on-surface transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
                                         <span>{group.label}</span>
                                         <span className="flex items-center gap-1.5">
@@ -195,7 +195,7 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
                                         </span>
                                     </button>
                                 ) : (
-                                    <h3 className="px-4 min-h-11 flex items-center font-label text-xs font-bold text-on-surface-variant/70 uppercase tracking-[0.2em] select-none">
+                                    <h3 className="px-4 min-h-11 flex items-center font-label text-xs font-bold text-on-surface-variant/70 uppercase tracking-label select-none">
                                         {group.label}
                                     </h3>
                                 )}

@@ -5,7 +5,7 @@ import { Scissors, Flower2, Coffee, ShieldCheck, Star, StarHalf, Quote } from "l
 import Newsletter from '@/app/components/newsletter';
 import { getRandomRecentReviews } from "@/lib/reviews";
 import { getPublicSalonProfile } from "@/lib/settings/public-settings";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { MotionFade, MotionHeroFade, MotionStaggerContainer, MotionStaggerItem } from "@/app/components/MotionView";
 import BarberScrollCards from "@/app/components/BarberScrollCards";
 
@@ -34,6 +34,19 @@ export default async function Home() {
 
   const bookingHref = databaseUser ? "/reservations" : "/login?redirect=/reservations";
 
+  const heroAlt = "Wnętrze salonu Fresh Cut";
+  const {
+    props: { srcSet: heroDesktopSrcSet },
+  } = getImageProps({ alt: heroAlt, src: "/images/hero.webp", fill: true, sizes: "max(100vw, 210vh)", quality: 80 });
+  const { props: heroMobileProps } = getImageProps({
+    alt: heroAlt,
+    src: "/images/hero-mobile.webp",
+    fill: true,
+    sizes: "max(100vw, 75vh)",
+    quality: 75,
+    priority: true,
+  });
+
   return (
     <div className="bg-background text-on-surface font-body selection:bg-primary selection:text-on-primary min-h-screen">
 
@@ -41,19 +54,15 @@ export default async function Home() {
         <section className="relative min-h-screen flex items-center justify-start pt-20 overflow-hidden w-full">
           <div className="absolute inset-0 z-0 overflow-hidden">
             <div className="absolute inset-0 bg-linear-to-r from-background via-background/80 to-transparent z-10"></div>
-            <Image
-              src="/images/hero.webp"
-              alt="Wnętrze salonu Fresh Cut"
-              fill
-              priority
-              sizes="max(100vw, 210vh)"
-              quality={85}
-              className="object-cover object-[52%_50%] md:object-[0%_50%]"
-            />
+            <picture>
+              <source media="(min-width: 768px)" srcSet={heroDesktopSrcSet} sizes="max(100vw, 210vh)" />
+              {/* eslint-disable-next-line jsx-a11y/alt-text */}
+              <img {...heroMobileProps} className="object-cover object-center md:object-[0%_50%]" />
+            </picture>
           </div>
           <div className="relative z-20 px-6 sm:px-8 md:px-20 max-w-5xl">
             <MotionHeroFade delay={0.1}>
-              <label className="font-label text-primary tracking-[0.3em] uppercase text-sm mb-6 block font-medium">{salon?.addressCity ? `Barbershop · ${salon.addressCity}` : "Barbershop"}</label>
+              <label className="font-label text-primary tracking-eyebrow uppercase text-sm mb-6 block font-medium">{salon?.addressCity ? `Barbershop · ${salon.addressCity}` : "Barbershop"}</label>
             </MotionHeroFade>
             <MotionHeroFade delay={0.25} duration={0.9} yOffset={32}>
               <h1 className="font-headline text-4xl sm:text-6xl md:text-8xl font-black text-on-surface leading-[0.9] tracking-tighter mb-8">
@@ -96,7 +105,7 @@ export default async function Home() {
 
             <div className="lg:col-span-7 flex flex-col justify-center">
               <MotionFade>
-                <span className="text-primary font-label tracking-[0.3em] text-xs uppercase mb-4 block">
+                <span className="text-primary font-label tracking-eyebrow text-xs uppercase mb-4 block">
                   O NAS
                 </span>
                 <h2 className="font-headline text-5xl md:text-6xl font-black mb-8 leading-[1.1] text-on-surface">
@@ -120,7 +129,7 @@ export default async function Home() {
                     <Scissors className="w-5 h-5 shrink-0" />
                   </div>
                   <div>
-                    <h4 className="font-headline font-bold text-lg mb-1">Strzyżenie pod Ciebie</h4>
+                    <h3 className="font-headline font-bold text-lg mb-1">Strzyżenie pod Ciebie</h3>
                     <p className="text-on-surface-variant text-sm leading-relaxed">Dobieramy fryzurę do kształtu głowy, rodzaju włosów i tego, jak często chcesz je układać.</p>
                   </div>
                 </MotionStaggerItem>
@@ -130,7 +139,7 @@ export default async function Home() {
                     <Flower2 className="w-5 h-5 shrink-0" />
                   </div>
                   <div>
-                    <h4 className="font-headline font-bold text-lg mb-1">Golenie na gorąco</h4>
+                    <h3 className="font-headline font-bold text-lg mb-1">Golenie na gorąco</h3>
                     <p className="text-on-surface-variant text-sm leading-relaxed">Brzytwa, ciepły ręcznik i balsam po goleniu. Skóra nie piecze następnego dnia.</p>
                   </div>
                 </MotionStaggerItem>
@@ -140,7 +149,7 @@ export default async function Home() {
                     <Coffee className="w-5 h-5 shrink-0" />
                   </div>
                   <div>
-                    <h4 className="font-headline font-bold text-lg mb-1">Kawa, póki czekasz</h4>
+                    <h3 className="font-headline font-bold text-lg mb-1">Kawa, póki czekasz</h3>
                     <p className="text-on-surface-variant text-sm leading-relaxed">Jeśli przyjdziesz chwilę wcześniej, zrobimy Ci kawę albo herbatę.</p>
                   </div>
                 </MotionStaggerItem>
@@ -150,7 +159,7 @@ export default async function Home() {
                     <ShieldCheck className="w-5 h-5 shrink-0" />
                   </div>
                   <div>
-                    <h4 className="font-headline font-bold text-lg mb-1">Kosmetyki do domu</h4>
+                    <h3 className="font-headline font-bold text-lg mb-1">Kosmetyki do domu</h3>
                     <p className="text-on-surface-variant text-sm leading-relaxed">Powiemy, czym układać włosy i brodę na co dzień, żeby efekt utrzymał się do następnej wizyty.</p>
                   </div>
                 </MotionStaggerItem>

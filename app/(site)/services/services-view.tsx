@@ -94,7 +94,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
             >
                 {filteredServices.length > 0 ? (
-                    filteredServices.map((service) => {
+                    filteredServices.map((service, index) => {
                         const reservationPath = `/reservations?serviceId=${encodeURIComponent(service.id)}`;
                         const phoneOnly = service.onlineBookable === false;
                         const bookingUrl = phoneOnly
@@ -118,6 +118,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                                             alt={service.name}
                                             fill
                                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                            priority={index < 3}
                                             className="object-cover grayscale-65 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500 transform-gpu"
                                         />
                                     </div>
@@ -198,7 +199,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                 )}
 
                 <div
-                    className="group relative flex flex-col justify-end bg-linear-to-b from-[#252019] to-[#1a1713] border border-primary/40 rounded-2xl overflow-hidden p-8 min-h-95 shadow-2xl hover:border-primary/60 transition-all duration-300"
+                    className="group relative flex flex-col justify-end bg-linear-to-b from-surface-warm to-surface-warm-deep border border-primary/40 rounded-2xl overflow-hidden p-8 min-h-95 shadow-2xl hover:border-primary/60 transition-all duration-300"
                 >
                     <div className="absolute inset-0 z-0 pointer-events-none">
                         <Image
@@ -210,7 +211,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                             className="object-cover opacity-45 mix-blend-overlay group-hover:scale-105 transition-transform duration-700 ease-out"
                         />
                         <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/15 rounded-full blur-3xl pointer-events-none" />
-                        <div className="absolute inset-0 bg-linear-to-t from-[#14120f]/90 via-[#14120f]/30 to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-surface-warm-ink/90 via-surface-warm-ink/30 to-transparent" />
                     </div>
 
                     <div className="relative z-10">

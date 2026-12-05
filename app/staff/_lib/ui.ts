@@ -10,5 +10,5 @@ export const ICON_BTN = `inline-flex items-center justify-center rounded-xl min-
 export const ROW = `min-h-14 pointer-fine:min-h-12 pointer-coarse:min-h-16`;
 export const PANE = "rounded-2xl border border-outline-variant/30 bg-surface-container-low";
 export const CARD = "rounded-2xl border border-outline-variant/30 bg-surface-container";
-export const SECTION_LABEL = "font-label text-xs font-bold uppercase tracking-[0.2em] text-on-surface-variant/70";
+export const SECTION_LABEL = "font-label text-xs font-bold uppercase tracking-label text-on-surface-variant/70";
 export const FOCUS_RING = FOCUS;

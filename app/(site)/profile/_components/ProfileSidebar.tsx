@@ -53,7 +53,7 @@ export default function ProfileSidebar({ user }: ProfileSidebarProps) {
             </div>
 
             <nav aria-label="Panel klienta" className="custom-scrollbar flex-1 min-h-0 overflow-y-auto px-6 py-6">
-                <span className="text-xs uppercase text-on-surface-variant/70 tracking-[0.2em] font-bold block mb-3">
+                <span className="text-xs uppercase text-on-surface-variant/70 tracking-label font-bold block mb-3">
                     Nawigacja
                 </span>
                 <ul className="flex flex-col gap-1.5">

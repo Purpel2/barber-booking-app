@@ -13,7 +13,7 @@ export default function AdminNotFound() {
                 </div>
 
                 <div className="space-y-1.5">
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                    <span className="text-xs font-bold uppercase tracking-label text-primary">
                         Błąd 404
                     </span>
                     <h2 className="font-headline font-bold text-xl text-on-surface">

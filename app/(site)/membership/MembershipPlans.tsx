@@ -86,9 +86,9 @@ export default function MembershipPlans({ plans, isLoggedIn, current = null }: M
                         )}
 
                         <div>
-                            <h3 className="font-headline text-3xl font-black uppercase tracking-tight mb-2">
+                            <h2 className="font-headline text-3xl font-black uppercase tracking-tight mb-2">
                                 {plan.name}
-                            </h3>
+                            </h2>
                             {promo ? (
                                 <div className="mb-6">
                                     <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-black uppercase tracking-wider bg-danger-solid text-on-danger mb-3 shadow-sm shadow-danger/30">

@@ -54,7 +54,7 @@ export function PageHeader({ title, subtitle, eyebrow, badge, breadcrumbs, actio
 
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 min-w-0">
                 <div className="min-w-0">
-                    {label && <p className="font-label text-xs uppercase tracking-[0.2em] text-primary mb-1.5">{label}</p>}
+                    {label && <p className="font-label text-xs uppercase tracking-label text-primary mb-1.5">{label}</p>}
                     <div className="flex items-center gap-3 flex-wrap min-w-0">
                         <h1 className={`font-headline font-black text-2xl sm:text-3xl tracking-tight text-on-surface wrap-break-word ${titleClassName}`}>{title}</h1>
                         {badge && <div className="shrink-0">{badge}</div>}

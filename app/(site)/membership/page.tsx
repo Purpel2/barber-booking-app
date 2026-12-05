@@ -117,7 +117,7 @@ export default async function MembershipPage() {
                                     1
                                 </div>
                                 <div>
-                                    <h4 className="font-bold text-2xl uppercase tracking-tight mb-2">Poprawki w połowie miesiąca</h4>
+                                    <h3 className="font-bold text-2xl uppercase tracking-tight mb-2">Poprawki w połowie miesiąca</h3>
                                     <p className="text-base text-on-surface-variant leading-relaxed">W planach z odświeżeniem wpadasz na krótką poprawkę karku i boków, więc fryzura trzyma kształt do następnego strzyżenia.</p>
                                 </div>
                             </div>
@@ -126,7 +126,7 @@ export default async function MembershipPage() {
                                     2
                                 </div>
                                 <div>
-                                    <h4 className="font-bold text-2xl uppercase tracking-tight mb-2">Bez płacenia przy kasie</h4>
+                                    <h3 className="font-bold text-2xl uppercase tracking-tight mb-2">Bez płacenia przy kasie</h3>
                                     <p className="text-base text-on-surface-variant leading-relaxed">Opłata pobiera się automatycznie raz w miesiącu. Za wizyty z pakietu nie płacisz w salonie, a dodatkowe usługi rozliczasz jak zwykle. Plan anulujesz w każdej chwili w swoim koncie.</p>
                                 </div>
                             </div>

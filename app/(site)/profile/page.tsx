@@ -156,7 +156,7 @@ export default async function ProfilePage() {
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <span className="w-2 h-2 rounded-full bg-primary" />
-                                <span className="text-xs uppercase font-bold tracking-[0.2em] text-primary">
+                                <span className="text-xs uppercase font-bold tracking-label text-primary">
                                     Najbliższa wizyta
                                 </span>
                             </div>
@@ -191,9 +191,9 @@ export default async function ProfilePage() {
                                             )}
                                         </div>
 
-                                        <h3 className="font-headline font-black text-lg sm:text-xl text-on-surface tracking-tight leading-snug line-clamp-2">
+                                        <h2 className="font-headline font-black text-lg sm:text-xl text-on-surface tracking-tight leading-snug line-clamp-2">
                                             {upcoming.services.map((s: { service: { name: string } }) => s.service.name).join(" + ")}
-                                        </h3>
+                                        </h2>
 
                                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-on-surface-variant pt-0.5">
                                             <div className="flex items-center gap-1.5">
@@ -295,9 +295,9 @@ export default async function ProfilePage() {
                     <div className="space-y-5">
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="font-headline font-bold text-base sm:text-lg text-on-surface">
+                                <h2 className="font-headline font-bold text-base sm:text-lg text-on-surface">
                                     Ostatnie wizyty
-                                </h3>
+                                </h2>
                                 <p className="text-xs text-on-surface-variant">Podgląd zrealizowanych rezerwacji i możliwość dodania opinii</p>
                             </div>
                             <Link
@@ -429,12 +429,12 @@ export default async function ProfilePage() {
                         </div>
 
                         <div>
-                            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-1">
+                            <span className="text-xs font-bold uppercase tracking-label text-primary block mb-1">
                                 Status Członkowski
                             </span>
-                            <h4 className="font-headline font-black text-base text-on-surface">
+                            <h2 className="font-headline font-black text-base text-on-surface">
                                 {isVipMember ? `Klub VIP — Plan ${activeSubscription?.plan.name}` : "Karnety Członkowskie VIP"}
-                            </h4>
+                            </h2>
                             {isVipMember && activeSubscription ? (
                                 <div className="mt-2 space-y-2">
                                     <p className="text-xs text-on-surface-variant">
@@ -492,7 +492,7 @@ export default async function ProfilePage() {
                             <Headphones className="w-5 h-5" />
                         </div>
                         <div>
-                            <h4 className="font-headline font-bold text-base text-on-surface">Potrzebujesz pomocy?</h4>
+                            <h2 className="font-headline font-bold text-base text-on-surface">Potrzebujesz pomocy?</h2>
                             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
                                 Zmiana terminu, życzenia przed wizytą albo inne pytania.
                             </p>

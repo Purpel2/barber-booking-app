@@ -85,10 +85,10 @@ export default function LoginClient({ demoAccounts }: { demoAccounts: DemoAccoun
                 <div className="w-full max-w-md flex flex-col items-center">
 
                     <header className="mb-8 text-center">
-                        <h1 className="font-headline text-4xl md:text-5xl font-extrabold tracking-[0.3em] text-primary mb-2">
+                        <h1 className="font-headline text-4xl md:text-5xl font-extrabold tracking-eyebrow text-primary mb-2">
                             Fresh Cut
                         </h1>
-                        <p className="font-label text-xs md:text-xs uppercase tracking-[0.2em] text-on-surface-variant">
+                        <p className="font-label text-xs md:text-xs uppercase tracking-label text-on-surface-variant">
                             Barbershop
                         </p>
                     </header>

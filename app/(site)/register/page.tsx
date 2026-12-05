@@ -66,7 +66,7 @@ export default function RegisterPage() {
                 <div className="glass-panel w-full max-w-xl p-8 md:p-12 rounded-xl border border-outline-variant/10 shadow-2xl">
 
                     <div className="mb-10 text-center md:text-left">
-                        <span className="font-label text-xs tracking-[0.2em] text-primary uppercase mb-2 block">Rejestracja</span>
+                        <span className="font-label text-xs tracking-label text-primary uppercase mb-2 block">Rejestracja</span>
                         <h1 className="font-headline text-4xl md:text-5xl font-bold tracking-tight text-on-background mb-4">
                             Załóż konto we <BrandName className="italic" />
                         </h1>
@@ -183,7 +183,7 @@ export default function RegisterPage() {
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface/40 hover:text-on-surface cursor-pointer select-none"
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface cursor-pointer select-none"
                                 >
                                     {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                 </button>
@@ -212,7 +212,7 @@ export default function RegisterPage() {
                                 type="submit"
                                 disabled={isSubmitting}
                                 aria-busy={isSubmitting}
-                                className="w-full disabled:opacity-60 disabled:cursor-not-allowed bg-primary text-on-primary font-label font-bold text-xs uppercase tracking-[0.2em] py-4 rounded-lg hover:bg-primary/90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-primary/10 flex items-center justify-center gap-2"
+                                className="w-full disabled:opacity-60 disabled:cursor-not-allowed bg-primary text-on-primary font-label font-bold text-xs uppercase tracking-label py-4 rounded-lg hover:bg-primary/90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-primary/10 flex items-center justify-center gap-2"
                             >
                                 Utwórz konto
                                 <ArrowRight className="w-4 h-4" />

@@ -11,7 +11,7 @@ export function AccessDeniedPanel() {
                 </div>
 
                 <div className="space-y-2">
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-warning-fg">
+                    <span className="text-xs font-bold uppercase tracking-label text-warning-fg">
                         Brak uprawnień dostępu
                     </span>
                     <h1 className="font-headline font-bold text-2xl text-on-surface">

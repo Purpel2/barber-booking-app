@@ -619,10 +619,10 @@ function BookingContent() {
                 transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
                 className="mb-8"
             >
-                <span className="text-primary font-['Inter'] text-xs tracking-[0.25em] uppercase block mb-1">
+                <span className="text-primary font-label text-xs tracking-[0.25em] uppercase block mb-1">
                     Rezerwacja
                 </span>
-                <h1 className="text-3xl md:text-5xl font-['Epilogue'] font-extrabold tracking-tighter text-on-surface mb-6">
+                <h1 className="text-3xl md:text-5xl font-headline font-extrabold tracking-tighter text-on-surface mb-6">
                     Wybierz barbera i usługi
                 </h1>
 
@@ -690,14 +690,23 @@ function BookingContent() {
                             >
                                 <Avatar seed={barber.id} src={barber.imageUrl} name={barber.name} size="xl" />
                                 <div>
-                                    <h4 className={`font-bold text-base ${isSelected ? "text-primary" : "text-on-surface"}`}>
+                                    <p className={`font-bold text-base ${isSelected ? "text-primary" : "text-on-surface"}`}>
                                         {barber.name}
-                                    </h4>
+                                    </p>
                                     {barber.role && <p className="text-xs text-on-surface-variant/70">{barber.role}</p>}
                                 </div>
                             </div>
                         );
                     })}
+                    {!configLoaded && barbers.length === 0 && Array.from({ length: 3 }, (_, i) => (
+                        <div key={i} aria-hidden className="p-3.5 rounded-2xl flex items-center gap-4 border border-surface-container-highest bg-background">
+                            <span className="w-16 h-16 shrink-0 rounded-full bg-surface-container-high animate-pulse" />
+                            <span className="flex-1 space-y-2">
+                                <span className="block h-4 w-28 rounded bg-surface-container-high animate-pulse" />
+                                <span className="block h-3 w-20 rounded bg-surface-container-high animate-pulse" />
+                            </span>
+                        </div>
+                    ))}
                 </div>
             </motion.div>
 
@@ -713,7 +722,7 @@ function BookingContent() {
                             {!selectedBarberId ? (
                                 <div className="h-64 flex flex-col items-center justify-center text-center p-6 opacity-60">
                                     <span className="text-4xl mb-4">✂️</span>
-                                    <h3 className="font-bold text-lg mb-2">Wybierz barbera</h3>
+                                    <p className="font-bold text-lg mb-2">Wybierz barbera</p>
                                     <p className="text-sm">Aby zobaczyć dostępne terminy, musisz najpierw wybrać barbera z listy powyżej.</p>
                                 </div>
                             ) : (
@@ -800,7 +809,7 @@ function BookingContent() {
                                         months: "w-full",
                                         month: "space-y-4 w-full",
                                         month_caption: "flex justify-center pt-1 relative items-center mb-4 w-full",
-                                        caption_label: "text-2xl font-['Epilogue'] font-bold capitalize text-on-surface",
+                                        caption_label: "text-2xl font-headline font-bold capitalize text-on-surface",
                                         nav: "space-x-1 flex items-center absolute right-0 left-0 justify-between px-2 pointer-events-none",
                                         button_previous: "rdp-button_previous p-2 rounded-lg bg-surface-container-highest hover:bg-surface-bright transition-colors text-primary pointer-events-auto cursor-pointer z-10",
                                         button_next: "rdp-button_next p-2 rounded-lg bg-surface-container-highest hover:bg-surface-bright transition-colors text-primary pointer-events-auto cursor-pointer z-10",
@@ -821,12 +830,12 @@ function BookingContent() {
                             <div className="bg-background rounded-2xl p-6 shadow-xl border border-surface-container-highest/50 animate-in fade-in slide-in-from-top-2">
                                 <div className="flex justify-between items-center mb-4">
                                     <div>
-                                        <h4 className="text-xs font-['Inter'] uppercase tracking-widest text-primary">Godzina wizyty</h4>
+                                        <h2 className="text-xs font-label uppercase tracking-widest text-primary">Godzina wizyty</h2>
                                         <p className="text-xs text-on-surface-variant/70 mt-1">
                                             {selectedServices.length > 0 ? (
                                                 <>Czas wybranej usługi: <span className="text-primary font-semibold">{totalDuration} min</span></>
                                             ) : (
-                                                <span className="italic text-on-surface-variant/50">Wybierz godzinę lub najpierw zaznacz usługi</span>
+                                                <span className="italic text-on-surface-variant">Wybierz godzinę lub najpierw zaznacz usługi</span>
                                             )}
                                         </p>
                                     </div>
@@ -916,9 +925,9 @@ function BookingContent() {
                     <div className="contents">
                         <div ref={servicesSectionRef} className="order-1 scroll-mt-24 bg-background rounded-2xl p-6 shadow-xl border border-surface-container-highest/50">
                             <div className="flex justify-between items-center mb-4">
-                                <h4 className="text-xs font-['Inter'] uppercase tracking-widest text-primary">
+                                <h2 className="text-xs font-label uppercase tracking-widest text-primary">
                                     Wybierz usługi
-                                </h4>
+                                </h2>
                                 <span className="text-xs text-on-surface-variant/60">Wybrano: {selectedServices.length}</span>
                             </div>
 
@@ -966,9 +975,9 @@ function BookingContent() {
 
                                         return (
                                             <div key={catKey} className="space-y-3">
-                                                <h5 className="text-xs font-['Inter'] uppercase tracking-wider text-on-surface-variant/70 border-b border-surface-container-highest pb-2">
+                                                <h3 className="text-xs font-label uppercase tracking-wider text-on-surface-variant border-b border-surface-container-highest pb-2">
                                                     {CATEGORY_LABELS[catKey] || catKey}
-                                                </h5>
+                                                </h3>
                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                                     {categoryServices.map((service) => {
                                                         const isOffered = isServiceOfferedBy(service, selectedBarberId);
@@ -1081,9 +1090,9 @@ function BookingContent() {
 
                                     {availableAddons.length > 0 && (
                                         <div className="space-y-3">
-                                            <h5 className="text-xs uppercase tracking-wider text-on-surface-variant/70 border-b border-surface-container-highest pb-2">
+                                            <h3 className="text-xs uppercase tracking-wider text-on-surface-variant border-b border-surface-container-highest pb-2">
                                                 Dodatki do wybranych usług
-                                            </h5>
+                                            </h3>
                                             <div className="flex flex-wrap gap-2">
                                                 {availableAddons.map((addon) => {
                                                     const isSelected = selectedServices.some((s) => s.id === addon.id);
@@ -1115,10 +1124,10 @@ function BookingContent() {
 
                         {selectedTime && (
                             <div ref={summaryRef} tabIndex={-1} className="order-3 scroll-mt-24 focus:outline-none bg-on-primary/5 p-6 rounded-2xl border border-primary/40 shadow-2xl transition-all animate-in fade-in slide-in-from-top-4 duration-300">
-                                <span className="text-xs font-['Inter'] uppercase text-primary tracking-widest block mb-2">Podsumowanie rezerwacji</span>
+                                <h2 className="text-xs font-label uppercase text-primary tracking-widest block mb-2">Podsumowanie rezerwacji</h2>
                                 <div className="flex justify-between items-start mb-4 border-b border-primary/20 pb-4">
                                     <div>
-                                        <h5 className="text-lg font-bold text-on-surface leading-snug">{selectedServices.map((s) => s.name).join(" + ")}</h5>
+                                        <h3 className="text-lg font-bold text-on-surface leading-snug">{selectedServices.map((s) => s.name).join(" + ")}</h3>
                                         <p className="text-sm text-secondary mt-1 font-medium">
                                             Barber: <strong className="text-on-surface">{currentBarber?.name}</strong>
                                             {isAnyBarber && <span className="block text-xs text-on-surface-variant">Przydzielimy wolnego barbera — zobaczysz go w potwierdzeniu.</span>}
@@ -1455,9 +1464,9 @@ function BookingContent() {
                             <div className="flex items-center gap-2.5">
                                 <span className="text-xl">🔔</span>
                                 <div>
-                                    <h3 className="font-bold text-sm text-on-surface uppercase tracking-wide">
+                                    <h2 className="font-bold text-sm text-on-surface uppercase tracking-wide">
                                         Kolejka na zwolniony termin
-                                    </h3>
+                                    </h2>
                                     <p className="text-xs text-on-surface-variant">
                                         Gdy zwolni się pasujący termin, dostaniesz e-mail i powiadomienie. Rezerwuje ten, kto pierwszy potwierdzi.
                                     </p>

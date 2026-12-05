@@ -83,7 +83,7 @@ export default function BarberItem({ barber, index, rating }: BarberItemProps) {
                 className={`col-span-1 lg:col-span-5 flex flex-col justify-center ${isEven ? "lg:col-start-6" : "lg:col-start-3 order-2 lg:order-1"
                     }`}
             >
-                <span className="font-label text-primary tracking-[0.2em] text-xs uppercase font-bold mb-3 block">
+                <span className="font-label text-primary tracking-label text-xs uppercase font-bold mb-3 block">
                     {barber.role || "Barber"}
                 </span>
 

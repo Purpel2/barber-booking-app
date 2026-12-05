@@ -17,7 +17,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
         <html lang="pl">
             <body className="min-h-dvh bg-background text-on-background font-body flex items-center justify-center px-4">
                 <main role="alert" className="w-full max-w-md bg-surface-container border border-danger/30 rounded-2xl p-8 text-center space-y-4">
-                    <p className="font-headline text-2xl font-extrabold tracking-[0.3em]"><BrandName /></p>
+                    <p className="font-headline text-2xl font-extrabold tracking-eyebrow"><BrandName /></p>
                     <h1 className="font-headline text-xl font-bold text-on-surface">Aplikacja napotkała błąd</h1>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
                         Odśwież stronę. Jeśli problem wraca, zadzwoń do salonu — chętnie pomożemy z rezerwacją.

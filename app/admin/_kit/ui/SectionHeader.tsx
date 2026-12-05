@@ -15,7 +15,7 @@ export function SectionHeader({ title, eyebrow, description, actions, as: Tag = 
   return (
     <div className={`flex flex-wrap items-start justify-between gap-3 min-w-0 ${className}`}>
       <div className="min-w-0">
-        {eyebrow && <p className="font-label text-xs uppercase tracking-[0.2em] text-primary mb-1">{eyebrow}</p>}
+        {eyebrow && <p className="font-label text-xs uppercase tracking-label text-primary mb-1">{eyebrow}</p>}
         <Tag id={id} className={`font-headline font-bold tracking-tight text-on-surface ${Tag === "h2" ? "text-lg" : "text-base"}`}>
           {title}
         </Tag>

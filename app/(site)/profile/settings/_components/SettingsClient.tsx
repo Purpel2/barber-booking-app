@@ -273,7 +273,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                     <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 shadow-xl space-y-6">
                         <div className="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
                             <div>
-                                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-1">
+                                <span className="text-xs font-bold uppercase tracking-label text-primary block mb-1">
                                     Profil
                                 </span>
                                 <h2 className="font-headline font-bold text-lg text-on-surface">
@@ -366,11 +366,12 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                                 </div>
 
                                 <div className="sm:col-span-2 space-y-1.5">
-                                    <label className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
+                                    <label htmlFor="settings-phone" className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
                                         Numer telefonu
                                     </label>
                                     <div className="flex gap-2.5">
                                         <select
+                                            aria-label="Numer kierunkowy"
                                             value={phonePrefix}
                                             onChange={(e) => setPhonePrefix(e.target.value)}
                                             className="bg-surface-input border border-surface-container-high rounded-xl px-3 py-2.5 text-xs text-on-surface focus:outline-none focus:border-primary transition-colors cursor-pointer font-medium shrink-0"
@@ -388,7 +389,9 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                                         </select>
                                         <div className="relative flex-1">
                                             <input
+                                                id="settings-phone"
                                                 type="tel"
+                                                autoComplete="tel-national"
                                                 placeholder="np. 601 234 567"
                                                 value={phoneBody}
                                                 onChange={(e) => setPhoneBody(e.target.value)}
@@ -433,7 +436,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                     <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 shadow-xl space-y-6">
                         <div className="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
                             <div>
-                                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-1">
+                                <span className="text-xs font-bold uppercase tracking-label text-primary block mb-1">
                                     Dostęp i Logowanie
                                 </span>
                                 <h2 className="font-headline font-bold text-lg text-on-surface">
@@ -540,7 +543,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                     <section id="notifications" className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 shadow-xl space-y-6 scroll-mt-24">
                         <div className="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
                             <div>
-                                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block mb-1">
+                                <span className="text-xs font-bold uppercase tracking-label text-primary block mb-1">
                                     Powiadomienia
                                 </span>
                                 <h2 className="font-headline font-bold text-lg text-on-surface">

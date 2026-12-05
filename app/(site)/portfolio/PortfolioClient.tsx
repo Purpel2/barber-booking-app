@@ -29,6 +29,7 @@ interface PortfolioCardProps {
     item: PortfolioItem;
     barber?: Barber;
     onSelect: (item: PortfolioItem) => void;
+    priority?: boolean;
 }
 
 /**
@@ -37,9 +38,10 @@ interface PortfolioCardProps {
  * @param item - Obiekt reprezentujący element portfolio do wyświetlenia.
  * @param barber - Opcjonalny obiekt barbera powiązanego z elementem portfolio.
  * @param onSelect - Funkcja wywoływana po kliknięciu na kartę, przekazująca wybrany element portfolio.
+ * @param priority - Ładuje obraz z wysokim priorytetem (pierwsze karty widoczne bez przewijania).
  * @returns Element JSX reprezentujący kartę portfolio z efektem powiększenia obrazu.
  */
-function PortfolioItemCard({ item, barber, onSelect }: PortfolioCardProps) {
+function PortfolioItemCard({ item, barber, onSelect, priority = false }: PortfolioCardProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const imgRef = useRef<HTMLImageElement>(null);
     const dimensions = PORTFOLIO_IMAGE_DIMENSIONS[item.imageUrl] || { width: 1200, height: 1600 };
@@ -86,6 +88,7 @@ function PortfolioItemCard({ item, barber, onSelect }: PortfolioCardProps) {
                     width={dimensions.width}
                     height={dimensions.height}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                    priority={priority}
                     className="w-full h-auto object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
                 {barber && (
@@ -188,7 +191,7 @@ export default function PortfolioClient({
             <header className="pt-8 sm:pt-10 md:pt-12 pb-10 px-8 lg:px-20 max-w-7xl mx-auto">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
                     <div className="max-w-2xl">
-                        <span className="font-label text-primary tracking-[0.3em] text-xs uppercase mb-4 block">
+                        <span className="font-label text-primary tracking-eyebrow text-xs uppercase mb-4 block">
                             NASZE PRACE
                         </span>
                         <h1 className="font-headline text-6xl md:text-8xl font-black tracking-tighter leading-none text-on-surface mb-2">
@@ -270,7 +273,7 @@ export default function PortfolioClient({
                     transition={{ duration: 0.22, ease: "easeOut" }}
                     className="columns-1 md:columns-2 lg:columns-3 gap-6"
                 >
-                    {filteredItems.map((item) => {
+                    {filteredItems.map((item, index) => {
                         const barber = initialBarbers.find((b) => b.id === item.barberId);
                         return (
                             <PortfolioItemCard
@@ -278,6 +281,7 @@ export default function PortfolioClient({
                                 item={item}
                                 barber={barber}
                                 onSelect={openLightbox}
+                                priority={index < 3}
                             />
                         );
                     })}

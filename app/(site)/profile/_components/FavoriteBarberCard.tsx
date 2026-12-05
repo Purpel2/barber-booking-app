@@ -47,7 +47,7 @@ export default function FavoriteBarberCard({ favoriteBarber, barbers, className 
             <div className="flex items-center justify-between pb-2">
                 <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-primary" />
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-on-surface-variant">
+                    <span className="text-xs font-bold uppercase tracking-label text-on-surface-variant">
                         Preferowany Barber
                     </span>
                 </div>

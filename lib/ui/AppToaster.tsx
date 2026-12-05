@@ -31,6 +31,7 @@ export function AppToaster() {
 
   return (
     <div
+      role="region"
       aria-label="Powiadomienia"
       className={TOASTER_POSITION}
       onPointerEnter={onPointerEnter}

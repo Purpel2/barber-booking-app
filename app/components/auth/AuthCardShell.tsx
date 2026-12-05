@@ -13,8 +13,8 @@ export function AuthCardShell({ title, subtitle, children }: { title: string; su
             <div className="relative z-20 w-full flex flex-col items-center justify-center px-4 py-8">
                 <div className="w-full max-w-md flex flex-col items-center">
                     <header className="mb-8 text-center">
-                        <p className="font-headline text-4xl md:text-5xl font-extrabold tracking-[0.3em] mb-2"><BrandName /></p>
-                        <p className="font-label text-xs md:text-xs uppercase tracking-[0.2em] text-on-surface-variant">Barbershop</p>
+                        <p className="font-headline text-4xl md:text-5xl font-extrabold tracking-eyebrow mb-2"><BrandName /></p>
+                        <p className="font-label text-xs md:text-xs uppercase tracking-label text-on-surface-variant">Barbershop</p>
                     </header>
                     <div className="w-full glass-panel rounded-xl p-8 md:p-10 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.6)] border border-outline-variant/10">
                         <div className="mb-8">

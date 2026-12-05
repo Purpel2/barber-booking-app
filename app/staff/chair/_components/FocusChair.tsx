@@ -292,7 +292,7 @@ export function FocusChair({ initial }: { initial: ChairDay }) {
 
                 {focus.upNext.length > 0 && (
                     <section aria-label="Kolejni klienci" className="space-y-3">
-                        <h2 className="font-label text-xs font-bold uppercase tracking-[0.2em] text-on-surface-variant/70">Dalej</h2>
+                        <h2 className="font-label text-xs font-bold uppercase tracking-label text-on-surface-variant/70">Dalej</h2>
                         <ol className="grid gap-3 sm:grid-cols-2">
                             {focus.upNext.map((a) => (
                                 <UpNextCard key={a.id} a={a} />

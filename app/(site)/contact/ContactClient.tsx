@@ -192,9 +192,9 @@ export default function ContactClient({
                         <span className="font-label text-xs tracking-widest uppercase text-primary font-bold block mb-1">
                             Adres Salonu
                         </span>
-                        <h3 className="font-headline text-base sm:text-lg font-bold text-on-surface mb-1">
+                        <h2 className="font-headline text-base sm:text-lg font-bold text-on-surface mb-1">
                             {salon?.addressStreet ?? "Adres wkrótce"}
-                        </h3>
+                        </h2>
                         <p className="text-on-surface-variant text-xs sm:text-sm leading-relaxed mb-3">
                             {salon ? `${salon.addressPostalCode} ${salon.addressCity}` : ""}
                         </p>
@@ -280,13 +280,13 @@ export default function ContactClient({
                         <span className="font-label text-xs tracking-widest uppercase text-primary font-bold block mb-1">
                             Kontakt Bezpośredni
                         </span>
-                        <h3 className="font-headline text-base sm:text-lg font-bold text-on-surface mb-1">
+                        <h2 className="font-headline text-base sm:text-lg font-bold text-on-surface mb-1">
                             {salon && (
                                 <a href={telHref} className="hover:text-primary transition-colors">
                                     {salon.phone}
                                 </a>
                             )}
-                        </h3>
+                        </h2>
                         <p className="text-on-surface-variant text-xs sm:text-sm leading-relaxed mb-3">
                             {salon && (
                                 <a href={`mailto:${salon.email}`} className="hover:text-primary transition-colors block break-all">
@@ -355,9 +355,9 @@ export default function ContactClient({
                             <span className="font-label text-xs tracking-widest uppercase text-primary font-bold mb-1.5 block">
                                 DOJAZD I PARKING
                             </span>
-                            <h3 className="font-headline text-lg sm:text-xl font-black uppercase tracking-tight text-on-surface mb-4">
+                            <h2 className="font-headline text-lg sm:text-xl font-black uppercase tracking-tight text-on-surface mb-4">
                                 Jak do nas dotrzeć?
-                            </h3>
+                            </h2>
 
                             <div className="space-y-3.5 text-xs sm:text-sm">
                                 <div className="flex items-start gap-3">
@@ -365,7 +365,7 @@ export default function ContactClient({
                                         <Car className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">Samochodem</h4>
+                                        <h3 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">Samochodem</h3>
                                         <p className="text-on-surface-variant text-xs leading-relaxed">
                                             Wygodny zjazd z al. Grunwaldzkiej. Bezpłatne miejsca na parkingu kampusu.
                                         </p>
@@ -377,7 +377,7 @@ export default function ContactClient({
                                         <Train className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">SKM / PKP Gdańsk Zaspa</h4>
+                                        <h3 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">SKM / PKP Gdańsk Zaspa</h3>
                                         <p className="text-on-surface-variant text-xs leading-relaxed">
                                             5 minut spacerem (ok. 450 m) od peronu SKM Gdańsk Zaspa.
                                         </p>
@@ -389,7 +389,7 @@ export default function ContactClient({
                                         <MapPin className="w-4 h-4" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">Wejście do salonu</h4>
+                                        <h3 className="font-bold text-on-surface text-xs sm:text-sm mb-0.5">Wejście do salonu</h3>
                                         <p className="text-on-surface-variant text-xs leading-relaxed">
                                             Główne wejście do budynku Merito, parter obok recepcji ze złotym szyldem.
                                         </p>

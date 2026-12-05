@@ -36,7 +36,7 @@ export default async function BarbersPage() {
                 <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 lg:gap-16">
 
                     <div className="max-w-2xl">
-                        <span className="font-label text-primary tracking-[0.3em] text-xs uppercase mb-4 block">
+                        <span className="font-label text-primary tracking-eyebrow text-xs uppercase mb-4 block">
                             Ekipa Fresh Cut
                         </span>
                         <h1 className="font-headline text-6xl md:text-8xl font-black tracking-tighter leading-none text-on-surface">

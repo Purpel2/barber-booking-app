@@ -25,7 +25,7 @@ export default function NotFound() {
                     <Compass className="w-7 h-7" aria-hidden />
                 </div>
                 <div className="space-y-2">
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Błąd 404</p>
+                    <p className="text-xs font-bold uppercase tracking-label text-primary">Błąd 404</p>
                     <h1 className="font-headline font-bold text-2xl">Tej strony nie ma</h1>
                     <p className="text-sm text-on-surface-variant">Link mógł się zmienić albo strona została usunięta. Wizytę zarezerwujesz w kilka kliknięć.</p>
                 </div>

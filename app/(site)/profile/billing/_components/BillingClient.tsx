@@ -315,7 +315,7 @@ export default function BillingClient({
             ) : (
                 <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-xl">
                     <div className="max-w-2xl space-y-2 mb-6">
-                        <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary block">
+                        <span className="text-xs font-bold uppercase tracking-label text-primary block">
                             Karnety Członkowskie VIP
                         </span>
                         <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-on-surface">

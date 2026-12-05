@@ -336,7 +336,7 @@ export function CommandPalette({ customActions = [], user }: CommandPaletteProps
                             Wybierz
                         </span>
                     </div>
-                    <span className="font-label text-xs uppercase tracking-[0.2em] text-primary">{scope === "nav" ? "Nawigacja" : "Nawigacja i akcje"}</span>
+                    <span className="font-label text-xs uppercase tracking-label text-primary">{scope === "nav" ? "Nawigacja" : "Nawigacja i akcje"}</span>
                 </div>
             </div>
         </div>

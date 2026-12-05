@@ -82,7 +82,7 @@ export default async function ReviewsPage() {
 
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-10 mb-10 border-b border-outline-variant/15">
                     <div>
-                        <span className="text-primary font-label tracking-[0.3em] text-xs uppercase mb-3 block">
+                        <span className="text-primary font-label tracking-eyebrow text-xs uppercase mb-3 block">
                             OPINIE
                         </span>
                         <h1 className="font-headline text-4xl sm:text-5xl font-black text-on-surface tracking-tight">

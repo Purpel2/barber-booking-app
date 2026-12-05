@@ -107,7 +107,7 @@ export function OfferClient({ token, initial }: { token: string; initial: OfferV
     return (
         <div className="space-y-6">
             <header className="space-y-2">
-                <span className="font-label text-xs tracking-[0.2em] uppercase text-primary font-bold">Zmiana w grafiku salonu</span>
+                <span className="font-label text-xs tracking-label uppercase text-primary font-bold">Zmiana w grafiku salonu</span>
                 <h1 className="font-headline text-3xl font-black tracking-tight">Twoja wizyta</h1>
                 <p className="text-sm text-on-surface-variant">{view.services.join(", ")}</p>
             </header>
