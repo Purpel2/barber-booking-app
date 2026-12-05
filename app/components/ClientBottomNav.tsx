@@ -65,7 +65,7 @@ export default function ClientBottomNav({ unreadCount }: ClientBottomNavProps) {
     return (
         <nav
             aria-label="Nawigacja konta"
-            className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-surface-container/95 backdrop-blur-md border-t border-surface-container-high/80 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl select-none"
+            className="fixed bottom-0 inset-x-0 z-40 xl:hidden bg-surface-container/95 backdrop-blur-md border-t border-surface-container-high/80 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl select-none"
         >
             <div className="grid grid-cols-5 items-center max-w-lg mx-auto">
                 {LEFT.map(renderTab)}
@@ -89,5 +89,5 @@ export default function ClientBottomNav({ unreadCount }: ClientBottomNavProps) {
 export function ClientBottomNavSpacer() {
     const pathname = usePathname() ?? "";
     if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
-    return <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] lg:hidden shrink-0" />;
+    return <div aria-hidden className="h-[calc(4.5rem+env(safe-area-inset-bottom))] xl:hidden shrink-0" />;
 }

@@ -28,7 +28,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
     const isVip = Boolean(activeSubscription);
 
     return (
-        <div className="min-h-[calc(100dvh-5rem)] lg:h-[calc(100dvh-5rem)] lg:overflow-hidden bg-background text-on-surface flex w-full">
+        <div className="min-h-[calc(100dvh-5rem)] xl:h-[calc(100dvh-5rem)] xl:overflow-hidden bg-background text-on-surface flex w-full">
             <ProfileSidebar
                 user={{
                     id: user.id,
@@ -42,7 +42,7 @@ export default async function ProfileLayout({ children }: { children: ReactNode 
 
             <ProfileScrollArea
                 footer={
-                    <div className="hidden lg:block">
+                    <div className="hidden xl:block">
                         <Footer />
                     </div>
                 }

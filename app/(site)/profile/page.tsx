@@ -150,8 +150,8 @@ export default async function ProfilePage() {
 
             <WaitlistBanner initialOffers={waitlistOffers} waitingEntries={waitingEntries} />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <div className="lg:col-span-6 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-6 items-stretch">
+                <div className="md:col-span-2 xl:col-span-6 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
@@ -290,8 +290,8 @@ export default async function ProfilePage() {
                 <FavoriteBarberCard favoriteBarber={favoriteBarber} barbers={barbers} />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                <section className="lg:col-span-6 bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-6 items-stretch">
+                <section className="md:col-span-2 xl:col-span-6 bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 flex flex-col justify-between shadow-xl">
                     <div className="space-y-5">
                         <div className="flex items-center justify-between">
                             <div>
@@ -328,7 +328,7 @@ export default async function ProfilePage() {
                                     return (
                                         <div
                                             key={res.id}
-                                            className={`p-3.5 rounded-xl bg-surface-container/50 border border-surface-container-high/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${isCancelled ? "opacity-50" : ""}`}
+                                            className={`p-3.5 rounded-xl bg-surface-container/50 border border-surface-container-high/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${isCancelled ? "grayscale" : ""}`}
                                         >
                                             <div className="flex items-center gap-3.5 min-w-0">
                                                 <ServiceCollageThumbnail services={res.services} />
@@ -411,7 +411,7 @@ export default async function ProfilePage() {
                     </div>
                 </section>
 
-                <section className="lg:col-span-3 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
+                <section className="xl:col-span-3 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
@@ -486,7 +486,7 @@ export default async function ProfilePage() {
                     </div>
                 </section>
 
-                <section className="lg:col-span-3 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl">
+                <section className="xl:col-span-3 bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl">
                     <div className="space-y-4">
                         <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                             <Headphones className="w-5 h-5" />

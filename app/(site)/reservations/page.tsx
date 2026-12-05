@@ -710,13 +710,13 @@ function BookingContent() {
                 </div>
             </motion.div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem] gap-8 items-start min-h-svh">
                 <div className="min-w-0 flex flex-col gap-6">
                     <motion.div
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.1, ease: [0.21, 0.47, 0.32, 0.98] }}
-                        className="order-2 space-y-6 scroll-mt-24"
+                        className={`order-2 space-y-6 scroll-mt-24 ${configLoaded ? "" : "hidden"}`}
                     >
                         <div ref={calendarSectionRef} className="bg-background rounded-2xl p-6 shadow-2xl relative border border-surface-container-highest/50">
                             {!selectedBarberId ? (

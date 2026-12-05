@@ -199,8 +199,8 @@ export default function BillingClient({
 
             {hasAnySubscription && activeSubscription ? (
                 <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-xl">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start relative z-10">
-                        <div className="lg:col-span-4 space-y-3">
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 sm:gap-8 items-start relative z-10">
+                        <div className="xl:col-span-4 space-y-3">
                             <div className="flex flex-wrap items-center gap-2">
                                 <span className={`inline-flex items-center text-xs font-semibold tracking-wide px-2.5 py-0.5 rounded-lg border ${isActive
                                     ? "text-primary bg-primary/10 border-primary/25"
@@ -227,7 +227,7 @@ export default function BillingClient({
                             </div>
                         </div>
 
-                        <div className="lg:col-span-4 lg:border-l lg:border-surface-container-high/60 lg:pl-6 space-y-2">
+                        <div className="xl:col-span-4 xl:border-l xl:border-surface-container-high/60 xl:pl-6 space-y-2">
                             <span className="text-xs uppercase font-bold tracking-wider text-on-surface-variant/70 block mb-2">
                                 Przywileje pakietu
                             </span>
@@ -241,7 +241,7 @@ export default function BillingClient({
                             </div>
                         </div>
 
-                        <div className="lg:col-span-4 lg:border-l lg:border-surface-container-high/60 lg:pl-6 flex flex-col justify-between gap-4">
+                        <div className="xl:col-span-4 xl:border-l xl:border-surface-container-high/60 xl:pl-6 flex flex-col justify-between gap-4">
                             <div className="space-y-2">
                                 <div className="flex items-center gap-2">
                                     <button

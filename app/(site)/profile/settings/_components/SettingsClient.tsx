@@ -268,8 +268,8 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                 )}
             </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <div className="lg:col-span-6 space-y-6">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+                <div className="xl:col-span-6 space-y-6">
                     <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 shadow-xl space-y-6">
                         <div className="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
                             <div>
@@ -340,10 +340,11 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                         <form onSubmit={handleSaveProfile} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div className="space-y-1.5">
-                                    <label className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
+                                    <label htmlFor="settings-first-name" className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
                                         Imię
                                     </label>
                                     <input
+                                        id="settings-first-name"
                                         type="text"
                                         required
                                         value={firstName}
@@ -353,10 +354,11 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <label className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
+                                    <label htmlFor="settings-last-name" className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
                                         Nazwisko
                                     </label>
                                     <input
+                                        id="settings-last-name"
                                         type="text"
                                         required
                                         value={lastName}
@@ -432,7 +434,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                     />
                 </div>
 
-                <div className="lg:col-span-6 space-y-6">
+                <div className="xl:col-span-6 space-y-6">
                     <section className="bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-7 shadow-xl space-y-6">
                         <div className="flex items-center justify-between pb-4 border-b border-surface-container-high/60">
                             <div>
@@ -579,10 +581,11 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
 
                         <form onSubmit={handleSaveEmail} className="space-y-4">
                             <div className="space-y-1.5">
-                                <label className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
+                                <label htmlFor="settings-current-email" className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
                                     Dotychczasowy e-mail
                                 </label>
                                 <input
+                                    id="settings-current-email"
                                     type="email"
                                     disabled
                                     value={user.email}
@@ -591,10 +594,11 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
+                                <label htmlFor="settings-new-email" className="block text-xs uppercase font-bold tracking-wider text-on-surface-variant">
                                     Nowy adres e-mail
                                 </label>
                                 <input
+                                    id="settings-new-email"
                                     type="email"
                                     required
                                     placeholder="np. nowy.email@example.com"

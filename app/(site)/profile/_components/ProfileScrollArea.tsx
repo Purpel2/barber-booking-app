@@ -26,7 +26,7 @@ export default function ProfileScrollArea({ children, footer }: ProfileScrollAre
             ref={ref}
             id="profile-content"
             tabIndex={-1}
-            className="flex-1 min-w-0 w-full flex flex-col lg:h-full lg:overflow-y-auto lg:overscroll-contain custom-scrollbar focus:outline-none"
+            className="flex-1 min-w-0 w-full flex flex-col xl:h-full xl:overflow-y-auto xl:overscroll-contain custom-scrollbar focus:outline-none"
         >
             <div className="flex-1 py-8 md:py-10 px-6 sm:px-8 lg:px-12">{children}</div>
             {footer}

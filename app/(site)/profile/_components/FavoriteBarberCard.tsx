@@ -43,7 +43,7 @@ export default function FavoriteBarberCard({ favoriteBarber, barbers, className 
     }
 
     return (
-        <div className={`bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden group min-h-72.5 ${className ?? "lg:col-span-6"}`}>
+        <div className={`bg-surface-container border border-surface-container-high rounded-2xl p-6 flex flex-col justify-between shadow-xl relative overflow-hidden group min-h-72.5 ${className ?? "md:col-span-2 xl:col-span-6"}`}>
             <div className="flex items-center justify-between pb-2">
                 <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-primary" />

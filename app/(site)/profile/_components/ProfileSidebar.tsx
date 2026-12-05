@@ -45,7 +45,7 @@ export default function ProfileSidebar({ user }: ProfileSidebarProps) {
     }
 
     return (
-        <aside className="hidden lg:flex flex-col w-72 shrink-0 h-full bg-surface-container-lowest border-r border-surface-container-high/60">
+        <aside className="hidden xl:flex flex-col w-72 shrink-0 h-full bg-surface-container-lowest border-r border-surface-container-high/60">
             <div className="px-6 pt-8 pb-4 border-b border-surface-container-high/40 shrink-0">
                 <Link href="/profile" className="inline-flex min-h-11 items-center rounded-xl font-headline font-black tracking-tight text-xl text-on-surface hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                     Moje konto

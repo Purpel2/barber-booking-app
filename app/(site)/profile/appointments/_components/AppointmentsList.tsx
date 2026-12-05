@@ -150,7 +150,7 @@ function AppointmentCard({
             className={`rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col gap-3 transition-all ${isUpcoming
                 ? "bg-linear-to-br from-surface-container/70 via-surface-container to-surface-container border-2 border-primary/40 shadow-primary/5 hover:border-primary/60"
                 : isCancelled
-                    ? "bg-surface-container border border-surface-container-high opacity-60 hover:opacity-85"
+                    ? "bg-surface-container border border-surface-container-high grayscale"
                     : "bg-surface-container border border-surface-container-high hover:border-surface-container-highest"
                 }`}
         >
@@ -495,10 +495,11 @@ export default function AppointmentsList({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                    <label className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant/70 mb-1.5">
+                    <label htmlFor="appointments-barber" className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant mb-1.5">
                         Barber
                     </label>
                     <select
+                        id="appointments-barber"
                         value={selectedBarberId}
                         onChange={(e) => setSelectedBarberId(e.target.value)}
                         className="w-full bg-surface-container border border-surface-container-high rounded-xl px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary cursor-pointer"
@@ -513,10 +514,11 @@ export default function AppointmentsList({
                 </div>
 
                 <div>
-                    <label className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant/70 mb-1.5">
+                    <label htmlFor="appointments-service" className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant mb-1.5">
                         Usługa
                     </label>
                     <select
+                        id="appointments-service"
                         value={selectedServiceId}
                         onChange={(e) => setSelectedServiceId(e.target.value)}
                         className="w-full bg-surface-container border border-surface-container-high rounded-xl px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary cursor-pointer"
@@ -531,10 +533,11 @@ export default function AppointmentsList({
                 </div>
 
                 <div>
-                    <label className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant/70 mb-1.5">
+                    <label htmlFor="appointments-range" className="block text-xs uppercase font-bold tracking-widest text-on-surface-variant mb-1.5">
                         Okres
                     </label>
                     <select
+                        id="appointments-range"
                         value={timeRange}
                         onChange={(e) => setTimeRange(e.target.value)}
                         className="w-full bg-surface-container border border-surface-container-high rounded-xl px-3 py-2 text-xs text-on-surface focus:outline-none focus:border-primary cursor-pointer"

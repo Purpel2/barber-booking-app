@@ -89,6 +89,7 @@ export default function ReviewsClient({ initialReviews, services }: ReviewsClien
                     </div>
 
                     <select
+                        aria-label="Filtruj po ocenie"
                         value={selectedRating}
                         onChange={(e) => setSelectedRating(e.target.value === "all" ? "all" : Number(e.target.value))}
                         className="bg-surface-container-highest border border-outline-variant/20 text-on-surface text-xs rounded-xl px-3 py-2 outline-none focus:border-primary/60 transition-colors cursor-pointer"
@@ -103,6 +104,7 @@ export default function ReviewsClient({ initialReviews, services }: ReviewsClien
 
                     {availableCategories.length > 0 && (
                         <select
+                            aria-label="Filtruj po kategorii"
                             value={selectedCategory}
                             onChange={(e) => handleCategoryChange(e.target.value)}
                             className="bg-surface-container-highest border border-outline-variant/20 text-on-surface text-xs rounded-xl px-3 py-2 outline-none focus:border-primary/60 transition-colors cursor-pointer"
@@ -118,6 +120,7 @@ export default function ReviewsClient({ initialReviews, services }: ReviewsClien
 
                     {filteredAvailableServices.length > 0 && (
                         <select
+                            aria-label="Filtruj po usłudze"
                             value={selectedService}
                             onChange={(e) => setSelectedService(e.target.value)}
                             className="bg-surface-container-highest border border-outline-variant/20 text-on-surface text-xs rounded-xl px-3 py-2 outline-none focus:border-primary/60 transition-colors cursor-pointer"
@@ -139,6 +142,7 @@ export default function ReviewsClient({ initialReviews, services }: ReviewsClien
                         Sortuj:
                     </span>
                     <select
+                        aria-label="Sortowanie opinii"
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value as "newest" | "highest" | "lowest")}
                         className="bg-surface-container-highest border border-outline-variant/20 text-on-surface text-xs rounded-xl px-3 py-2 outline-none focus:border-primary/60 transition-colors cursor-pointer"
@@ -226,7 +230,7 @@ export default function ReviewsClient({ initialReviews, services }: ReviewsClien
                                                     {review.authorName}
                                                 </span>
                                             </div>
-                                            <span className="text-xs text-on-surface-variant/60 font-medium tracking-wide mt-0.5">
+                                            <span className="text-xs text-on-surface-variant font-medium tracking-wide mt-0.5">
                                                 {formattedDate}
                                             </span>
                                         </div>
