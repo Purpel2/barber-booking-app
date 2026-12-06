@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="60" viewBox="0 0 280 60" role="img" aria-label="Otwórz demo">
+  <rect x="1" y="1" width="278" height="58" rx="14" fill="#e9c176" stroke="#dfb360" stroke-width="2"/>
+  <g fill="none" stroke="#412d00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(36 18)">
+    <path d="M4 4h8m-8 0v16h16v-8"/>
+    <path d="M14 0h8v8"/>
+    <path d="M22 0 11 11"/>
+  </g>
+  <text x="160" y="38" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="1.5" fill="#412d00">OTWÓRZ DEMO</text>
+</svg>

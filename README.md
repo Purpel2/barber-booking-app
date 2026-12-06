@@ -15,7 +15,7 @@
 ![Stripe](https://img.shields.io/badge/Stripe-płatności-635bff?logo=stripe&logoColor=fff)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=fff)
 
-**[Otwórz demo →](https://barber-booking-app-wine.vercel.app)**
+<a href="https://barber-booking-app-wine.vercel.app"><img src="docs/demo-button.svg" alt="Otwórz demo" height="60" /></a>
 
 </div>
 
