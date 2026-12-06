@@ -1,36 +1,206 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="docs/screenshots/home-desktop.webp" alt="Fresh Cut: strona główna" width="100%" />
 
-First, run the development server:
+# Fresh Cut
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**System rezerwacji i zarządzania barbershopem.** Strona dla klientów z rezerwacją online i płatnościami, panel administratora oraz stanowisko barbera przy fotelu.
+
+[![Demo](https://img.shields.io/badge/demo-vercel-000?logo=vercel)](https://barber-booking-app-wine.vercel.app)
+![Next.js](https://img.shields.io/badge/Next.js-16-000?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=fff)
+![Prisma](https://img.shields.io/badge/Prisma-6-2d3748?logo=prisma)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ecf8e?logo=supabase&logoColor=fff)
+![Stripe](https://img.shields.io/badge/Stripe-płatności-635bff?logo=stripe&logoColor=fff)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8?logo=tailwindcss&logoColor=fff)
+
+**[Otwórz demo →](https://barber-booking-app-wine.vercel.app)**
+
+</div>
+
+---
+
+## Spis treści
+
+- [O projekcie](#o-projekcie)
+- [Zrzuty ekranu](#zrzuty-ekranu)
+- [Funkcje](#funkcje)
+- [Technologie](#technologie)
+- [Architektura](#architektura)
+- [Uruchomienie lokalne](#uruchomienie-lokalne)
+- [Testy](#testy)
+- [Struktura projektu](#struktura-projektu)
+
+## O projekcie
+
+Fresh Cut obsługuje cały dzień pracy salonu w jednej aplikacji:
+
+- **Klient** rezerwuje wizytę w kilka kliknięć, płaci online (BLIK, Przelewy24, karta) albo w salonie, przekłada lub odwołuje termin i dostaje przypomnienia e-mail.
+- **Barber** ma przy fotelu swoją kolejkę na dziś, kartę strzyżenia klienta i rozlicza wizytę na tablecie.
+- **Właściciel** zarządza kalendarzem, grafikami, usługami, promocjami, Klubem VIP, kasą, raportami i prowizjami.
+
+Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik barbera, wyjątki, blokady i istniejące wizyty), a podwójną rezerwację tego samego terminu blokuje baza danych.
+
+> Na stronie logowania demo są przyciski kont testowych: klient, barber i administrator.
+
+## Zrzuty ekranu
+
+### Strona klienta
+
+| Rezerwacja | Usługi |
+|---|---|
+| ![Rezerwacja](docs/screenshots/reservations-desktop.webp) | ![Usługi](docs/screenshots/services-desktop.webp) |
+| **Barberzy** | **Klub VIP** |
+| ![Barberzy](docs/screenshots/barbers-desktop.webp) | ![Klub VIP](docs/screenshots/membership-desktop.webp) |
+
+### Na telefonie
+
+| Strona główna | Rezerwacja | Moje wizyty | Profil |
+|---|---|---|---|
+| ![Strona główna](docs/screenshots/home-mobile.webp) | ![Rezerwacja](docs/screenshots/reservations-mobile.webp) | ![Moje wizyty](docs/screenshots/appointments-mobile.webp) | ![Profil](docs/screenshots/profile-mobile.webp) |
+
+### Panel administratora
+
+| Pulpit | Kalendarz |
+|---|---|
+| ![Pulpit](docs/screenshots/admin-dashboard.webp) | ![Kalendarz](docs/screenshots/admin-calendar.webp) |
+| **Raporty** | **Zespół i grafiki** |
+| ![Raporty](docs/screenshots/admin-reports.webp) | ![Zespół](docs/screenshots/admin-staff.webp) |
+
+### Stanowisko barbera
+
+![Mój fotel](docs/screenshots/staff-chair.webp)
+
+## Funkcje
+
+<details open>
+<summary><b>Strona klienta</b></summary>
+
+- Rezerwacja na jednej stronie: barber (lub „dowolny barber”), usługi z pakietami i dodatkami, kalendarz z obłożeniem dni, godzina.
+- Płatność online przez Stripe (BLIK, Przelewy24, karta) lub w salonie; potwierdzenie z plikiem `.ics` i linkiem do Google Calendar.
+- Przekładanie i odwoływanie wizyt z automatycznym zwrotem płatności online.
+- Lista oczekujących na zwolniony termin.
+- Klub VIP: subskrypcje z limitami korzyści, promocja na pierwszy miesiąc, portal klienta Stripe.
+- Profil: historia wizyt, opinie, preferowany barber, wiadomości i zgłoszenia do salonu, zgody marketingowe.
+</details>
+
+<details>
+<summary><b>Panel administratora</b></summary>
+
+- Kalendarz dnia, tygodnia i miesiąca z kolumną dla każdego barbera, przenoszenie wizyt, wizyty telefoniczne i walk-in.
+- Grafiki tygodniowe, wyjątki dla pojedynczych dni (także dodatkowy dzień pracy), urlopy z akceptacją, blokady terminów i dni wolne salonu.
+- Usługi z indywidualnymi cenami i czasami dla barberów, pakiety, dodatki, promocje i kody rabatowe.
+- Kasa: płatność gotówką, kartą, BLIK-iem lub dzielona, rabat ręczny, napiwki, zwroty, zamknięcie zmiany kasowej.
+- Raporty obrotu, prowizje barberów ze stawką z dnia transakcji, zestawienia wypłat (PDF/CSV).
+- Baza klientów z kartą klienta, polityka nieobecności (no-show), rejestr nadużyć.
+- Kampanie e-mail z grupami odbiorców, przypomnienia o wizytach, moderacja opinii, FAQ i portfolio.
+- Role i uprawnienia sprawdzane po stronie serwera, dziennik zdarzeń, eksport i anonimizacja danych (RODO).
+</details>
+
+<details>
+<summary><b>Stanowisko barbera</b></summary>
+
+- „Mój fotel”: kolejka wizyt na dziś, rozpoczęcie i zakończenie wizyty, tryb pełnoekranowy na tablet.
+- Karta strzyżenia klienta (długości, broda, kosmetyk do stylizacji, notatki).
+- Rozliczenie przy fotelu z napiwkiem, zmiana usług w trakcie wizyty.
+- Własny grafik, wnioski urlopowe, zarobki dnia, portfolio prac.
+</details>
+
+## Technologie
+
+| Obszar | Technologie |
+|---|---|
+| Frontend | Next.js 16 (App Router, Server Actions), React 19, Tailwind CSS 4, Motion, Lucide |
+| Backend | Server Actions, Route Handlers, Prisma 6, Zod |
+| Baza i pliki | PostgreSQL (Supabase), Supabase Storage, Supabase Auth |
+| Płatności | Stripe Checkout, webhooki, subskrypcje, zwroty |
+| E-mail | Resend (transakcyjne i kampanie, webhook statusów doręczeń) |
+| Testy | Vitest, Playwright |
+| Hosting | Vercel |
+
+## Architektura
+
+```mermaid
+flowchart LR
+    K[Klient] --> S[Strona klienta]
+    B[Barber] --> F[Stanowisko barbera]
+    A[Administrator] --> P[Panel admina]
+    S & F & P --> SA[Server Actions<br/>+ kontrola uprawnień]
+    SA --> DB[(PostgreSQL<br/>Supabase)]
+    SA --> ST[Supabase Storage]
+    SA --> STR[Stripe]
+    STR -- webhook --> WH[/api/webhooks/stripe/]
+    WH --> DB
+    SA --> RS[Resend]
+    RS -- webhook --> WR[/api/webhooks/resend/]
+    CR[Zadania cykliczne] --> SA
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Każda akcja serwerowa sprawdza uprawnienia roli przed dostępem do danych.
+- Księga transakcji jest jedynym źródłem danych o wpływach; zwroty to osobne wpisy, więc raporty za zamknięte dni się nie zmieniają.
+- Zdarzenia Stripe są przetwarzane jednokrotnie, a zadania cykliczne zabezpiecza sekret.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Uruchomienie lokalne
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Wymagania: Node.js 20+, projekt Supabase, konto Stripe (tryb testowy).
 
-## Learn More
+```bash
+git clone https://github.com/Purpel2/barber-booking-app.git
+cd barber-booking-app
+npm install
+cp .env.example .env    # uzupełnij wartości
+npx prisma migrate deploy
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Aplikacja działa pod `http://localhost:3000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+<details>
+<summary><b>Zmienne środowiskowe</b></summary>
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Zmienna | Opis |
+|---|---|
+| `DATABASE_URL` | Połączenie z PostgreSQL (Supabase) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Adres projektu Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY` | Klucz publiczny Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Klucz serwisowy Supabase (tylko serwer) |
+| `STRIPE_SECRET_KEY` | Klucz Stripe |
+| `STRIPE_WEBHOOK_SECRET` | Sekret webhooka Stripe |
+| `CRON_SECRET` | Sekret zadań cyklicznych |
+| `NEXT_PUBLIC_APP_URL` | Publiczny adres aplikacji |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Wysyłka e-maili (opcjonalnie) |
+| `RESEND_WEBHOOK_SECRET` | Webhook statusów e-mail (opcjonalnie) |
+| `ABUSE_LEDGER_SECRET` | Sekret rejestru nadużyć, min. 16 znaków (opcjonalnie) |
+| `RATE_LIMIT_SALT` | Sól limitów prób logowania (opcjonalnie) |
+| `DEMO_ACCOUNTS_PASSWORD` | Hasło kont demo na stronie logowania (opcjonalnie) |
 
-## Deploy on Vercel
+Lokalnie webhooki Stripe przekazuje Stripe CLI:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+</details>
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Testy
+
+```bash
+npm test             # testy jednostkowe (Vitest)
+npm run test:e2e     # testy end-to-end (Playwright)
+npm run check:ui     # spójność interfejsu (kolory, fonty, kontrolki)
+```
+
+Ponad 170 plików testów jednostkowych i 26 zestawów testów end-to-end: rezerwacje i dostępność, płatności i zwroty, prowizje, uprawnienia, RODO, dostępność interfejsu.
+
+## Struktura projektu
+
+```
+app/
+  (site)/      strona klienta: rezerwacja, profil, Klub VIP, opinie
+  admin/       panel administratora
+  staff/       stanowisko barbera
+  api/         webhooki Stripe i Resend, zadania cykliczne
+lib/           logika domenowa: dostępność, finanse, płatności, powiadomienia
+prisma/        schemat bazy i migracje
+testy/         testy jednostkowe i end-to-end
+```
