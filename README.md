@@ -43,6 +43,8 @@ Fresh Cut obsługuje cały dzień pracy salonu w jednej aplikacji:
 Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik barbera, wyjątki, blokady i istniejące wizyty), a podwójną rezerwację tego samego terminu blokuje baza danych.
 
 > Na stronie logowania demo są przyciski kont testowych: klient, barber i administrator.
+>
+> W demo e-maile nie są wysyłane: Resend wymaga zweryfikowanej domeny nadawcy. Powiadomienia w aplikacji działają normalnie.
 
 ## Zrzuty ekranu
 
@@ -115,7 +117,7 @@ Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik bar
 | Backend | Server Actions, Route Handlers, Prisma 6, Zod |
 | Baza i pliki | PostgreSQL (Supabase), Supabase Storage, Supabase Auth |
 | Płatności | Stripe Checkout, webhooki, subskrypcje, zwroty |
-| E-mail | Resend (transakcyjne i kampanie, webhook statusów doręczeń) |
+| E-mail | Resend (transakcyjne i kampanie, webhook statusów doręczeń); wymaga własnej domeny |
 | Testy | Vitest, Playwright |
 | Hosting | Vercel |
 
@@ -169,7 +171,7 @@ Aplikacja działa pod `http://localhost:3000`.
 | `STRIPE_WEBHOOK_SECRET` | Sekret webhooka Stripe |
 | `CRON_SECRET` | Sekret zadań cyklicznych |
 | `NEXT_PUBLIC_APP_URL` | Publiczny adres aplikacji |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Wysyłka e-maili (opcjonalnie) |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Wysyłka e-maili (opcjonalnie; `EMAIL_FROM` z domeny zweryfikowanej w Resend) |
 | `RESEND_WEBHOOK_SECRET` | Webhook statusów e-mail (opcjonalnie) |
 | `ABUSE_LEDGER_SECRET` | Sekret rejestru nadużyć, min. 16 znaków (opcjonalnie) |
 | `RATE_LIMIT_SALT` | Sól limitów prób logowania (opcjonalnie) |
