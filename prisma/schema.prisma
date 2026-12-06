@@ -94,7 +94,6 @@ model User {
   notifications     Notification[]
   transactions      Transaction[]
   auditLogs         AuditLog[]
-  savedViews        DataGridSavedView[]
   shiftCloses       CashShiftClose[]
   restrictions      ClientBarberRestriction[]
   /// Formuła strzyżenia klienta (Mój fotel)
@@ -150,24 +149,6 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([userId, createdAt])
-}
-
-model DataGridSavedView {
-  id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gridKey       String
-  name          String
-  isDefault     Boolean  @default(false)
-  columnOrder   Json?
-  hiddenColumns Json?
-  sortField     String?
-  sortDirection String?
-  filterGroup   Json?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@unique([userId, gridKey, name])
 }
 
 model StripeProcessedEvent {
@@ -629,51 +610,8 @@ model Product {
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
   saleItems     SaleItem[]
-  movements     StockMovement[]
 
   @@index([isActive, category])
-}
-
-enum StockMovementType {
-  DELIVERY
-  SALE
-  CORRECTION
-  RETURN
-  DAMAGE
-  /// Zużycie wewnętrzne salonu (backbar: szampony, kołnierzyki, ostrza)
-  INTERNAL_USE
-}
-
-model StockCount {
-  id           String          @id @default(cuid())
-  userId       String?
-  notes        String?
-  itemsCounted Int
-  totalDelta   Int
-  createdAt    DateTime        @default(now())
-  movements    StockMovement[]
-
-  @@index([createdAt])
-}
-
-model StockMovement {
-  id            String            @id @default(cuid())
-  productId     String
-  /// Restrict: historii magazynowej nie wolno usuwać — produkty archiwizujemy (isActive = false)
-  product       Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
-  stockCountId  String?
-  stockCount    StockCount?       @relation(fields: [stockCountId], references: [id], onDelete: Restrict)
-  delta         Int
-  type          StockMovementType
-  invoiceNumber String?
-  costPrice     Decimal?          @db.Decimal(10, 2)
-  notes         String?
-  userId        String?
-  createdAt     DateTime          @default(now())
-
-  @@index([productId, createdAt])
-  @@index([type, createdAt])
-  @@index([stockCountId])
 }
 
 enum PosPaymentType {

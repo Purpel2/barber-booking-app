@@ -124,8 +124,6 @@ const ENTITY_LABELS: Record<string, string> = {
     ScheduleException: "Wyjątek w grafiku",
     Segment: "Segment",
     Service: "Usługa",
-    StockCount: "Remanent",
-    StockMovement: "Ruch magazynowy",
     SubscriptionUsage: "Korzyść VIP",
     TimeOffRequest: "Wniosek urlopowy",
     TimeSlotBlock: "Blokada",

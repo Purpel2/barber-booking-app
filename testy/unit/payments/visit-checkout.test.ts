@@ -34,9 +34,6 @@ vi.mock("@/lib/prisma", () => ({
             deleteMany: vi.fn(),
             create: vi.fn(),
         },
-        stockMovement: {
-            create: vi.fn(),
-        },
         cashShiftClose: {
             findFirst: vi.fn(),
         },
@@ -74,7 +71,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
                 transaction: prisma.transaction,
                 transactionPayment: prisma.transactionPayment,
                 saleItem: prisma.saleItem,
-                stockMovement: prisma.stockMovement,
                 cashShiftClose: prisma.cashShiftClose,
                 auditLog: prisma.auditLog,
                 salonSettings: prisma.salonSettings,
@@ -230,7 +226,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.totalAmount).toBe(95);
 
             expect(prisma.product.updateMany).not.toHaveBeenCalled();
-            expect(prisma.stockMovement.create).not.toHaveBeenCalled();
 
             expect(prisma.transaction.create).toHaveBeenCalledWith(
                 expect.objectContaining({

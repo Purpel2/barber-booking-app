@@ -35,9 +35,6 @@ vi.mock("@/lib/prisma", () => {
             findMany: vi.fn(),
             deleteMany: vi.fn(),
         },
-        stockMovement: {
-            create: vi.fn(),
-        },
         saleItem: {
             create: vi.fn(),
             deleteMany: vi.fn(),
