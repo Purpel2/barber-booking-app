@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { computeEffectivePermissions, detectSelfDemotion } from "@/lib/auth/effective-permissions";
 
 describe("Uprawnienia efektywne i blokada samo-degradacji", () => {
-    it("ADMIN ma komplet 13 uprawnień; STAFF = rola ∪ indywidualne", () => {
-        expect(computeEffectivePermissions({ role: "ADMIN", rolePermissions: [], customPermissions: [] })).toHaveLength(13);
+    it("ADMIN ma komplet 12 uprawnień; STAFF = rola ∪ indywidualne", () => {
+        expect(computeEffectivePermissions({ role: "ADMIN", rolePermissions: [], customPermissions: [] })).toHaveLength(12);
         expect(
             computeEffectivePermissions({ role: "STAFF", rolePermissions: ["VIEW_SALON_CALENDAR"], customPermissions: ["EXPORT_DATA"] })
         ).toEqual(["VIEW_SALON_CALENDAR", "EXPORT_DATA"]);

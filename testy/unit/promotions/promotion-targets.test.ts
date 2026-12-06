@@ -24,11 +24,9 @@ describe("Promocje obejmują wyłącznie usługi", () => {
         vi.mocked(prisma.reservationService.groupBy).mockResolvedValue([] as never);
     });
 
-    it("odrzuca promocję na kosmetyki bez zapisu w bazie", async () => {
-        for (const targetType of ["ALL_PRODUCTS", "PRODUCT_CATEGORY", "SPECIFIC_PRODUCT"] as const) {
-            const res = await createPromotion({ ...input, targetType, targetId: "x" });
-            expect(res.error).toBe("Promocje obejmują wyłącznie usługi.");
-        }
+    it("odrzuca cel spoza usług bez zapisu w bazie", async () => {
+        const res = await createPromotion({ ...input, targetType: "MEMBERSHIP", targetId: "x" });
+        expect(res.error).toBe("Promocje obejmują wyłącznie usługi.");
         expect(prisma.promotion.create).not.toHaveBeenCalled();
     });
 
@@ -38,7 +36,7 @@ describe("Promocje obejmują wyłącznie usługi", () => {
         expect(res).toEqual({ success: true, promotionId: "promo-1" });
     });
 
-    it("lista pomija promocje kosmetyków", async () => {
+    it("lista obejmuje tylko cele usługowe", async () => {
         vi.mocked(prisma.promotion.findMany).mockResolvedValue([] as never);
         await getAdminPromotions();
         expect(prisma.promotion.findMany).toHaveBeenCalledWith(

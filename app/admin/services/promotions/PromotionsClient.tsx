@@ -55,9 +55,6 @@ const TARGET_LABELS: Record<PromoTarget, string> = {
     ALL_SERVICES: "Wszystkie usługi",
     CATEGORY: "Kategoria usług",
     SPECIFIC_SERVICE: "Wybrana usługa",
-    ALL_PRODUCTS: "Wszystkie kosmetyki",
-    PRODUCT_CATEGORY: "Kategoria kosmetyków",
-    SPECIFIC_PRODUCT: "Wybrane kosmetyki",
     ITEMS: "Wybrane usługi z cenami",
     MEMBERSHIP: "Klub VIP — pierwszy miesiąc",
 };

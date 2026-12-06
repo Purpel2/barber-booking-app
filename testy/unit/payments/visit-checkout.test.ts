@@ -16,12 +16,6 @@ vi.mock("@/lib/prisma", () => ({
             findUnique: vi.fn(),
             update: vi.fn(),
         },
-        product: {
-            findMany: vi.fn(),
-            findUnique: vi.fn(),
-            update: vi.fn(),
-            updateMany: vi.fn(),
-        },
         transaction: {
             count: vi.fn(),
             create: vi.fn(),
@@ -67,7 +61,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             const mockTx = {
                 $executeRaw: vi.fn().mockResolvedValue(1),
                 reservation: prisma.reservation,
-                product: prisma.product,
                 transaction: prisma.transaction,
                 transactionPayment: prisma.transactionPayment,
                 saleItem: prisma.saleItem,
@@ -128,7 +121,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.data?.reservation.services[0].price).toBe(120);
             expect(res.data).not.toHaveProperty("products");
             expect(res.data?.servicesPrepaidOnline).toBe(false);
-            expect(res.data?.hasLegacyProductLines).toBe(false);
         });
 
         it("zwraca błąd jeśli rezerwacja nie istnieje w bazie", async () => {
@@ -163,38 +155,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.error).toBe("Nie można rozliczyć anulowanej wizyty lub wizyty No-Show.");
         });
 
-        it("nie zmienia rachunku z historyczną sprzedażą kosmetyków (korekta tylko zwrotem)", async () => {
-            vi.mocked(prisma.reservation.findUnique).mockResolvedValue({
-                id: "res-legacy",
-                userId: "user-1",
-                barberId: "barber-1",
-                status: "COMPLETED",
-                services: [{ id: "rs-1", serviceId: "svc-1", priceAtBooking: 80, service: { name: "Strzyżenie Męskie" } }],
-                user: { id: "user-1", fullName: "Jan Kowalski" },
-                barber: { id: "barber-1", name: "Piotr Nowak" },
-                transaction: {
-                    id: "legacy-tx",
-                    number: "TRX-LEGACY",
-                    paymentMethod: "ON_SITE",
-                    createdAt: new Date("2026-10-28T09:00:00.000Z"),
-                    items: [{ id: "i-1", productId: "prod-old", quantity: 1 }],
-                    refunds: [],
-                },
-            } as unknown as Awaited<ReturnType<typeof prisma.reservation.findUnique>>);
-
-            const res = await finalizeAppointmentCheckoutAction({
-                reservationId: "res-legacy",
-                discountType: "NONE",
-                discountValue: 0,
-                tipAmount: 0,
-                paymentType: "CARD",
-            });
-
-            expect(res.error).toContain("sprzedaż kosmetyków sprzed wyłączenia magazynu");
-            expect(prisma.saleItem.deleteMany).not.toHaveBeenCalled();
-            expect(prisma.transaction.update).not.toHaveBeenCalled();
-        });
-
         it("pomyślnie rozlicza wizytę: usługi, rabat kwotowy i napiwek dla fryzjera", async () => {
             const auditSpy = vi.spyOn(auditLoggerModule, "recordAuditLog").mockResolvedValue();
 
@@ -225,7 +185,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.success).toBe(true);
             expect(res.totalAmount).toBe(95);
 
-            expect(prisma.product.updateMany).not.toHaveBeenCalled();
 
             expect(prisma.transaction.create).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -386,7 +345,7 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
                     number: "TRX-20261028-0005-9999",
                     paymentMethod: "ON_SITE",
                     createdAt: new Date("2026-10-28T09:00:00.000Z"),
-                    items: [{ id: "item-old-1", productId: null, serviceName: "Strzyżenie brody", quantity: 1 }],
+                    items: [{ id: "item-old-1", serviceName: "Strzyżenie brody", quantity: 1 }],
                     refunds: [],
                 },
             } as unknown as Awaited<ReturnType<typeof prisma.reservation.findUnique>>);
@@ -403,7 +362,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             expect(res.totalAmount).toBe(80);
             expect(res.transactionNumber).toBe("TRX-20261028-0005-9999");
 
-            expect(prisma.product.update).not.toHaveBeenCalled();
             expect(prisma.saleItem.deleteMany).toHaveBeenCalledWith({ where: { transactionId: "existing-tx-id" } });
             expect(prisma.transactionPayment.deleteMany).toHaveBeenCalledWith({ where: { transactionId: "existing-tx-id" } });
             expect(prisma.transaction.update).toHaveBeenCalledWith(
@@ -580,16 +538,6 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             const withDiscount = await finalizeAppointmentCheckoutAction({ ...baseInput, discountType: "PERCENTAGE", discountValue: 10 });
             expect(withDiscount.error).toBe("Rabat ręczny nalicza recepcja.");
             expect(prisma.transaction.create).not.toHaveBeenCalled();
-        });
-
-        it("przy fotelu: ponowne rozliczenie rachunku z historycznymi kosmetykami jest blokowane", async () => {
-            vi.spyOn(permissions, "assertPermission").mockResolvedValue(barberActor("barber-1") as never);
-            vi.mocked(prisma.reservation.findUnique).mockResolvedValue(
-                reservation("barber-1", { id: "t-1", number: "TRX-1", paymentMethod: "ON_SITE", createdAt: new Date(), items: [{ productId: "p-1", quantity: 1 }], refunds: [] })
-            );
-
-            const res = await finalizeAppointmentCheckoutAction(baseInput);
-            expect(res.error).toContain("sprzed wyłączenia magazynu");
         });
 
         it("barber rozlicza własną wizytę: usługi + napiwek", async () => {

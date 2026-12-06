@@ -17,7 +17,7 @@ import { exportLedgerCsvAction, refundTransaction } from "./actions";
 type PosMethod = "CASH" | "CARD" | "BLIK";
 
 const METHOD_LABEL: Record<string, string> = { CASH: "Gotówka", CARD: "Karta", BLIK: "BLIK", ONLINE: "Online" };
-const TYPE_LABEL: Record<string, string> = { APPOINTMENT: "Wizyta", PRODUCT_SALE: "Dopłata (archiwum)", MEMBERSHIP: "Klub VIP", REFUND: "Zwrot", TIP: "Napiwek" };
+const TYPE_LABEL: Record<string, string> = { APPOINTMENT: "Wizyta", MEMBERSHIP: "Klub VIP", REFUND: "Zwrot", TIP: "Napiwek" };
 const STATUS_META: Record<LedgerEntry["status"], { label: string; cls: string }> = {
     COMPLETED: { label: "Opłacona", cls: "bg-success-bg text-success-fg border-success-border" },
     PARTIALLY_REFUNDED: { label: "Częściowo zwrócona", cls: "bg-warning-bg text-warning-fg border-warning-border" },

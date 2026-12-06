@@ -89,8 +89,6 @@ export function DashboardRecentTransactions({ data }: DashboardRecentTransaction
                                                 ? "Wizyta"
                                                 : tx.type === "TIP"
                                                 ? "Napiwek"
-                                                : tx.type === "PRODUCT_SALE"
-                                                ? "Dopłata"
                                                 : tx.type === "REFUND"
                                                 ? "Zwrot"
                                                 : "Subskrypcja"}

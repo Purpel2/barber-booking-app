@@ -20,7 +20,6 @@ enum Permission {
   MANAGE_STAFF
   MANAGE_SCHEDULES
   MANAGE_SERVICES
-  MANAGE_PRODUCTS
   VIEW_CUSTOMERS
   MANAGE_NO_SHOW
   VIEW_FINANCES
@@ -594,26 +593,6 @@ model Notification {
   @@index([userId, createdAt])
 }
 
-model Product {
-  id            String          @id @default(cuid())
-  name          String
-  brand         String
-  category      String
-  description   String?
-  price         Decimal         @db.Decimal(10, 2)
-  costPrice     Decimal?        @db.Decimal(10, 2)
-  stock         Int             @default(0)
-  minStockAlert Int             @default(3)
-  supplier      String?
-  imageUrl      String?
-  isActive      Boolean         @default(true)
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-  saleItems     SaleItem[]
-
-  @@index([isActive, category])
-}
-
 enum PosPaymentType {
   CASH
   CARD
@@ -622,7 +601,6 @@ enum PosPaymentType {
 
 enum TransactionType {
   APPOINTMENT
-  PRODUCT_SALE
   MEMBERSHIP
   REFUND
   TIP
@@ -678,8 +656,6 @@ model SaleItem {
   id            String      @id @default(cuid())
   transactionId String
   transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  productId     String?
-  product       Product?    @relation(fields: [productId], references: [id])
   serviceName   String?
   quantity      Int         @default(1)
   unitPrice     Decimal     @db.Decimal(10, 2)
@@ -704,12 +680,6 @@ enum PromoTarget {
   ALL_SERVICES
   CATEGORY
   SPECIFIC_SERVICE
-  /// Kosmetyki (sprzedaż detaliczna): wszystkie produkty na sprzedaż
-  ALL_PRODUCTS
-  /// Kosmetyki: kategoria produktu (targetId = Product.category)
-  PRODUCT_CATEGORY
-  /// Kosmetyki: wybrane produkty (targetId = lista ID po przecinku)
-  SPECIFIC_PRODUCT
   /// Wybrane usługi i pakiety z ceną dla każdej pozycji (PromotionItem)
   ITEMS
   /// Klub VIP: rabat na pierwszy miesiąc subskrypcji (plany i rabaty w MembershipPromotionPlan)
@@ -939,7 +909,6 @@ model BarberCommissionRate {
   barberId                 String
   barber                   Barber   @relation(fields: [barberId], references: [id], onDelete: Cascade)
   serviceCommissionPercent Decimal  @default(40.00) @db.Decimal(5, 2)
-  productCommissionPercent Decimal  @default(10.00) @db.Decimal(5, 2)
   effectiveFrom            DateTime @default(now())
   notes                    String?
   createdAt                DateTime @default(now())

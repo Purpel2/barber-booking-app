@@ -55,7 +55,7 @@ interface CheckoutModalProps {
 
 /**
  * Kasa recepcji: rozliczenie rachunku wizyty — zarezerwowane usługi, rabat ręczny, napiwek,
- * płatność pojedyncza lub dzielona. Kosmetyki nie są sprzedawane przez system.
+ * płatność pojedyncza lub dzielona.
  */
 export function CheckoutModal({
     isOpen,
@@ -232,7 +232,7 @@ export function CheckoutModal({
                 <button
                     type="button"
                     onClick={handleFinalize}
-                    disabled={isPending || !isPaymentValid || Boolean(details?.hasLegacyProductLines)}
+                    disabled={isPending || !isPaymentValid}
                     className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors shadow-md shadow-primary/20 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
                 >
                     {isPending ? (
@@ -362,12 +362,6 @@ export function CheckoutModal({
                                 ))}
                             </div>
                         </div>
-
-                        {details.hasLegacyProductLines && (
-                            <p role="alert" className="text-xs text-warning-fg rounded-2xl border border-warning-border bg-warning-bg p-4">
-                                Ten rachunek zawiera sprzedaż kosmetyków sprzed wyłączenia magazynu. Nie można go rozliczyć ponownie — skoryguj go zwrotem w Transakcjach.
-                            </p>
-                        )}
 
                         {isChairScope && (
                             <p className="text-xs text-on-surface-variant rounded-2xl border border-surface-container-high bg-surface-container-high/30 p-4">

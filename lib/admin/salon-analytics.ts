@@ -31,7 +31,6 @@ export interface KpiMetricWithDelta {
 export interface SalonKpi {
     totalRevenue: number;
     serviceRevenue: number;
-    productRevenue: number;
     membershipRevenue: number;
     tipRevenue: number;
     totalAppointments: number;
@@ -319,7 +318,7 @@ export async function computeSalonAnalytics(
         }),
         prisma.transaction.findMany({
             where: { createdAt: { gte: prevFrom, lt: cmp.prevToDate } },
-            select: { id: true, totalAmount: true, tipAmount: true, type: true, reservationId: true, refundOf: { select: { type: true } }, items: { select: { productId: true, totalPrice: true } } },
+            select: { id: true, totalAmount: true, tipAmount: true, type: true, reservationId: true, refundOf: { select: { type: true } } },
         }),
         prisma.userSubscription.count({ where: { status: "ACTIVE", expiresAt: { gt: now } } }),
     ]);
@@ -441,7 +440,6 @@ export async function computeSalonAnalytics(
         kpi: {
             totalRevenue: money(turnover.totalRevenue),
             serviceRevenue: money(turnover.serviceRevenue),
-            productRevenue: money(turnover.productRevenue),
             membershipRevenue: money(turnover.membershipRevenue),
             tipRevenue: money(turnover.tipRevenue),
             totalAppointments,

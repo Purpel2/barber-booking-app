@@ -256,7 +256,7 @@ export async function getAdminDashboardData(filter: { range: DashboardTimeRange 
         });
         const rows = await prisma.transaction.findMany({
             where: { OR: windows.map((w) => ({ createdAt: { gte: w.start, lt: w.end } })) },
-            select: { id: true, totalAmount: true, tipAmount: true, type: true, reservationId: true, createdAt: true, refundOf: { select: { type: true } }, items: { select: { productId: true, totalPrice: true } } },
+            select: { id: true, totalAmount: true, tipAmount: true, type: true, reservationId: true, createdAt: true, refundOf: { select: { type: true } } },
         });
         const totals = windows.map((w) =>
             calculateTurnover(

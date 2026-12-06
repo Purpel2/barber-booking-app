@@ -84,7 +84,7 @@ export interface LedgerPage {
     summary: { gross: number; refunds: number; net: number; tips: number; count: number; cash: number; card: number; blik: number };
 }
 
-const LEDGER_TYPES = ["APPOINTMENT", "PRODUCT_SALE", "MEMBERSHIP", "REFUND", "TIP"] as const;
+const LEDGER_TYPES = ["APPOINTMENT", "MEMBERSHIP", "REFUND", "TIP"] as const;
 
 function ledgerWhere(q: LedgerQuery, start: Date, end: Date): Prisma.TransactionWhereInput {
     const and: Prisma.TransactionWhereInput[] = [{ createdAt: { gte: start, lt: end } }];
@@ -133,7 +133,7 @@ export async function getAdminTransactions(query: LedgerQuery = {}): Promise<Led
             where: rootsWhere,
             include: {
                 user: { select: { id: true, fullName: true, email: true, phonePrefix: true, phoneBody: true, avatarUrl: true } },
-                items: { include: { product: { select: { name: true, brand: true } } } },
+                items: true,
                 payments: { select: { method: true, amount: true } },
                 refunds: {
                     select: { id: true, number: true, createdAt: true, totalAmount: true, paymentType: true, notes: true },
@@ -179,7 +179,7 @@ export async function getAdminTransactions(query: LedgerQuery = {}): Promise<Led
             t.items.length > 0
                 ? t.items.map((i) => ({
                       id: i.id,
-                      name: i.product ? `${i.product.brand} - ${i.product.name}` : i.serviceName || "Pozycja",
+                      name: i.serviceName || "Pozycja",
                       quantity: i.quantity,
                       unitPrice: Number(i.unitPrice),
                       totalPrice: Number(i.totalPrice),

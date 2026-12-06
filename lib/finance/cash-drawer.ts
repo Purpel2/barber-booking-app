@@ -110,7 +110,6 @@ export async function getShiftTipsByBarber(since: Date, db: Db = prisma): Promis
             paymentMethod: true,
             barber: { select: { name: true } },
             payments: { select: { method: true, amount: true } },
-            _count: { select: { items: true } },
         },
     });
     return tipsByBarber(
@@ -120,7 +119,6 @@ export async function getShiftTipsByBarber(since: Date, db: Db = prisma): Promis
             type: r.type,
             totalAmount: Number(r.totalAmount),
             tipAmount: Number(r.tipAmount),
-            itemsCount: r._count.items,
             payments: r.payments.map((p) => ({ method: p.method, amount: Number(p.amount) })),
             paymentType: r.paymentType,
             paymentMethod: r.paymentMethod,

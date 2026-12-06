@@ -11,7 +11,6 @@ export const ALL_PERMISSIONS: Permission[] = [
     "MANAGE_COMMUNICATIONS",
     "MANAGE_SERVICES",
     "MANAGE_STAFF",
-    "MANAGE_PRODUCTS",
     "VIEW_FINANCES",
     "ISSUE_REFUNDS",
     "EXPORT_DATA",

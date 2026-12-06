@@ -72,7 +72,6 @@ describe("Modele bazowe: weryfikacja typów", () => {
       id: "comm_1",
       barberId: "barber_1",
       serviceCommissionPercent: 45 as unknown as BarberCommissionRate["serviceCommissionPercent"],
-      productCommissionPercent: 12 as unknown as BarberCommissionRate["productCommissionPercent"],
       effectiveFrom: new Date(),
       notes: "Podwyżka prowizji po awansie na Master Barber",
       createdAt: new Date(),

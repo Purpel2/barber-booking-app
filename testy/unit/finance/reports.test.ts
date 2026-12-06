@@ -73,8 +73,8 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
                     tipAmount: 0,
                     paymentMethod: "ON_SITE",
                     paymentType: "CARD",
-                    type: "PRODUCT_SALE",
-                    items: [{ productId: "prod-1", totalPrice: 80 }],
+                    type: "APPOINTMENT",
+                    items: [],
                     payments: [{ method: "CARD", amount: 80 }],
                     createdAt: new Date("2026-10-15T14:00:00Z"),
                 },
@@ -96,8 +96,7 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
             const report = await getFinancialOverviewReport({ preset: "month" });
 
             expect(report.totalRevenue).toBe(400);
-            expect(report.servicesRevenue).toBe(290);
-            expect(report.productsRevenue).toBe(80);
+            expect(report.servicesRevenue).toBe(370);
             expect(report.transactionsCount).toBe(3);
             expect(report.totalTips).toBe(30);
             expect(report.averageOrderValue).toBe(133.33);
@@ -194,7 +193,7 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
     });
 
     describe("4. Prowizje fryzjerów (getBarberCommissionsReport)", () => {
-        it("nalicza prowizję od usług, kosmetyków oraz 100% napiwków wg stawek fryzjera", async () => {
+        it("nalicza prowizję od usług oraz 100% napiwków wg stawek fryzjera", async () => {
             (prisma.barber.findMany as any).mockResolvedValue([
                 {
                     id: "barber-adam",
@@ -204,7 +203,6 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
                         {
                             effectiveFrom: new Date("2026-01-01T00:00:00Z"),
                             serviceCommissionPercent: 50.0,
-                            productCommissionPercent: 15.0,
                         },
                     ],
                 },
@@ -220,21 +218,20 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
             (prisma.transaction.findMany as any).mockResolvedValue([
                 {
                     id: "t1", number: "TRX-1", createdAt: d("2026-11-05T10:00:00Z"), type: "APPOINTMENT", barberId: "barber-adam",
-                    totalAmount: 175, tipAmount: 15,
-                    items: [{ productId: null, totalPrice: 100 }, { productId: "pomade-1", totalPrice: 60 }], refundOf: null,
+                    totalAmount: 175, tipAmount: 15, refundOf: null,
                 },
                 {
                     id: "t2", number: "TRX-2", createdAt: d("2026-11-06T10:00:00Z"), type: "APPOINTMENT", barberId: "barber-tomasz",
-                    totalAmount: 200, tipAmount: 0, items: [{ productId: null, totalPrice: 200 }], refundOf: null,
+                    totalAmount: 200, tipAmount: 0, refundOf: null,
                 },
                 {
-                    id: "t3", number: "TRX-3", createdAt: d("2026-11-06T11:00:00Z"), type: "PRODUCT_SALE", barberId: "barber-tomasz",
-                    totalAmount: 50, tipAmount: 0, items: [{ productId: "wax-1", totalPrice: 50 }], refundOf: null,
+                    id: "t3", number: "TRX-3", createdAt: d("2026-11-06T11:00:00Z"), type: "APPOINTMENT", barberId: "barber-tomasz",
+                    totalAmount: 50, tipAmount: 0, refundOf: null,
                 },
                 {
                     id: "t4", number: "RF-1", createdAt: d("2026-11-07T10:00:00Z"), type: "REFUND", barberId: "barber-tomasz",
-                    totalAmount: -100, tipAmount: 0, items: [],
-                    refundOf: { type: "APPOINTMENT", totalAmount: 200, tipAmount: 0, items: [{ productId: null, totalPrice: 200 }] },
+                    totalAmount: -100, tipAmount: 0,
+                    refundOf: { type: "APPOINTMENT", totalAmount: 200, tipAmount: 0 },
                 },
             ]);
             (prisma.reservation.groupBy as any).mockResolvedValue([
@@ -248,22 +245,17 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
 
             const adam = report.find((b) => b.barberId === "barber-adam")!;
             expect(adam.appointmentsCount).toBe(1);
-            expect(adam.serviceRevenue).toBe(100);
+            expect(adam.serviceRevenue).toBe(160);
             expect(adam.serviceCommissionPercent).toBe(50);
-            expect(adam.serviceCommissionAmount).toBe(50);
-            expect(adam.productRevenue).toBe(60);
-            expect(adam.productCommissionPercent).toBe(15);
-            expect(adam.productCommissionAmount).toBe(9);
+            expect(adam.serviceCommissionAmount).toBe(80);
             expect(adam.tipsTotal).toBe(15);
-            expect(adam.totalPayout).toBe(74);
+            expect(adam.totalPayout).toBe(95);
 
             const tomasz = report.find((b) => b.barberId === "barber-tomasz")!;
-            expect(tomasz.serviceRevenue).toBe(100);
+            expect(tomasz.serviceRevenue).toBe(150);
             expect(tomasz.refundsDeducted).toBe(100);
-            expect(tomasz.serviceCommissionAmount).toBe(40);
-            expect(tomasz.productRevenue).toBe(50);
-            expect(tomasz.productCommissionAmount).toBe(5);
-            expect(tomasz.totalPayout).toBe(45);
+            expect(tomasz.serviceCommissionAmount).toBe(60);
+            expect(tomasz.totalPayout).toBe(60);
         });
     });
 
@@ -272,7 +264,6 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
             const res = await updateBarberCommissionRate({
                 barberId: "b-1",
                 serviceCommissionPercent: 120,
-                productCommissionPercent: 10,
             });
 
             expect(res.error).toContain("0 - 100%");
@@ -286,7 +277,6 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
             const res = await updateBarberCommissionRate({
                 barberId: "barber-adam",
                 serviceCommissionPercent: 55,
-                productCommissionPercent: 20,
                 notes: "Premia kwartalna",
             });
 
@@ -295,7 +285,6 @@ describe("Raporty obrotu, kasetka i prowizje barberów", () => {
                 data: expect.objectContaining({
                     barberId: "barber-adam",
                     serviceCommissionPercent: 55,
-                    productCommissionPercent: 20,
                     notes: "Premia kwartalna",
                 }),
             });

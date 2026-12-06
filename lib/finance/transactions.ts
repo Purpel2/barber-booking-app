@@ -18,7 +18,6 @@ export interface TransactionRevenueInput {
     reservationId?: string | null;
     refundOf?: { type: TransactionType } | null;
     tipAmount?: Prisma.Decimal | number | null;
-    items?: { productId?: string | null; totalPrice: Prisma.Decimal | number }[];
 }
 
 export interface ReservationRevenueInput {
@@ -30,7 +29,6 @@ export interface ReservationRevenueInput {
 
 export interface DashboardRevenueSummary {
     serviceRevenue: number;
-    productRevenue: number;
     membershipRevenue: number;
     tipRevenue: number;
     totalRevenue: number;
@@ -127,15 +125,12 @@ export function calculateTurnover(
             split = addSplit(split, splitRefund(amount, tx.refundOf?.type));
             continue;
         }
-        const items = tx.items ?? null;
         split = addSplit(
             split,
             splitSaleRevenue({
                 type: tx.type,
                 totalAmount: amount,
                 tipAmount: Number(tx.tipAmount ?? 0),
-                productItemsTotal: (items ?? []).filter((i) => i.productId).reduce((a, i) => a + Number(i.totalPrice), 0),
-                itemsCount: items ? items.length : 1,
             })
         );
     }
@@ -153,10 +148,9 @@ export function calculateTurnover(
 
     return {
         serviceRevenue: roundMoney(serviceRevenue),
-        productRevenue: roundMoney(split.product),
         membershipRevenue: roundMoney(split.membership),
         tipRevenue: roundMoney(split.tip),
-        totalRevenue: roundMoney(serviceRevenue + split.product + split.membership + split.tip),
+        totalRevenue: roundMoney(serviceRevenue + split.membership + split.tip),
         refundedAmount: roundMoney(refundedAmount),
     };
 }

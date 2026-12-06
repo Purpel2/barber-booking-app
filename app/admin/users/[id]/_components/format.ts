@@ -34,7 +34,6 @@ export const PAYMENT_LABEL: Record<string, string> = {
 
 export const TRANSACTION_TYPE: Record<string, string> = {
     APPOINTMENT: "Wizyta",
-    PRODUCT_SALE: "Dopłata / kosmetyki (archiwum)",
     TIP: "Napiwek",
     MEMBERSHIP: "Klub VIP",
     REFUND: "Zwrot",

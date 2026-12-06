@@ -169,11 +169,6 @@ export function CheckoutPanel({ appointment: a, onCancel, onDone }: CheckoutPane
                             </fieldset>
                         )}
 
-                        {c.details.hasLegacyProductLines && (
-                            <p role="alert" className="text-sm text-warning-fg rounded-xl border border-warning-border bg-warning-bg p-3">
-                                Rachunek zawiera dawną sprzedaż kosmetyków — korektę zrobi recepcja w Transakcjach.
-                            </p>
-                        )}
                         {c.details.existingTransaction && (
                             <p className="text-xs text-on-surface-variant">Rachunek {c.details.existingTransaction.number} zostanie zaktualizowany.</p>
                         )}
@@ -198,7 +193,7 @@ export function CheckoutPanel({ appointment: a, onCancel, onDone }: CheckoutPane
                                 </div>
                             </dl>
                         )}
-                        <button type="button" onClick={finish} disabled={!c.totals || c.submitting || c.details?.hasLegacyProductLines} className={`${BTN_PRIMARY} w-full`}>
+                        <button type="button" onClick={finish} disabled={!c.totals || c.submitting} className={`${BTN_PRIMARY} w-full`}>
                             {c.submitting ? <Spinner size="sm" /> : <CheckCircle2 className="w-5 h-5" aria-hidden />}
                             Rozlicz i zakończ
                         </button>

@@ -396,7 +396,7 @@ export interface StaffMemberDetail {
         endMinute: number;
         isWorking: boolean;
     }[];
-    commission: { servicePercent: number; productPercent: number; isDefault: boolean };
+    commission: { servicePercent: number; isDefault: boolean };
     serviceIds: string[];
     profile: { quote: string | null; fullBio: string | null; specialties: string[] };
 }
@@ -479,10 +479,9 @@ export async function getStaffMembers(): Promise<StaffMemberDetail[]> {
         commission: b.commissionRates[0]
             ? {
                   servicePercent: Number(b.commissionRates[0].serviceCommissionPercent),
-                  productPercent: Number(b.commissionRates[0].productCommissionPercent),
                   isDefault: false,
               }
-            : { servicePercent: 40, productPercent: 10, isDefault: true },
+            : { servicePercent: 40, isDefault: true },
         serviceIds: Array.from(new Set([...b.services.map((s) => s.id), ...allTeamServiceIds])),
         profile: { quote: b.profile?.quote ?? null, fullBio: b.profile?.fullBio ?? null, specialties: b.profile?.specialties ?? [] },
     }));

@@ -25,12 +25,6 @@ vi.mock("@/lib/prisma", () => {
             findMany: vi.fn().mockResolvedValue([]),
             groupBy: vi.fn().mockResolvedValue([]),
         },
-        product: {
-            findUnique: vi.fn(),
-            findMany: vi.fn(),
-            update: vi.fn(),
-            updateMany: vi.fn().mockResolvedValue({ count: 1 }),
-        },
         transactionPayment: {
             findMany: vi.fn(),
             deleteMany: vi.fn(),
@@ -169,7 +163,6 @@ describe("Pełny przepływ salonu: wizyta, kasa, raporty, CMS", () => {
             })
         );
 
-        expect(prisma.product.updateMany).not.toHaveBeenCalled();
         expect(prisma.transaction.create).toHaveBeenCalledWith(
             expect.objectContaining({
                 data: expect.objectContaining({

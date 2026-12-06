@@ -12,7 +12,7 @@ import { authorizeDataExportAction } from "@/app/admin/_actions/export-actions";
 import { useViewerCan } from "@/app/admin/_components/AdminViewerProvider";
 import { getBarberPayoutStatementAction, type BarberCommissionItem, type PayoutStatement, type ReportFilters } from "../actions";
 
-const TYPE_LABEL: Record<string, string> = { APPOINTMENT: "Wizyta", PRODUCT_SALE: "Dopłata (archiwum)", REFUND: "Zwrot", MEMBERSHIP: "Klub VIP", TIP: "Napiwek" };
+const TYPE_LABEL: Record<string, string> = { APPOINTMENT: "Wizyta", REFUND: "Zwrot", MEMBERSHIP: "Klub VIP", TIP: "Napiwek" };
 const dt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const zl = (n: number) => `${n.toFixed(2).replace(".", ",")} zł`;
@@ -22,15 +22,15 @@ function statementHtml(s: PayoutStatement): string {
     const rows = s.lines
         .map(
             (l) =>
-                `<tr><td>${esc(dt.format(new Date(l.createdAt)))}</td><td>${esc(l.number)}</td><td>${TYPE_LABEL[l.type] ?? l.type}</td><td class="r">${zl(l.serviceBase)}</td><td class="r">${l.servicePercent}%</td><td class="r">${zl(l.productBase)}</td><td class="r">${l.productPercent}%</td><td class="r">${zl(l.tip)}</td><td class="r">${zl(l.serviceCommission + l.productCommission)}</td></tr>`
+                `<tr><td>${esc(dt.format(new Date(l.createdAt)))}</td><td>${esc(l.number)}</td><td>${TYPE_LABEL[l.type] ?? l.type}</td><td class="r">${zl(l.serviceBase)}</td><td class="r">${l.servicePercent}%</td><td class="r">${zl(l.tip)}</td><td class="r">${zl(l.serviceCommission)}</td></tr>`
         )
         .join("");
     const t = s.totals;
     return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Zestawienie wypłaty — ${esc(s.barber.name)}</title>
 <style>body{font:12px system-ui,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}.r{text-align:right}tfoot td{font-weight:700}.sum{margin-top:16px;width:320px;margin-left:auto}.sum td{border:0}</style></head>
 <body><h1>Zestawienie wypłaty: ${esc(s.barber.name)}</h1><div>Okres: ${s.period.fromKey} – ${s.period.toKey} · wygenerowano ${esc(dt.format(new Date(s.generatedAt)))}</div>
-<table><thead><tr><th>Data</th><th>Dokument</th><th>Typ</th><th class="r">Usługi</th><th class="r">%</th><th class="r">Produkty</th><th class="r">%</th><th class="r">Napiwek</th><th class="r">Prowizja</th></tr></thead><tbody>${rows}</tbody></table>
-<table class="sum"><tr><td>Usługi (netto po zwrotach)</td><td class="r">${zl(t.serviceRevenue)}</td></tr><tr><td>Produkty (netto po zwrotach)</td><td class="r">${zl(t.productRevenue)}</td></tr><tr><td>Zwroty odjęte</td><td class="r">−${zl(t.refundsDeducted)}</td></tr><tr><td>Prowizja od usług</td><td class="r">${zl(t.serviceCommission)}</td></tr><tr><td>Prowizja od produktów</td><td class="r">${zl(t.productCommission)}</td></tr><tr><td>Napiwki</td><td class="r">${zl(t.tipsTotal)}</td></tr><tr><td><b>Do wypłaty</b></td><td class="r"><b>${zl(t.totalPayout)}</b></td></tr></table>
+<table><thead><tr><th>Data</th><th>Dokument</th><th>Typ</th><th class="r">Usługi</th><th class="r">%</th><th class="r">Napiwek</th><th class="r">Prowizja</th></tr></thead><tbody>${rows}</tbody></table>
+<table class="sum"><tr><td>Usługi (netto po zwrotach)</td><td class="r">${zl(t.serviceRevenue)}</td></tr><tr><td>Zwroty odjęte</td><td class="r">−${zl(t.refundsDeducted)}</td></tr><tr><td>Prowizja od usług</td><td class="r">${zl(t.serviceCommission)}</td></tr><tr><td>Napiwki</td><td class="r">${zl(t.tipsTotal)}</td></tr><tr><td><b>Do wypłaty</b></td><td class="r"><b>${zl(t.totalPayout)}</b></td></tr></table>
 <p style="margin-top:24px;color:#666">Zestawienie operacyjne z księgi salonu Fresh Cut. Nie stanowi dokumentu księgowego.</p>
 <script>window.onload=function(){window.print()}</script></body></html>`;
 }
@@ -39,7 +39,6 @@ function statementHtml(s: PayoutStatement): string {
 export function CommissionsPanel({ commissions, filters }: { commissions: BarberCommissionItem[]; filters: ReportFilters }) {
     const canExport = useViewerCan("EXPORT_DATA");
     const [statement, setStatement] = useState<PayoutStatement | null>(null);
-    const statementHasProducts = Boolean(statement && (statement.totals.productRevenue !== 0 || statement.totals.productCommission !== 0));
     const [loadingId, setLoadingId] = useState<string | null>(null);
     const [, startTransition] = useTransition();
 
@@ -59,11 +58,11 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
         if (!auth.ok) return void notify.error(auth.error ?? "Brak uprawnień do eksportu.");
         downloadCsvRows(
             filename,
-            ["Data", "Dokument", "Typ", "Usługi (zł)", "Stawka usługi %", "Produkty (zł)", "Stawka produkty %", "Napiwek (zł)", "Prowizja (zł)"],
+            ["Data", "Dokument", "Typ", "Usługi (zł)", "Stawka usługi %", "Napiwek (zł)", "Prowizja (zł)"],
             [
-                ...s.lines.map((l) => [dt.format(new Date(l.createdAt)), l.number, TYPE_LABEL[l.type] ?? l.type, l.serviceBase, l.servicePercent, l.productBase, l.productPercent, l.tip, Math.round((l.serviceCommission + l.productCommission) * 100) / 100]),
-                ["RAZEM", "", "", s.totals.serviceRevenue, "", s.totals.productRevenue, "", s.totals.tipsTotal, s.totals.netCommission],
-                ["DO WYPŁATY", "", "", "", "", "", "", "", s.totals.totalPayout],
+                ...s.lines.map((l) => [dt.format(new Date(l.createdAt)), l.number, TYPE_LABEL[l.type] ?? l.type, l.serviceBase, l.servicePercent, l.tip, l.serviceCommission]),
+                ["RAZEM", "", "", s.totals.serviceRevenue, "", s.totals.tipsTotal, s.totals.netCommission],
+                ["DO WYPŁATY", "", "", "", "", "", s.totals.totalPayout],
             ]
         );
     };
@@ -74,8 +73,8 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
         if (!auth.ok) return void notify.error(auth.error ?? "Brak uprawnień do eksportu.");
         downloadCsvRows(
             filename,
-            ["Barber", "Wizyty", "Usługi (zł)", "Produkty (zł)", "Zwroty odjęte (zł)", "Prowizja usługi (zł)", "Prowizja produkty (zł)", "Napiwki (zł)", "Do wypłaty (zł)"],
-            commissions.map((c) => [c.barberName, c.appointmentsCount, c.serviceRevenue, c.productRevenue, c.refundsDeducted, c.serviceCommissionAmount, c.productCommissionAmount, c.tipsTotal, c.totalPayout])
+            ["Barber", "Wizyty", "Usługi (zł)", "Zwroty odjęte (zł)", "Prowizja usługi (zł)", "Napiwki (zł)", "Do wypłaty (zł)"],
+            commissions.map((c) => [c.barberName, c.appointmentsCount, c.serviceRevenue, c.refundsDeducted, c.serviceCommissionAmount, c.tipsTotal, c.totalPayout])
         );
     };
 
@@ -115,10 +114,9 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
                                 <p className="text-lg font-bold text-primary">{formatPLN(c.totalPayout)}</p>
                             </div>
                         </div>
-                        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                             {[
                                 ["Usługi", formatPLN(c.serviceRevenue)],
-                                ...(c.productRevenue !== 0 ? [["Kosmetyki (archiwum)", formatPLN(c.productRevenue)]] : []),
                                 ["Napiwki", formatPLN(c.tipsTotal)],
                                 ["Zwroty", c.refundsDeducted > 0 ? `−${formatPLN(c.refundsDeducted)}` : "—"],
                             ].map(([k, v]) => (
@@ -166,7 +164,6 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
                                         <th className="p-2">Data</th>
                                         <th className="p-2">Typ</th>
                                         <th className="p-2 text-right">Usługi</th>
-                                        {statementHasProducts && <th className="p-2 text-right">Kosmetyki</th>}
                                         <th className="p-2 text-right">Napiwek</th>
                                         <th className="p-2 text-right">Prowizja</th>
                                     </tr>
@@ -177,18 +174,16 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
                                             <td className="p-2 whitespace-nowrap">{dt.format(new Date(l.createdAt))}<span className="block tabular-nums text-on-surface-variant">{l.number}</span></td>
                                             <td className="p-2">{TYPE_LABEL[l.type] ?? l.type}</td>
                                             <td className="p-2 text-right">{formatPLN(l.serviceBase)}</td>
-                                            {statementHasProducts && <td className="p-2 text-right">{formatPLN(l.productBase)}</td>}
                                             <td className="p-2 text-right">{formatPLN(l.tip)}</td>
-                                            <td className="p-2 text-right font-bold">{formatPLN(l.serviceCommission + l.productCommission)}</td>
+                                            <td className="p-2 text-right font-bold">{formatPLN(l.serviceCommission)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {[
                                 ["Prowizja usługi", statement.totals.serviceCommission],
-                                ...(statementHasProducts ? [["Prowizja kosmetyki (archiwum)", statement.totals.productCommission]] : []),
                                 ["Napiwki", statement.totals.tipsTotal],
                                 ["Do wypłaty", statement.totals.totalPayout],
                             ].map(([k, v]) => (

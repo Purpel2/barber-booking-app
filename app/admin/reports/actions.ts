@@ -22,7 +22,6 @@ export interface FinancialOverviewReport {
     };
     totalRevenue: number;
     servicesRevenue: number;
-    productsRevenue: number;
     membershipRevenue: number;
     paymentBreakdown: {
         cash: number;
@@ -39,7 +38,6 @@ export interface FinancialOverviewReport {
         date: string;
         total: number;
         services: number;
-        products: number;
         count: number;
     }[];
 }
@@ -81,11 +79,8 @@ export interface BarberCommissionItem {
     barberImageUrl?: string | null;
     appointmentsCount: number;
     serviceRevenue: number;
-    productRevenue: number;
     serviceCommissionPercent: number;
-    productCommissionPercent: number;
     serviceCommissionAmount: number;
-    productCommissionAmount: number;
     tipsTotal: number;
     refundsDeducted: number;
     netCommission: number;
@@ -127,7 +122,6 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
             },
         },
         include: {
-            items: true,
             payments: { select: { method: true, amount: true } },
             refundOf: { select: { type: true } },
             barber: { select: { name: true } },
@@ -137,7 +131,6 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
 
     let totalRevenue = 0;
     let servicesRevenue = 0;
-    let productsRevenue = 0;
     let membershipRevenue = 0;
     let totalTips = 0;
 
@@ -146,7 +139,7 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
     let blik = 0;
     let online = 0;
 
-    const dailyMap = new Map<string, { total: number; services: number; products: number; count: number }>();
+    const dailyMap = new Map<string, { total: number; services: number; count: number }>();
 
     let refundsTotal = 0;
     let salesCount = 0;
@@ -165,12 +158,9 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
                 type: tx.type,
                 totalAmount: amt,
                 tipAmount: Number(tx.tipAmount || 0),
-                productItemsTotal: tx.items.filter((i) => i.productId).reduce((a, i) => a + Number(i.totalPrice), 0),
-                itemsCount: tx.items.length,
             });
         }
         servicesRevenue += split.service;
-        productsRevenue += split.product;
         membershipRevenue += split.membership;
         totalTips += split.tip;
 
@@ -190,10 +180,9 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
         }
 
         const dayKey = toWarsawDayKey(tx.createdAt);
-        const dayStat = dailyMap.get(dayKey) || { total: 0, services: 0, products: 0, count: 0 };
+        const dayStat = dailyMap.get(dayKey) || { total: 0, services: 0, count: 0 };
         dayStat.total += amt;
         if (tx.type !== "REFUND") dayStat.count += 1;
-        dayStat.products += split.product;
         dayStat.services += split.service + split.tip + split.membership;
         dailyMap.set(dayKey, dayStat);
     }
@@ -214,7 +203,6 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
             date,
             total: Math.round(stats.total * 100) / 100,
             services: Math.round(stats.services * 100) / 100,
-            products: Math.round(stats.products * 100) / 100,
             count: stats.count,
         }));
 
@@ -226,7 +214,6 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
         },
         totalRevenue: Math.round(totalRevenue * 100) / 100,
         servicesRevenue: Math.round(servicesRevenue * 100) / 100,
-        productsRevenue: Math.round(productsRevenue * 100) / 100,
         membershipRevenue: Math.round(membershipRevenue * 100) / 100,
         paymentBreakdown: {
             cash: Math.round(cash * 100) / 100,
@@ -244,7 +231,6 @@ export async function getFinancialOverviewReport(filters?: ReportFilters): Promi
                 type: tx.type,
                 totalAmount: Number(tx.totalAmount),
                 tipAmount: Number(tx.tipAmount || 0),
-                itemsCount: tx.items.length,
                 payments: tx.payments.map((p) => ({ method: p.method, amount: Number(p.amount) })),
                 paymentType: tx.paymentType,
                 paymentMethod: tx.paymentMethod,
@@ -345,7 +331,6 @@ export async function getBarberCommissionsReport(filters?: ReportFilters): Promi
         const rates = b.commissionRates.map((r) => ({
             effectiveFrom: r.effectiveFrom,
             servicePercent: Number(r.serviceCommissionPercent),
-            productPercent: Number(r.productCommissionPercent),
         }));
         const summary = computeBarberCommission(
             transactions.filter((t) => t.barberId === b.id).map((t) => toCommissionTx(t as LedgerTxForCommission)),
@@ -358,11 +343,8 @@ export async function getBarberCommissionsReport(filters?: ReportFilters): Promi
             barberImageUrl: b.imageUrl,
             appointmentsCount: completed.find((c) => c.barberId === b.id)?._count._all ?? 0,
             serviceRevenue: summary.serviceRevenue,
-            productRevenue: summary.productRevenue,
             serviceCommissionPercent: current?.servicePercent ?? 40,
-            productCommissionPercent: current?.productPercent ?? 10,
             serviceCommissionAmount: summary.serviceCommission,
-            productCommissionAmount: summary.productCommission,
             tipsTotal: summary.tipsTotal,
             refundsDeducted: summary.refundsDeducted,
             netCommission: summary.netCommission,
@@ -378,10 +360,8 @@ export interface PayoutStatement {
     lines: (Omit<CommissionLine, "createdAt"> & { createdAt: string; dayKey: string })[];
     totals: {
         serviceRevenue: number;
-        productRevenue: number;
         refundsDeducted: number;
         serviceCommission: number;
-        productCommission: number;
         tipsTotal: number;
         netCommission: number;
         totalPayout: number;
@@ -404,7 +384,7 @@ export async function getBarberPayoutStatementAction(barberId: string, filters?:
     });
     const summary = computeBarberCommission(
         transactions.map((t) => toCommissionTx(t as LedgerTxForCommission)),
-        barber.commissionRates.map((r) => ({ effectiveFrom: r.effectiveFrom, servicePercent: Number(r.serviceCommissionPercent), productPercent: Number(r.productCommissionPercent) }))
+        barber.commissionRates.map((r) => ({ effectiveFrom: r.effectiveFrom, servicePercent: Number(r.serviceCommissionPercent) }))
     );
     const { lines, ...totals } = summary;
     return {
@@ -464,7 +444,6 @@ export async function getRetentionMetricsAction(filters?: ReportFilters): Promis
 export async function updateBarberCommissionRate(payload: {
     barberId: string;
     serviceCommissionPercent: number;
-    productCommissionPercent?: number;
     notes?: string;
 }) {
     const admin = await assertPermission("MANAGE_STAFF");
@@ -472,17 +451,12 @@ export async function updateBarberCommissionRate(payload: {
     if (payload.serviceCommissionPercent < 0 || payload.serviceCommissionPercent > 100) {
         return { error: "Prowizja z usług musi być w przedziale 0 - 100%." };
     }
-    const productCommissionPercent = payload.productCommissionPercent ?? 0;
-    if (productCommissionPercent < 0 || productCommissionPercent > 100) {
-        return { error: "Prowizja z kosmetyków musi być w przedziale 0 - 100%." };
-    }
 
     try {
         const newRate = await prisma.barberCommissionRate.create({
             data: {
                 barberId: payload.barberId,
                 serviceCommissionPercent: payload.serviceCommissionPercent,
-                productCommissionPercent,
                 notes: payload.notes?.trim() || null,
             },
         });
@@ -495,7 +469,6 @@ export async function updateBarberCommissionRate(payload: {
             newValues: {
                 barberId: payload.barberId,
                 serviceCommissionPercent: payload.serviceCommissionPercent,
-                productCommissionPercent,
                 notes: payload.notes,
             },
         });

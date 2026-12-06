@@ -1,6 +1,5 @@
 export type ServicePromoTarget = "ALL_SERVICES" | "CATEGORY" | "SPECIFIC_SERVICE" | "ITEMS";
-export type ProductPromoTarget = "ALL_PRODUCTS" | "PRODUCT_CATEGORY" | "SPECIFIC_PRODUCT";
-export type PromoTargetType = ServicePromoTarget | ProductPromoTarget;
+export type PromoTargetType = ServicePromoTarget;
 
 export const SERVICE_PROMO_TARGETS: readonly ServicePromoTarget[] = ["ALL_SERVICES", "CATEGORY", "SPECIFIC_SERVICE", "ITEMS"];
 

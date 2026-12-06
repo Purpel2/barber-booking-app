@@ -89,10 +89,8 @@ export interface ClientVisitHistoryItem {
 
 export interface MyChairEarnings {
     services: number;
-    products: number;
     tips: number;
     servicePercent: number;
-    productPercent: number;
     estimatedCommission: number;
     refundsDeducted: number;
     settledCount: number;
@@ -225,10 +223,8 @@ async function loadDayEarnings(barberId: string, dayKey: string): Promise<MyChai
     const summary = await loadBarberCommissionSummary(prisma, barberId, start, end);
     return {
         services: summary.serviceRevenue,
-        products: summary.productRevenue,
         tips: summary.tipsTotal,
         servicePercent: summary.rates.servicePercent,
-        productPercent: summary.rates.productPercent,
         estimatedCommission: summary.totalPayout,
         refundsDeducted: summary.refundsDeducted,
         settledCount: summary.lines.filter((l) => l.type === "APPOINTMENT").length,

@@ -429,7 +429,7 @@ export async function getUserProfile360(userId: string): Promise<UserProfile360D
             },
             transactions: {
                 orderBy: { createdAt: "desc" },
-                include: { items: { select: { serviceName: true, quantity: true, product: { select: { name: true } } } } },
+                include: { items: { select: { serviceName: true, quantity: true } } },
             },
         },
     });
@@ -570,7 +570,7 @@ export async function getUserProfile360(userId: string): Promise<UserProfile360D
             tipAmount: Number(t.tipAmount),
             paymentMethod: t.paymentType ?? t.paymentMethod,
             isRefund: t.type === "REFUND" || Boolean(t.refundOfId),
-            items: t.items.map((i) => `${i.product?.name ?? i.serviceName ?? "Pozycja"}${i.quantity > 1 ? ` ×${i.quantity}` : ""}`),
+            items: t.items.map((i) => `${i.serviceName ?? "Pozycja"}${i.quantity > 1 ? ` ×${i.quantity}` : ""}`),
             createdAt: t.createdAt.toISOString(),
         })),
         retention,

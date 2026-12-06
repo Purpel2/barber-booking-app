@@ -19,10 +19,6 @@ vi.mock("@/lib/prisma", () => ({
             findMany: vi.fn(),
             update: vi.fn(),
         },
-        product: {
-            findMany: vi.fn(),
-            update: vi.fn(),
-        },
     },
 }));
 
@@ -173,7 +169,6 @@ describe("Zdjęcia usług w Supabase Storage", () => {
                 { id: "srv-3", name: "Cover Siwizny", imageUrl: null },
             ] as never);
 
-            vi.mocked(prisma.product.findMany).mockResolvedValueOnce([] as never);
 
             const mockUpload = vi.fn().mockResolvedValue({ data: { path: "services/combo.webp" }, error: null });
             const mockGetPublicUrl = vi.fn().mockReturnValue({ data: { publicUrl: fakeCdnUrl } });

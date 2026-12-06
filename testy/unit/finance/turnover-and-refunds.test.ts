@@ -77,17 +77,17 @@ describe("Obrót, rejestracja transakcji i zwroty", () => {
     });
 
     describe("1. calculateTurnover", () => {
-        it("powinien prawidłowo sumować przychody z usług, produktów i subskrypcji", () => {
+        it("powinien prawidłowo sumować przychody z usług, napiwków i subskrypcji", () => {
             const transactions = [
                 { id: "t1", totalAmount: 120, type: "APPOINTMENT" as const, reservationId: "r1" },
-                { id: "t2", totalAmount: 80, type: "PRODUCT_SALE" as const },
+                { id: "t2", totalAmount: 80, type: "TIP" as const },
                 { id: "t3", totalAmount: 150, type: "MEMBERSHIP" as const },
             ];
 
             const summary = calculateTurnover(transactions, []);
 
             expect(summary.serviceRevenue).toBe(120);
-            expect(summary.productRevenue).toBe(80);
+            expect(summary.tipRevenue).toBe(80);
             expect(summary.membershipRevenue).toBe(150);
             expect(summary.totalRevenue).toBe(350);
             expect(summary.refundedAmount).toBe(0);
@@ -97,15 +97,15 @@ describe("Obrót, rejestracja transakcji i zwroty", () => {
             const transactions = [
                 { id: "t1", totalAmount: 120, type: "APPOINTMENT" as const, reservationId: "r1" },
                 { id: "t2", totalAmount: 100, type: "APPOINTMENT" as const, reservationId: "r2" },
-                { id: "t3", totalAmount: 50, type: "PRODUCT_SALE" as const },
+                { id: "t3", totalAmount: 50, type: "TIP" as const },
                 { id: "rf1", totalAmount: -100, type: "REFUND" as const, refundOf: { type: "APPOINTMENT" as const } },
-                { id: "rf2", totalAmount: -20, type: "REFUND" as const, refundOf: { type: "PRODUCT_SALE" as const } },
+                { id: "rf2", totalAmount: -20, type: "REFUND" as const, refundOf: { type: "TIP" as const } },
             ];
 
             const summary = calculateTurnover(transactions, []);
 
             expect(summary.serviceRevenue).toBe(120);
-            expect(summary.productRevenue).toBe(30);
+            expect(summary.tipRevenue).toBe(30);
             expect(summary.totalRevenue).toBe(150);
             expect(summary.refundedAmount).toBe(120);
         });

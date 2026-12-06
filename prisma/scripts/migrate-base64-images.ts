@@ -15,8 +15,6 @@ export async function migrateBase64Images() {
         servicesMigrated: 0,
         servicesAlreadyCdn: 0,
         servicesErrors: 0,
-        productsScanned: 0,
-        productsMigrated: 0,
     };
 
     const services = await prisma.service.findMany({
@@ -64,42 +62,11 @@ export async function migrateBase64Images() {
         }
     }
 
-    const products = await prisma.product.findMany({
-        select: { id: true, name: true, imageUrl: true },
-    });
-    stats.productsScanned = products.length;
-
-    for (const p of products) {
-        if (!p.imageUrl || !isBase64Image(p.imageUrl)) continue;
-
-        const parsed = parseBase64Image(p.imageUrl);
-        if (!parsed) continue;
-
-        const fileName = `${p.name.toLowerCase().replace(/[^a-z0-9]/g, "-")}.${parsed.extension}`;
-        const uploadRes = await uploadServiceImage({
-            fileBuffer: parsed.buffer,
-            originalFileName: fileName,
-            contentType: parsed.mimeType,
-        });
-
-        if (uploadRes.success && uploadRes.url) {
-            await prisma.product.update({
-                where: { id: p.id },
-                data: { imageUrl: uploadRes.url },
-            });
-            stats.productsMigrated++;
-            console.log(
-                `[OK] Produkt "${p.name}": Zmigrowano (${parsed.buffer.byteLength} B) -> ${uploadRes.url}`
-            );
-        }
-    }
-
     console.log("==================================================");
     console.log("PODSUMOWANIE MIGRACJI STORAGE:");
     console.log(`- Przeskanowane usługi:   ${stats.servicesScanned}`);
     console.log(`- Zmigrowane z Base64:    ${stats.servicesMigrated}`);
     console.log(`- Pozostałe / Już CDN:    ${stats.servicesAlreadyCdn}`);
-    console.log(`- Zmigrowane produkty:    ${stats.productsMigrated}`);
     console.log(`- Błędy wykonania:        ${stats.servicesErrors}`);
     console.log("==================================================");
 

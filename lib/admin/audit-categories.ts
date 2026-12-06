@@ -19,7 +19,7 @@ export const AUDIT_CATEGORIES: AuditCategoryDef[] = [
     { id: "FINANCE", label: "Finanse i kasa", exact: [], prefixes: ["CASH_", "TRANSACTION_", "COMMISSION_", "POS_", "MEMBERSHIP_"] },
     { id: "STAFF", label: "Personel i grafik", exact: [], prefixes: ["BARBER_", "SCHEDULE_", "TIME_OFF_", "STAFF_"] },
     { id: "COMMUNICATION", label: "Komunikacja", exact: [], prefixes: ["BROADCAST_", "CAMPAIGN_", "CONTACT_INQUIRY_", "SEGMENT_", "REVIEW_PROMPT_"] },
-    { id: "CONTENT", label: "Oferta i treści", exact: ["UPDATE_SERVICE"], prefixes: ["FAQ_", "REVIEW_", "PORTFOLIO_", "PROMOTION_", "SERVICE_", "PRODUCT_", "INVENTORY_"] },
+    { id: "CONTENT", label: "Oferta i treści", exact: ["UPDATE_SERVICE"], prefixes: ["FAQ_", "REVIEW_", "PORTFOLIO_", "PROMOTION_", "SERVICE_"] },
     { id: "SETTINGS", label: "Ustawienia salonu", exact: [], prefixes: ["SALON_SETTINGS_", "OPENING_HOURS_"] },
 ];
 

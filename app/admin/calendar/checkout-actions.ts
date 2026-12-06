@@ -66,7 +66,6 @@ export interface AppointmentCheckoutDetails {
     servicesPrepaidOnline: boolean;
     prepaidOnlineAmount: number;
     servicesDue: number;
-    hasLegacyProductLines: boolean;
     checkoutScope: "FULL" | "CHAIR";
 }
 
@@ -129,7 +128,6 @@ export async function getAppointmentCheckoutDetails(
                             paymentType: true,
                             paymentMethod: true,
                             payments: { select: { method: true, amount: true } },
-                            items: { where: { productId: { not: null } }, select: { id: true }, take: 1 },
                         },
                     },
                 },
@@ -201,7 +199,6 @@ export async function getAppointmentCheckoutDetails(
                 reservation.services.reduce((acc, s) => acc + Number(s.priceAtBooking), 0),
                 reservation.transaction?.paymentMethod === "ONLINE" ? Number(reservation.transaction.totalAmount) : 0
             ),
-            hasLegacyProductLines: (reservation.transaction?.items.length ?? 0) > 0,
             checkoutScope: access.scope === "OWN_CHAIR" ? "CHAIR" : "FULL",
         };
 
@@ -218,7 +215,6 @@ export async function getAppointmentCheckoutDetails(
  * - przyjmuje płatność dzieloną (gotówka + karta + BLIK) — suma linii == kwota,
  * - wizyty opłacone online: transakcja Stripe pozostaje nietknięta, napiwek trafia do osobnej
  *   transakcji typu TIP (sam napiwek) albo APPOINTMENT (dopłata za zmianę usług + napiwek),
- * - nie zmienia rachunków z pozycjami kosmetyków sprzed wyłączenia sprzedaży,
  * - nie modyfikuje transakcji z zamkniętej zmiany kasowej.
  */
 export async function finalizeAppointmentCheckoutAction(
@@ -266,9 +262,6 @@ export async function finalizeAppointmentCheckoutAction(
             });
             if (scopeError) {
                 return { error: scopeError };
-            }
-            if (reservation.transaction?.items.some((i) => i.productId)) {
-                return { error: "Rachunek zawiera sprzedaż kosmetyków sprzed wyłączenia magazynu. Skoryguj go zwrotem w Transakcjach." };
             }
 
             const existing = reservation.transaction;

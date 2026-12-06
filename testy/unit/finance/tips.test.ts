@@ -22,7 +22,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/staff/schedules", async (orig) => ({ ...(await orig<any>()), getBarberDailySchedule: h.schedule }));
 vi.mock("@/lib/calendar/blocked-slots", async (orig) => ({ ...(await orig<any>()), getBlockedRangesForTarget: h.blocked }));
 
-import { splitSaleRevenue, splitRefund, tipOf, cashShareOfTip, tipsByBarber, isLegacyTipOnly, type TipSource } from "@/lib/finance/tips";
+import { splitSaleRevenue, splitRefund, tipOf, cashShareOfTip, tipsByBarber, type TipSource } from "@/lib/finance/tips";
 import { calculateTurnover } from "@/lib/finance/transactions";
 
 beforeEach(() => {
@@ -30,32 +30,30 @@ beforeEach(() => {
 });
 
 describe("Napiwek jako osobna kategoria", () => {
-    it("wizyta z napiwkiem: usługa bez napiwku, napiwek osobno, kosmetyki z pozycji", () => {
-        expect(splitSaleRevenue({ type: "APPOINTMENT", totalAmount: 150, tipAmount: 20, productItemsTotal: 30, itemsCount: 2 })).toEqual({ service: 100, product: 30, membership: 0, tip: 20 });
+    it("wizyta z napiwkiem: usługa bez napiwku, napiwek osobno", () => {
+        expect(splitSaleRevenue({ type: "APPOINTMENT", totalAmount: 150, tipAmount: 20 })).toEqual({ service: 130, membership: 0, tip: 20 });
     });
-    it("TIP i dawna dopłata-napiwek (PRODUCT_SALE bez pozycji, kwota = napiwek) idą do napiwków", () => {
-        expect(splitSaleRevenue({ type: "TIP", totalAmount: 15, tipAmount: 15, productItemsTotal: 0, itemsCount: 0 }).tip).toBe(15);
-        expect(isLegacyTipOnly({ type: "PRODUCT_SALE", totalAmount: 15, tipAmount: 15, itemsCount: 0 })).toBe(true);
-        expect(isLegacyTipOnly({ type: "PRODUCT_SALE", totalAmount: 50, tipAmount: 15, itemsCount: 1 })).toBe(false);
+    it("transakcja TIP w całości idzie do napiwków", () => {
+        expect(splitSaleRevenue({ type: "TIP", totalAmount: 15, tipAmount: 15 }).tip).toBe(15);
     });
     it("zwrot obciąża kategorię transakcji pierwotnej", () => {
-        expect(splitRefund(10, "TIP")).toEqual({ service: 0, product: 0, membership: 0, tip: -10 });
+        expect(splitRefund(10, "TIP")).toEqual({ service: 0, membership: 0, tip: -10 });
         expect(splitRefund(10, null).service).toBe(-10);
     });
     it("calculateTurnover zwraca tipRevenue i nie liczy napiwku w usługach", () => {
         const t = calculateTurnover([
-            { id: "t1", type: "APPOINTMENT", totalAmount: 120, tipAmount: 20, items: [] },
-            { id: "t2", type: "TIP", totalAmount: 10, tipAmount: 10, items: [] },
-            { id: "t3", type: "PRODUCT_SALE", totalAmount: 5, tipAmount: 5, items: [] },
+            { id: "t1", type: "APPOINTMENT", totalAmount: 120, tipAmount: 20 },
+            { id: "t2", type: "TIP", totalAmount: 10, tipAmount: 10 },
+            { id: "t3", type: "TIP", totalAmount: 5, tipAmount: 5 },
         ]);
         expect(t.serviceRevenue).toBe(100);
         expect(t.tipRevenue).toBe(35);
         expect(t.totalRevenue).toBe(135);
     });
     it("tipsByBarber: suma i część gotówkowa per barber, malejąco; bez barbera → Salon", () => {
-        const base: Pick<TipSource, "itemsCount" | "payments" | "paymentMethod"> = { itemsCount: 0, payments: [], paymentMethod: "CASH" };
+        const base: Pick<TipSource, "payments" | "paymentMethod"> = { payments: [], paymentMethod: "CASH" };
         const txs: TipSource[] = [
-            { ...base, barberId: "b1", barberName: "Kuba", type: "APPOINTMENT", totalAmount: 100, tipAmount: 10, itemsCount: 1, payments: [{ method: "CASH", amount: 50 }, { method: "CARD", amount: 50 }] },
+            { ...base, barberId: "b1", barberName: "Kuba", type: "APPOINTMENT", totalAmount: 100, tipAmount: 10, payments: [{ method: "CASH", amount: 50 }, { method: "CARD", amount: 50 }] },
             { ...base, barberId: "b2", barberName: "Ola", type: "TIP", totalAmount: 30, tipAmount: 30, paymentType: "CASH" },
             { ...base, barberId: null, type: "TIP", totalAmount: 5, tipAmount: 5, paymentType: "CARD" },
             { ...base, barberId: "b1", barberName: "Kuba", type: "REFUND", totalAmount: -10, tipAmount: 0 },
@@ -67,7 +65,7 @@ describe("Napiwek jako osobna kategoria", () => {
         ]);
     });
     it("napiwek w wizycie opłaconej online nie jest gotówką w kasetce", () => {
-        const tx: TipSource = { barberId: "b1", type: "APPOINTMENT", totalAmount: 100, tipAmount: 10, itemsCount: 1, payments: [], paymentMethod: "ONLINE" };
+        const tx: TipSource = { barberId: "b1", type: "APPOINTMENT", totalAmount: 100, tipAmount: 10, payments: [], paymentMethod: "ONLINE" };
         expect(tipOf(tx)).toBe(10);
         expect(cashShareOfTip(tx)).toBe(0);
     });
