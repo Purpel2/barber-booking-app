@@ -273,7 +273,7 @@ export async function sendDiscountCodeEmailAction(codeId: string): Promise<{ suc
         html: transactionalEmailHtml({ heading: content.heading, intro: content.intro, rows: content.rows, cta: { label: "Zarezerwuj wizytę", url: `${origin}/reservations` }, salon }),
     });
     await prisma.notification.create({
-        data: { userId: user.id, title: content.heading, message: `${content.intro} Kod: ${code.code}.`, type: "ANNOUNCEMENT", linkUrl: "/reservations" },
+        data: { userId: user.id, title: content.heading, message: `${content.intro} Kod: ${code.code}.`, type: "PROMOTION", linkUrl: "/reservations" },
     });
     await prisma.notificationDeliveryLog.create({
         data: { userId: user.id, channel: "EMAIL", recipient: user.email, status: deliveryStatusOf(res), error: res.error, providerMessageId: res.messageId, metadata: { kind: "DISCOUNT_CODE", codeId: code.id, by: admin.id } },

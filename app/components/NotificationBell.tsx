@@ -4,7 +4,8 @@ import { useState, useRef, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck, ChevronRight, Loader2, Settings } from "lucide-react";
-import { getUserNotifications, markNotificationAsRead, markAllNotificationsAsRead } from "@/app/(site)/profile/notifications/actions";
+import { getUserNotifications, getNewNotificationsSinceAction, markNotificationAsRead, markAllNotificationsAsRead } from "@/app/(site)/profile/notifications/actions";
+import { notify } from "@/lib/ui/notify";
 import NotificationSettingsModal from "@/app/(site)/profile/notifications/_components/NotificationSettingsModal";
 import { NotificationRow, notificationHref, type InboxNotification } from "@/app/components/notifications/NotificationRow";
 import { badgeCount } from "@/lib/notifications/inbox";
@@ -16,10 +17,12 @@ interface NotificationBellProps {
 }
 
 const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const POLL_MS = 45_000;
 
 /**
  * Dzwonek w nawigacji: czerwona kropka z liczbą nieprzeczytanych, jedno mrugnięcie przy nowym powiadomieniu
  * (bez ciągłego migania; wyłączone przy „ograniczonym ruchu”), lista 5 ostatnich w stylu skrzynki.
+ * Co 45 s (gdy karta jest widoczna) sprawdza nowe powiadomienia i pokazuje toast z tytułem.
  */
 export default function NotificationBell({ initialUnreadCount = 0 }: NotificationBellProps) {
     const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +42,23 @@ export default function NotificationBell({ initialUnreadCount = 0 }: Notificatio
 
     const dropdownRef = useRef<HTMLDivElement>(null);
     const router = useRouter();
+
+    useEffect(() => {
+        let since = new Date().toISOString();
+        const check = async () => {
+            if (document.visibilityState !== "visible") return;
+            const res = await getNewNotificationsSinceAction(since);
+            since = res.checkedAt;
+            if (res.items.length === 0) return;
+            for (const item of [...res.items].reverse()) notify.info(item.title);
+            setUnreadCount(res.unreadCount);
+            setBlinkKey((k) => k + 1);
+            setNotifications(null);
+            router.refresh();
+        };
+        const id = window.setInterval(check, POLL_MS);
+        return () => window.clearInterval(id);
+    }, [router]);
 
     useEffect(() => {
         if (!isOpen) return;

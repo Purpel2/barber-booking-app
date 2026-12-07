@@ -59,7 +59,7 @@ export async function notifyClientWithChangeOffer(params: { reservationId: strin
         await prisma.notification.create({
             data: {
                 userId: r.user.id,
-                type: "APPOINTMENT",
+                type: "SCHEDULE_CHANGE",
                 title: `Zmiana w grafiku: wizyta ${date}, ${time}`,
                 message,
                 linkUrl: offer.path,

@@ -14,6 +14,7 @@ export interface QuoteServiceInput {
     bufferTime?: number | null;
     isAddon?: boolean;
     isVipRefresh?: boolean;
+    vipExcluded?: boolean;
     override?: {
         customPrice?: number | { toNumber?: () => number } | null;
         customDuration?: number | null;
@@ -77,7 +78,7 @@ export function quoteBooking(input: {
 
     const coveredId = vipFreeVisit
         ? pickCoveredLine(
-              services.map((s) => ({ id: s.id, price: toNum(s.override?.customPrice) ?? toNum(s.price) ?? 0, isAddon: Boolean(s.isAddon), isVipRefresh: Boolean(s.isVipRefresh) }))
+              services.map((s) => ({ id: s.id, price: toNum(s.override?.customPrice) ?? toNum(s.price) ?? 0, isAddon: Boolean(s.isAddon), isVipRefresh: Boolean(s.isVipRefresh), vipExcluded: Boolean(s.vipExcluded) }))
           )?.id ?? null
         : null;
 
@@ -124,7 +125,7 @@ export function quoteBooking(input: {
         totalDuration,
         bufferMinutes,
         blockMinutes,
-        vipFreeVisit,
+        vipFreeVisit: vipFreeVisit && coveredId !== null,
         vipCoveredServiceId: coveredId,
     };
 }

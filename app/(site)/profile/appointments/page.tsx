@@ -35,6 +35,7 @@ export default async function AppointmentsPage({ searchParams }: AppointmentsPag
             review: {
                 select: { id: true },
             },
+            subscriptionUsage: { select: { benefitType: true } },
             services: {
                 select: {
                     id: true,
@@ -70,6 +71,7 @@ export default async function AppointmentsPage({ searchParams }: AppointmentsPag
         paymentStatus: r.paymentStatus,
         totalPrice: Number(r.totalPrice),
         hasReview: Boolean(r.review),
+        vipBenefit: r.subscriptionUsage?.benefitType ?? null,
         barber: r.barber,
         services: r.services.map((s) => ({
             id: s.id,

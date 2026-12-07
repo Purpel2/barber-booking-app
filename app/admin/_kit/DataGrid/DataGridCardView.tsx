@@ -46,7 +46,7 @@ export function DataGridCardView<TData extends { id: string }>({
   const selectedSet = new Set(selectedIds);
 
   return (
-    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3.5 min-w-0">
       {data.map((row) => {
         const isSelected = selectedSet.has(row.id);
 
@@ -54,7 +54,7 @@ export function DataGridCardView<TData extends { id: string }>({
           <div
             key={row.id}
             onClick={() => onRowClick?.(row)}
-            className={`flex flex-col justify-between p-3.5 rounded-xl border transition-colors ${isSelected
+            className={`min-w-0 flex flex-col justify-between p-3.5 rounded-xl border transition-colors ${isSelected
                 ? "bg-primary/10 border-primary/40"
                 : "bg-surface-container border-surface-container-high hover:border-surface-container-highest"
               } ${onRowClick ? "cursor-pointer" : ""}`}
@@ -92,7 +92,7 @@ export function DataGridCardView<TData extends { id: string }>({
                 return (
                   <div key={col.id} className="flex items-start justify-between gap-2">
                     <span className="text-on-surface-variant font-medium shrink-0">{col.header}:</span>
-                    <span className="text-on-surface text-right font-medium truncate">{cellContent}</span>
+                    <div className="min-w-0 flex-1 flex justify-end text-right font-medium text-on-surface break-words">{cellContent}</div>
                   </div>
                 );
               })}

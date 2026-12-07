@@ -43,7 +43,7 @@ async function loadVisit(reservationId: string, db: Prisma.TransactionClient | t
                     priceAtBooking: true,
                     listPrice: true,
                     discountAmount: true,
-                    service: { select: { name: true, isAddon: true, isVipRefresh: true } },
+                    service: { select: { name: true, isAddon: true, isVipRefresh: true, vipExcluded: true } },
                 },
             },
         },
@@ -53,7 +53,7 @@ async function loadVisit(reservationId: string, db: Prisma.TransactionClient | t
 type Visit = NonNullable<Awaited<ReturnType<typeof loadVisit>>>;
 
 const toLines = (v: Visit): VipLine[] =>
-    v.services.map((s) => ({ id: s.id, name: s.service.name, price: Number(s.priceAtBooking), isAddon: s.service.isAddon, isVipRefresh: s.service.isVipRefresh }));
+    v.services.map((s) => ({ id: s.id, name: s.service.name, price: Number(s.priceAtBooking), isAddon: s.service.isAddon, isVipRefresh: s.service.isVipRefresh, vipExcluded: s.service.vipExcluded }));
 
 function lockReason(v: Visit): string | null {
     if (!EDITABLE.has(v.status)) return "Wizyta jest zakończona lub odwołana.";

@@ -11,9 +11,11 @@ import {
     setBarberServicesAction,
     updateBarberProfileAction,
     uploadBarberImageAction,
+    type AccountSearchItem,
     type StaffMemberDetail,
     type StaffServiceOption,
 } from "../actions";
+import { AccountPicker } from "./AccountPicker";
 import { updateBarberCommissionRate } from "@/app/admin/reports/actions";
 import { BARBER_FULL_BIO_MAX, BARBER_QUOTE_MAX, BARBER_SPECIALTIES_MAX, BARBER_SPECIALTY_MAX_LENGTH, normalizeSpecialties } from "@/lib/barbers/page-text-rules";
 
@@ -50,9 +52,14 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
     const [lunchEnd, setLunchEnd] = useState("12:30");
     const [servicePercent, setServicePercent] = useState(String(member?.commission.servicePercent ?? 40));
     const [serviceIds, setServiceIds] = useState<string[]>(member?.serviceIds ?? services.filter((s) => s.performedByAll).map((s) => s.id));
+    const [account, setAccount] = useState<AccountSearchItem | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const handleSave = () => {
+        if (!member && !account) {
+            notify.error("Wybierz konto pracownika albo wyślij zaproszenie.");
+            return;
+        }
         if (!name.trim()) {
             notify.error("Podaj imię i nazwisko.");
             return;
@@ -72,6 +79,7 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
                 if (res.error) return void notify.error(res.error);
             } else {
                 const res = await createBarber({
+                    userId: account?.id ?? "",
                     name,
                     role,
                     bio,
@@ -244,8 +252,26 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
             </div>
 
             <div role="tabpanel" id="profile-panel-details" aria-labelledby="profile-tab-details" hidden={tab !== "details"} className="space-y-5">
+                {!isEdit && (
+                    <div className="space-y-1">
+                        <AccountPicker
+                            label="Konto pracownika"
+                            value={account}
+                            onChange={(a) => {
+                                setAccount(a);
+                                if (a && !name.trim()) setName(a.fullName);
+                            }}
+                        />
+                        <p className="text-xs text-on-surface-variant">
+                            Pracownik loguje się na to konto. Nie ma jeszcze konta? Użyj „Zaproś pracownika”, a profil powstanie po rejestracji z linku.
+                        </p>
+                    </div>
+                )}
                 <div className="space-y-2">
                     <ImageUploadField label="Zdjęcie" value={imageUrl} previewName={name} onChange={setImageUrl} upload={uploadBarberImageAction} />
+                    <p className="text-xs text-on-surface-variant">
+                        Zalecane zdjęcie pionowe 4:5, min. 800 × 1000 px, twarz w górnej części kadru. JPG, PNG lub WebP.
+                    </p>
                     {imageUrl ? (
                         <button type="button" onClick={() => setImageUrl(null)} className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-danger-fg bg-surface-input border border-surface-container-high cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <Trash2 className="w-3.5 h-3.5" aria-hidden />

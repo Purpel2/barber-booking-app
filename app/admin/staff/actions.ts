@@ -299,6 +299,7 @@ export interface AccountSearchItem {
     fullName: string;
     email: string | null;
     role: "USER" | "STAFF" | "ADMIN";
+    avatarUrl?: string | null;
 }
 
 /** Wyszukiwanie istniejących kont (np. klienta, który zostaje pracownikiem). */
@@ -312,11 +313,11 @@ export async function searchAccountsForAccessAction(query: string): Promise<Acco
             deletedAt: null,
             OR: [{ fullName: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }],
         },
-        select: { id: true, fullName: true, email: true, role: true },
+        select: { id: true, fullName: true, email: true, role: true, avatarUrl: true },
         take: 10,
         orderBy: { fullName: "asc" },
     });
-    return users.map((u) => ({ id: u.id, fullName: u.fullName || "Bez nazwy", email: u.email, role: u.role }));
+    return users.map((u) => ({ id: u.id, fullName: u.fullName || "Bez nazwy", email: u.email, role: u.role, avatarUrl: u.avatarUrl }));
 }
 
 /**
@@ -416,6 +417,7 @@ export async function getStaffMembers(): Promise<StaffMemberDetail[]> {
     await assertPermission("MANAGE_STAFF");
 
     const barbers = await prisma.barber.findMany({
+        where: { archivedAt: null },
         include: {
             user: {
                 select: {
@@ -639,17 +641,22 @@ export async function createBarber(data: {
     imageUrl?: string;
     breakStartMinute?: number;
     breakEndMinute?: number;
-    userId?: string;
+    userId: string;
     quote?: string;
     fullBio?: string;
     specialties?: string[];
 }) {
-    await assertPermission("MANAGE_STAFF");
+    const admin = await assertPermission("MANAGE_STAFF");
 
     try {
         if (!data.name || data.name.trim().length === 0) {
             return { error: "Imię i nazwisko pracownika jest wymagane." };
         }
+        const account = data.userId
+            ? await prisma.user.findUnique({ where: { id: data.userId }, select: { id: true, role: true, isArchived: true, barber: { select: { id: true } } } })
+            : null;
+        if (!account || account.isArchived) return { error: "Wybierz istniejące konto pracownika albo wyślij zaproszenie." };
+        if (account.barber) return { error: "To konto ma już profil barbera." };
         const profileError = validateBarberPageTexts(data);
         if (profileError) return { error: profileError };
 
@@ -662,7 +669,7 @@ export async function createBarber(data: {
                 imageUrl: data.imageUrl?.trim() || null,
                 breakStartMinute: data.breakStartMinute ?? 720,
                 breakEndMinute: data.breakEndMinute ?? 750,
-                userId: data.userId || null,
+                userId: account.id,
                 isActive: true,
             },
         });
@@ -681,12 +688,64 @@ export async function createBarber(data: {
         }
 
         await saveBarberPageTexts(newBarber.id, data);
+        if (account.role === "USER") {
+            await prisma.user.update({ where: { id: account.id }, data: { role: "STAFF" } });
+        }
+        await recordAuditLog({
+            userId: admin.id,
+            action: "BARBER_CREATED",
+            entity: "Barber",
+            entityId: newBarber.id,
+            newValues: { name: newBarber.name, userId: account.id },
+        });
 
         revalidateBarberPages();
         return { success: true, barberId: newBarber.id };
     } catch (error) {
         console.error("Błąd podczas dodawania nowego fryzjera:", error);
         return { error: "Wystąpił błąd serwera podczas zapisywania profilu fryzjera." };
+    }
+}
+
+/**
+ * Usuwa pracownika dodanego przez pomyłkę albo archiwizuje go, gdy ma historię.
+ * Bez wizyt, transakcji i opinii profil jest kasowany (grafik, wyjątki i portfolio razem z nim).
+ * Z historią profil jest archiwizowany: znika z panelu, strony i rezerwacji, a raporty zachowują dane.
+ * @param barberId - Identyfikator barbera.
+ * @returns Tryb wykonanej operacji albo błąd.
+ */
+export async function removeBarberAction(barberId: string): Promise<{ success?: true; mode?: "DELETED" | "ARCHIVED"; error?: string }> {
+    const admin = await assertPermission("MANAGE_STAFF");
+    try {
+        const barber = await prisma.barber.findUnique({
+            where: { id: barberId },
+            select: { id: true, name: true, userId: true, isActive: true, archivedAt: true, _count: { select: { reservations: true, transactions: true, reviews: true } } },
+        });
+        if (!barber || barber.archivedAt) return { error: "Nie znaleziono pracownika." };
+        if (barber.isActive) return { error: "Najpierw wstrzymaj pracownika, potem możesz go usunąć." };
+        const hasHistory = barber._count.reservations + barber._count.transactions + barber._count.reviews > 0;
+
+        if (hasHistory) {
+            await prisma.barber.update({ where: { id: barberId }, data: { isActive: false, archivedAt: new Date() } });
+        } else {
+            await prisma.$transaction(async (tx) => {
+                await tx.waitlistEntry.deleteMany({ where: { barberId } });
+                await tx.$executeRaw`UPDATE "TimeSlotBlock" SET "barberIds" = array_remove("barberIds", ${barberId}) WHERE ${barberId} = ANY("barberIds")`;
+                await tx.barber.delete({ where: { id: barberId } });
+            });
+        }
+        await recordAuditLog({
+            userId: admin.id,
+            action: hasHistory ? "BARBER_ARCHIVED" : "BARBER_DELETED",
+            entity: "Barber",
+            entityId: barberId,
+            oldValues: { name: barber.name, userId: barber.userId },
+        });
+        revalidateBarberPages();
+        return { success: true, mode: hasHistory ? "ARCHIVED" : "DELETED" };
+    } catch (error) {
+        console.error("Błąd usuwania pracownika:", error);
+        return { error: "Nie udało się usunąć pracownika." };
     }
 }
 

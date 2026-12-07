@@ -9,9 +9,11 @@ export interface StatusBadgeProps {
   hideDot?: boolean;
   title?: string;
   className?: string;
+  /** Pozwala zawijać długi tekst w wąskim kontenerze. */
+  wrap?: boolean;
 }
 
-const BASE = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider leading-5 whitespace-nowrap";
+const BASE = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-xs font-bold uppercase tracking-wider leading-5";
 
 const TONE: Record<StatusTone, { pill: string; dot: string }> = {
   neutral: { pill: "bg-on-surface-variant/16 text-on-surface-variant", dot: "bg-on-surface-variant" },
@@ -23,10 +25,10 @@ const TONE: Record<StatusTone, { pill: string; dot: string }> = {
 };
 
 /** Etykieta statusu w kolorze tonu; opcjonalna pulsująca kropka dla stanu „na żywo”. */
-export function StatusBadge({ tone = "neutral", children, pulse = false, hideDot = false, title, className = "" }: StatusBadgeProps) {
+export function StatusBadge({ tone = "neutral", children, pulse = false, hideDot = false, title, className = "", wrap = false }: StatusBadgeProps) {
   const t = TONE[tone];
   return (
-    <span className={`${BASE} ${t.pill} ${className}`} title={title}>
+    <span className={`${BASE} ${wrap ? "whitespace-normal break-words max-w-full" : "whitespace-nowrap"} ${t.pill} ${className}`} title={title}>
       {pulse && !hideDot && (
         <span aria-hidden className="relative flex w-1.5 h-1.5 shrink-0">
           <span className={`absolute inset-0 rounded-full ${t.dot} opacity-60 animate-ping`} />

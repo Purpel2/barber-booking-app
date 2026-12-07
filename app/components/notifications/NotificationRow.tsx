@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, ChevronRight, CreditCard, Megaphone, Scissors, Tag, Trash2, XCircle } from "lucide-react";
+import { CalendarCheck, CalendarX, Check, ChevronRight, Clock, CreditCard, Crown, Hourglass, Megaphone, MessageSquare, Tag, Trash2, TriangleAlert } from "lucide-react";
 import { actionLabelFor, relativeTime, type NotificationKind } from "@/lib/notifications/inbox";
 
 export interface InboxNotification {
@@ -14,11 +14,16 @@ export interface InboxNotification {
     createdAt: Date | string;
 }
 
-const TYPE_ICON: Record<NotificationKind, { icon: typeof Scissors; cls: string; label: string }> = {
-    APPOINTMENT: { icon: Scissors, cls: "text-primary", label: "Wizyta" },
-    CANCELLATION: { icon: XCircle, cls: "text-danger-fg", label: "Odwołanie" },
-    SUBSCRIPTION: { icon: CreditCard, cls: "text-primary", label: "Klub VIP" },
-    PROMOTION: { icon: Tag, cls: "text-success-fg", label: "Oferta" },
+const TYPE_ICON: Record<NotificationKind, { icon: typeof CalendarCheck; cls: string; label: string }> = {
+    APPOINTMENT: { icon: CalendarCheck, cls: "text-primary", label: "Rezerwacja" },
+    CANCELLATION: { icon: CalendarX, cls: "text-danger-fg", label: "Odwołanie" },
+    PAYMENT: { icon: CreditCard, cls: "text-success-fg", label: "Płatność" },
+    SUBSCRIPTION: { icon: Crown, cls: "text-primary", label: "Klub VIP" },
+    WAITLIST: { icon: Hourglass, cls: "text-primary", label: "Lista oczekujących" },
+    WARNING: { icon: TriangleAlert, cls: "text-warning-fg", label: "Ostrzeżenie" },
+    MESSAGE: { icon: MessageSquare, cls: "text-primary", label: "Wiadomość" },
+    PROMOTION: { icon: Tag, cls: "text-success-fg", label: "Promocja" },
+    SCHEDULE_CHANGE: { icon: Clock, cls: "text-warning-fg", label: "Zmiana od salonu" },
     ANNOUNCEMENT: { icon: Megaphone, cls: "text-on-surface-variant", label: "Od salonu" },
 };
 
@@ -58,7 +63,8 @@ export function NotificationRow({
 
     return (
         <div
-            className={`group relative flex gap-3 ${compact ? "px-4 py-3" : "p-4"} transition-colors hover:bg-surface-container-high/50 ${
+            onClick={() => onOpen(item)}
+            className={`group relative flex gap-3 cursor-pointer ${compact ? "px-4 py-3" : "p-4"} transition-colors hover:bg-surface-container-high/50 ${
                 unread ? "bg-primary/5" : ""
             }`}
             data-testid="notification-row"
@@ -72,7 +78,10 @@ export function NotificationRow({
                 <div className="flex items-baseline justify-between gap-3">
                     <button
                         type="button"
-                        onClick={() => onOpen(item)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onOpen(item);
+                        }}
                         className={`text-left text-sm min-w-0 truncate cursor-pointer rounded ${FOCUS} ${unread ? "font-bold text-on-surface" : "font-medium text-on-surface/85"}`}
                     >
                         <span className="sr-only">{meta.label}{unread ? ", nowe" : ""}: </span>
@@ -88,7 +97,10 @@ export function NotificationRow({
                         {href && (
                             <Link
                                 href={href}
-                                onClick={() => unread && onMarkRead?.(item.id)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (unread) onMarkRead?.(item.id);
+                                }}
                                 className={`min-h-11 -ml-2 px-2 rounded-xl inline-flex items-center gap-1 text-xs font-bold text-primary hover:bg-primary/10 ${FOCUS}`}
                             >
                                 {actionLabelFor(item.type, href)} <ChevronRight className="w-3.5 h-3.5" aria-hidden />
@@ -98,7 +110,10 @@ export function NotificationRow({
                             {unread && onMarkRead && (
                                 <button
                                     type="button"
-                                    onClick={() => onMarkRead(item.id)}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onMarkRead(item.id);
+                                    }}
                                     aria-label={`Oznacz jako przeczytane: ${item.title}`}
                                     className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-primary hover:bg-surface-container-high cursor-pointer ${FOCUS}`}
                                 >
@@ -108,7 +123,10 @@ export function NotificationRow({
                             {onDelete && (
                                 <button
                                     type="button"
-                                    onClick={() => onDelete(item.id)}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        onDelete(item.id);
+                                    }}
                                     aria-label={`Usuń powiadomienie: ${item.title}`}
                                     className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer ${FOCUS}`}
                                 >

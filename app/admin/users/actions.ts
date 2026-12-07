@@ -157,7 +157,7 @@ export async function sendClientMessageAction(input: {
         return { error: "Klient zrezygnował z wiadomości e-mail. Wyślij tylko w aplikacji albo zadzwoń." };
     }
 
-    await prisma.notification.create({ data: { userId: user.id, title, message, type: "ANNOUNCEMENT", linkUrl: "/profile/notifications" } });
+    await prisma.notification.create({ data: { userId: user.id, title, message, type: "MESSAGE", linkUrl: "/profile/notifications" } });
 
     const delivered: { inApp: boolean; email: boolean | null } = { inApp: true, email: null };
     const logs: { userId: string; channel: string; recipient: string; status: string; error?: string; providerMessageId?: string | null; metadata: object }[] = [];

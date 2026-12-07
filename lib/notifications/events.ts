@@ -60,7 +60,7 @@ function copyFor(type: ReservationEventType, ctx: { when: string; previous: stri
                 emailIntro: `Cześć ${ctx.client}, otrzymaliśmy płatność online — Twoja wizyta jest potwierdzona.`,
                 barberTitle: "Nowa opłacona rezerwacja",
                 barberMessage: `${ctx.client} — ${ctx.when} (opłacona online).`,
-                type: "APPOINTMENT",
+                type: "PAYMENT",
                 notifyBarber: true,
             };
         case "CANCELLED_BY_CLIENT":

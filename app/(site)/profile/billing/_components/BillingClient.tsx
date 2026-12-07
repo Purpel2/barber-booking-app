@@ -31,6 +31,7 @@ export interface BillingSubscription {
     id: string;
     status: string;
     expiresAt: string;
+    cancelAtPeriodEnd: boolean;
     paymentMethod: string;
     createdAt: string;
     plan: BillingPlan;
@@ -89,6 +90,7 @@ export default function BillingClient({
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         if (params.get("success") !== "true") return;
+        const sessionId = params.get("session_id") ?? undefined;
         window.history.replaceState({}, "", window.location.pathname);
         if (activeSubscription) {
             notify.success("Karnet VIP jest aktywny.");
@@ -99,7 +101,7 @@ export default function BillingClient({
         setActivation("waiting");
         const tick = async () => {
             attempts++;
-            const res = await getSubscriptionActivationStatus().catch(() => ({ active: false, planName: null }));
+            const res = await getSubscriptionActivationStatus(sessionId).catch(() => ({ active: false, planName: null }));
             if (!alive) return;
             if (res.active) {
                 setActivation("idle");
@@ -171,6 +173,7 @@ export default function BillingClient({
     const isPaused = activeSubscription?.status === "PAUSED";
     const isCanceled = activeSubscription?.status === "CANCELED";
     const isActive = Boolean(activeSubscription && !isPaused && !isCanceled);
+    const renewsAutomatically = Boolean(activeSubscription && !isCanceled && !activeSubscription.cancelAtPeriodEnd);
     const hasAnySubscription = Boolean(activeSubscription);
 
     const formattedExpiresAt = activeSubscription
@@ -247,13 +250,14 @@ export default function BillingClient({
                                     <button
                                         type="button"
                                         onClick={() => setIsChangePlanOpen(true)}
-                                        disabled={isPending}
+                                        disabled={isPending || isPaused}
+                                        title={isPaused ? "Wznów karnet, aby zmienić pakiet" : undefined}
                                         className="flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer disabled:opacity-50 bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10 whitespace-nowrap"
                                     >
                                         Zmień pakiet
                                     </button>
 
-                                    {isActive && (
+                                    {(isActive || isPaused) && (
                                         <button
                                             type="button"
                                             onClick={handleTogglePause}
@@ -285,20 +289,22 @@ export default function BillingClient({
 
                                     <button
                                         type="button"
-                                        onClick={isActive ? () => setIsConfirmCancelOpen(true) : handleReactivate}
-                                        disabled={isPending}
+                                        onClick={renewsAutomatically ? () => setIsConfirmCancelOpen(true) : handleReactivate}
+                                        disabled={isPending || isCanceled}
                                         className="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-surface-container-high hover:bg-surface-bright border border-outline-variant/30 text-xs font-medium text-on-surface transition-all cursor-pointer disabled:opacity-50"
-                                        title={isActive ? "Wyłącz automatyczne odnawianie" : "Włącz automatyczne odnawianie"}
+                                        title={renewsAutomatically ? "Wyłącz automatyczne odnawianie" : "Włącz automatyczne odnawianie"}
                                     >
-                                        <div className={`w-7 h-3.5 rounded-full p-0.5 transition-colors flex items-center ${isActive ? "bg-primary" : "bg-on-surface-variant/40"}`}>
-                                            <div className={`w-2.5 h-2.5 rounded-full bg-background transition-transform ${isActive ? "translate-x-3.5" : "translate-x-0"}`} />
+                                        <div className={`w-7 h-3.5 rounded-full p-0.5 transition-colors flex items-center ${renewsAutomatically ? "bg-primary" : "bg-on-surface-variant/40"}`}>
+                                            <div className={`w-2.5 h-2.5 rounded-full bg-background transition-transform ${renewsAutomatically ? "translate-x-3.5" : "translate-x-0"}`} />
                                         </div>
-                                        <span className="text-xs font-medium">{isActive ? "Włączone" : "Wyłączone"}</span>
+                                        <span className="text-xs font-medium">{renewsAutomatically ? "Włączone" : "Wyłączone"}</span>
                                     </button>
                                 </div>
 
                                 <p className="text-xs text-on-surface-variant leading-tight">
-                                    {isActive ? (
+                                    {isPaused ? (
+                                        <>Odnawianie wstrzymane: wizyty z pakietu działają do <strong className="text-on-surface font-semibold">{formattedExpiresAt}</strong>, potem bez kolejnej opłaty.</>
+                                    ) : renewsAutomatically ? (
                                         <>
                                             Kolejna opłata: <strong className="text-on-surface font-semibold">{activeSubscription.plan.price} zł</strong> zostanie pobrana <strong className="text-on-surface font-semibold">{formattedExpiresAt}</strong>
                                         </>

@@ -370,6 +370,7 @@ async function anyBarberCandidates(serviceIds: string[], dateStr: string, time: 
                 category: true,
                 isAddon: true,
                 isVipRefresh: true,
+                vipExcluded: true,
                 barbers: { select: { id: true } },
                 barberOverrides: true,
             },
@@ -473,7 +474,7 @@ export async function previewBookingQuoteAction(input: {
         }
         const services = await prisma.service.findMany({
             where: { id: { in: input.serviceIds }, isActive: true, isOnlineBookable: true },
-            select: { id: true, name: true, duration: true, price: true, bufferTime: true, category: true, isAddon: true, isVipRefresh: true, barberOverrides: { where: { barberId: input.barberId }, take: 1 } },
+            select: { id: true, name: true, duration: true, price: true, bufferTime: true, category: true, isAddon: true, isVipRefresh: true, vipExcluded: true, barberOverrides: { where: { barberId: input.barberId }, take: 1 } },
         });
         if (services.length !== new Set(input.serviceIds).size) return { success: false, message: "Część usług nie jest już dostępna online." };
         const baseQuote = quoteBooking({
@@ -744,6 +745,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
                 category: true,
                 isAddon: true,
                 isVipRefresh: true,
+                vipExcluded: true,
                 addonFor: { select: { id: true } },
                 barbers: { select: { id: true } },
                 barberOverrides: data.barberId
@@ -771,7 +773,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
 
         if (isVipFreeVisit && vipBalance) {
             const coverage = pickVipCoverage(
-                selectedServices.map((sv) => ({ id: sv.id, name: sv.name, price: Number(sv.price), isAddon: sv.isAddon, isVipRefresh: sv.isVipRefresh })),
+                selectedServices.map((sv) => ({ id: sv.id, name: sv.name, price: Number(sv.price), isAddon: sv.isAddon, isVipRefresh: sv.isVipRefresh, vipExcluded: sv.vipExcluded })),
                 vipBalance
             );
             if (!coverage.ok) return { success: false, message: coverage.error };
@@ -869,7 +871,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
                 await lockSubscriptionBalance(tx, activeSubscriptionId);
                 const fresh = await getSubscriptionBenefitBalance(dbUser.id, tx);
                 const recheck = pickVipCoverage(
-                    selectedServices.map((sv) => ({ id: sv.id, name: sv.name, price: Number(sv.price), isAddon: sv.isAddon, isVipRefresh: sv.isVipRefresh })),
+                    selectedServices.map((sv) => ({ id: sv.id, name: sv.name, price: Number(sv.price), isAddon: sv.isAddon, isVipRefresh: sv.isVipRefresh, vipExcluded: sv.vipExcluded })),
                     fresh
                 );
                 if (!recheck.ok) throw new Error(recheck.error);

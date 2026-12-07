@@ -228,7 +228,7 @@ async function refundLatePayment(params: {
                     userId: paid.userId,
                     title: "Zwrot płatności",
                     message: "Płatność wpłynęła po wygaśnięciu rezerwacji, więc termin nie został potwierdzony. Pieniądze wracają na Twoje konto (zwykle 5–10 dni roboczych). Wybierz nowy termin.",
-                    type: "CANCELLATION",
+                    type: "PAYMENT",
                     linkUrl: "/reservations",
                 },
             });

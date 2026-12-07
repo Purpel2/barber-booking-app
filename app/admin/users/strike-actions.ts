@@ -161,7 +161,7 @@ export async function adjustStrikesAction(
             await tx.notification.create({
                 data: {
                     userId,
-                    type: "ANNOUNCEMENT",
+                    type: "WARNING",
                     title: op === "ADD" ? `Ostrzeżenie (${plan.count}/${settings?.maxNoShowStrikes ?? 3})` : op === "CLEAR" ? "Ostrzeżenia anulowane" : "Ostrzeżenie anulowane",
                     message:
                         op === "ADD"

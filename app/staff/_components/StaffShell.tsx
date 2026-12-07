@@ -170,6 +170,20 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
                 </nav>
 
                 <div className="p-2 xl:p-4 border-t border-surface-container-high/60 shrink-0 flex flex-col gap-2">
+                    <Link
+                        href="/"
+                        className={`hidden xl:flex items-center gap-3 min-h-11 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container text-sm font-bold text-on-surface transition-colors ${FOCUS_RING}`}
+                    >
+                        <Store className="w-4 h-4 shrink-0 text-primary" aria-hidden /> Strona salonu
+                    </Link>
+                    <Link
+                        href="/"
+                        aria-label="Strona salonu"
+                        title="Strona salonu"
+                        className={`xl:hidden w-11 h-11 pointer-coarse:w-14 pointer-coarse:h-14 mx-auto flex items-center justify-center rounded-xl border border-surface-container-high text-primary ${FOCUS_RING}`}
+                    >
+                        <Store className="w-5 h-5" aria-hidden />
+                    </Link>
                     {canUseChairMode && (
                         <>
                             <Link

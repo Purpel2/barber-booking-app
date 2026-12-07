@@ -209,7 +209,7 @@ export async function shiftBarberDayForDelay(params: {
             await prisma.notification.create({
                 data: {
                     userId: r.userId,
-                    type: "APPOINTMENT",
+                    type: "SCHEDULE_CHANGE",
                     title: `Wizyta przesunięta o ${minutes} min`,
                     message,
                     linkUrl: "/profile/appointments",

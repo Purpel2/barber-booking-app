@@ -24,6 +24,7 @@ import { Avatar } from "@/lib/ui/Avatar";
 import { notify } from "@/lib/ui/notify";
 import { ConfirmDestructive } from "@/app/admin/_kit/ConfirmDestructive/ConfirmDestructive";
 import {
+    removeBarberAction,
     toggleBarberActive,
     updateBarberWorkSchedule,
     type StaffMemberDetail,
@@ -114,6 +115,17 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
     }
 
     const refresh = () => router.refresh();
+    const [toRemove, setToRemove] = useState<StaffMemberDetail | null>(null);
+
+    const confirmRemove = async () => {
+        if (!toRemove) return;
+        const res = await removeBarberAction(toRemove.barberId);
+        if (res.error) return void notify.error(res.error);
+        notify.success(res.mode === "ARCHIVED" ? `${toRemove.name}: profil zarchiwizowany, historia zostaje.` : `${toRemove.name}: profil usunięty.`);
+        setStaffList((prev) => prev.filter((m) => m.barberId !== toRemove.barberId));
+        setToRemove(null);
+        refresh();
+    };
 
     const exceptionsByBarber = useMemo(() => {
         const map = new Map<string, ScheduleExceptionItem[]>();
@@ -121,7 +133,8 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
         return map;
     }, [exceptions]);
 
-    const visibleStaff = staffList.filter((m) => showInactive || m.isActive);
+    const visibleStaff = staffList.filter((m) => (showInactive ? !m.isActive : m.isActive));
+    const inactiveCount = staffList.filter((m) => !m.isActive).length;
     const pendingInvites = invitations.filter((i) => i.status === "PENDING").length;
 
     const handleToggleActive = (member: StaffMemberDetail) => {
@@ -202,6 +215,8 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
         refresh();
     };
 
+    const btnDanger =
+        "min-h-11 px-3 rounded-xl bg-surface-input hover:bg-surface-bright border border-surface-container-high text-xs font-semibold text-danger-fg flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
     const btnSecondary =
         "min-h-11 px-3 rounded-xl bg-surface-input hover:bg-surface-bright border border-surface-container-high text-xs font-semibold text-on-surface flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
@@ -289,11 +304,23 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                         </button>
                     ))}
                 </div>
-                {activeTab === "team" && staffList.some((m) => !m.isActive) && (
-                    <label className="min-h-11 inline-flex items-center gap-2 text-xs text-on-surface-variant cursor-pointer">
-                        <Checkbox bare checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-                        Pokaż wstrzymanych
-                    </label>
+                {activeTab === "team" && (inactiveCount > 0 || showInactive) && (
+                    <div role="group" aria-label="Status pracowników" className="inline-flex rounded-xl border border-surface-container-high bg-surface-input p-1">
+                        {[
+                            { value: false, label: `Aktywni (${staffList.length - inactiveCount})` },
+                            { value: true, label: `Wstrzymani (${inactiveCount})` },
+                        ].map((o) => (
+                            <button
+                                key={String(o.value)}
+                                type="button"
+                                aria-pressed={showInactive === o.value}
+                                onClick={() => setShowInactive(o.value)}
+                                className={`min-h-9 px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${showInactive === o.value ? "bg-primary text-on-primary" : "text-on-surface-variant hover:text-on-surface"}`}
+                            >
+                                {o.label}
+                            </button>
+                        ))}
+                    </div>
                 )}
             </div>
 
@@ -358,6 +385,12 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                                                 <CopyPlus className="w-4 h-4 text-primary" aria-hidden />
                                                 Powiel zmiany na kolejny tydzień
                                             </button>
+                                            {!member.isActive && (
+                                                <button type="button" onClick={() => setToRemove(member)} className={btnDanger}>
+                                                    <Trash2 className="w-4 h-4" aria-hidden />
+                                                    Usuń
+                                                </button>
+                                            )}
                                             <span id={`copy-week-help-${member.barberId}`} className="sr-only">
                                                 Kopiuje tylko wyjątki „Inne godziny” i „Przerwa”. Urlopy i grafik stały pozostają bez zmian.
                                             </span>
@@ -538,6 +571,16 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                 onConfirm={confirmDelete}
                 title="Usuń wyjątek w grafiku"
                 description={toDelete ? `${KIND_META[toDelete.kind].label} (${toDelete.barberName}, ${describeException(toDelete)}) zostanie usunięty — terminy wrócą do grafiku stałego.` : ""}
+                confirmButtonText="Usuń"
+                isDestructive
+            />
+
+            <ConfirmDestructive
+                isOpen={Boolean(toRemove)}
+                onClose={() => setToRemove(null)}
+                onConfirm={confirmRemove}
+                title={`Usuń pracownika: ${toRemove?.name ?? ""}`}
+                description="Bez wizyt, transakcji i opinii profil zostanie usunięty razem z grafikiem i portfolio. Jeśli pracownik ma historię, profil zostanie zarchiwizowany: zniknie z panelu, strony i rezerwacji, a raporty zachowają dane. Konto logowania zostaje."
                 confirmButtonText="Usuń"
                 isDestructive
             />

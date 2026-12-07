@@ -11,6 +11,7 @@ import CancelButton from "./_components/CancelButton";
 import Link from "next/link";
 import { formatDate, formatTime } from "@/lib/format";
 import { Avatar } from "@/lib/ui/Avatar";
+import { VipBadge } from "@/lib/ui/VipBadge";
 import { getPublicSalonProfile } from "@/lib/settings/public-settings";
 import {
     Calendar,
@@ -177,8 +178,9 @@ export default async function ProfilePage() {
                                     />
 
                                     <div className="space-y-2 min-w-0 flex-1">
-                                        <div>
-                                            {isUpcomingPaidOnline ? (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {upcoming.subscriptionUsage && <VipBadge benefitType={upcoming.subscriptionUsage.benefitType} />}
+                                            {upcoming.subscriptionUsage && Number(upcoming.totalPrice) === 0 ? null : isUpcomingPaidOnline ? (
                                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium tracking-wide bg-surface-container-high text-on-surface border border-outline-variant/30">
                                                     <CreditCard className="w-3.5 h-3.5 text-success-fg" />
                                                     <span>Opłacono online</span>
@@ -323,7 +325,7 @@ export default async function ProfilePage() {
                                         (1000 * 60 * 60 * 24)
                                     );
                                     const hasReview = Boolean((res as unknown as { review?: { id: string } | null }).review);
-                                    const canReview = !isCancelled && !hasReview && daysSinceVisit <= 30;
+                                    const canReview = res.status === "COMPLETED" && !hasReview && daysSinceVisit <= 30;
 
                                     return (
                                         <div
@@ -440,6 +442,11 @@ export default async function ProfilePage() {
                                     <p className="text-xs text-on-surface-variant">
                                         Ważny do: <strong className="text-on-surface">{formatDate(activeSubscription.expiresAt, "dd.MM.yyyy")}</strong>
                                     </p>
+                                    {activeSubscription.status === "PAUSED" && (
+                                        <p className="p-2.5 rounded-xl bg-surface-container-high/60 border border-warning-border text-xs text-on-surface">
+                                            Odnawianie wstrzymane. Wizyty z pakietu działają do {formatDate(activeSubscription.expiresAt, "dd.MM.yyyy")}, potem karnet się nie odnowi.
+                                        </p>
+                                    )}
                                     {vipBenefitBalance && (
                                         <div className="p-2.5 rounded-xl bg-surface-container-high/60 border border-primary/20 space-y-1.5 text-xs">
                                             <div className="flex justify-between items-center text-xs">

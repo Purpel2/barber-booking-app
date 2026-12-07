@@ -158,7 +158,7 @@ export async function executeRefund(params: { transactionId: string; reason?: st
                         userId: outcome.userId,
                         title: outcome.isFullRefund ? "Zwrot płatności zatwierdzony" : "Częściowy zwrot płatności",
                         message: `Zwrot ${outcome.amount.toFixed(2)} zł do transakcji ${outcome.originalNumber} został zarejestrowany.${outcome.stripeRefundId ? ` (Stripe: ${outcome.stripeRefundId})` : ""}`,
-                        type: "ANNOUNCEMENT",
+                        type: "PAYMENT",
                         linkUrl: "/profile/appointments",
                     },
                 })

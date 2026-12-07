@@ -8,6 +8,8 @@ import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { resolvePlanQuota } from "@/lib/membership/plan-quota";
 import { usagePeriodStart } from "@/lib/membership/billing";
 import { setCancelAtPeriodEnd, setSubscriptionPaused } from "@/lib/membership/subscription-ops";
+import { vipModeOf, type VipServiceMode } from "@/lib/membership/vip-benefit";
+import type { ServiceCategory } from "@prisma/client";
 
 export interface AdminMembershipPlanItem {
     id: string;
@@ -271,4 +273,51 @@ export async function addBonusVisitAction(subscriptionId: string) {
             ? { ok: true, message: "Dodano darmową wizytę w bieżącym okresie." }
             : { ok: false, message: "Darmową wizytę można dodać tylko do aktywnej subskrypcji." };
     });
+}
+
+export interface VipServiceItem {
+    id: string;
+    name: string;
+    category: ServiceCategory;
+    price: number;
+    isActive: boolean;
+    mode: VipServiceMode;
+}
+
+/** Usługi główne z trybem rozliczenia w pakiecie VIP (pełna wizyta, odświeżenie, nieobjęta). */
+export async function getVipServicesAction(): Promise<VipServiceItem[]> {
+    await assertPermission("MANAGE_SERVICES");
+    const services = await prisma.service.findMany({
+        where: { isAddon: false },
+        select: { id: true, name: true, category: true, price: true, isActive: true, isVipRefresh: true, vipExcluded: true },
+        orderBy: [{ isActive: "desc" }, { name: "asc" }],
+    });
+    return services.map((s) => ({ id: s.id, name: s.name, category: s.category, price: Number(s.price), isActive: s.isActive, mode: vipModeOf(s) }));
+}
+
+/**
+ * Ustawia, jak usługa rozlicza się w pakiecie VIP.
+ * @param serviceId - ID usługi głównej.
+ * @param mode - FULL (pula wizyt), REFRESH (pula odświeżeń) albo NONE (płatna wg cennika).
+ */
+export async function setServiceVipModeAction(serviceId: string, mode: VipServiceMode): Promise<{ success?: true; error?: string }> {
+    const admin = await assertPermission("MANAGE_SERVICES");
+    await assertFeatureEnabled("vipClub");
+    if (!["FULL", "REFRESH", "NONE"].includes(mode)) return { error: "Nieznany tryb." };
+    const service = await prisma.service.findUnique({ where: { id: serviceId }, select: { id: true, isAddon: true, isVipRefresh: true, vipExcluded: true } });
+    if (!service || service.isAddon) return { error: "Nie znaleziono usługi." };
+    const data = { isVipRefresh: mode === "REFRESH", vipExcluded: mode === "NONE" };
+    await prisma.service.update({ where: { id: serviceId }, data });
+    await recordAuditLog({
+        userId: admin.id,
+        action: "SERVICE_UPDATED",
+        entity: "Service",
+        entityId: serviceId,
+        oldValues: { vipMode: vipModeOf(service) },
+        newValues: { vipMode: mode },
+    });
+    revalidatePath("/admin/membership");
+    revalidatePath("/admin/services");
+    revalidatePath("/reservations");
+    return { success: true };
 }

@@ -1,4 +1,16 @@
-export type NotificationKind = "APPOINTMENT" | "CANCELLATION" | "SUBSCRIPTION" | "PROMOTION" | "ANNOUNCEMENT";
+export type NotificationKind =
+    | "APPOINTMENT"
+    | "CANCELLATION"
+    | "SUBSCRIPTION"
+    | "PROMOTION"
+    | "ANNOUNCEMENT"
+    | "PAYMENT"
+    | "WAITLIST"
+    | "WARNING"
+    | "MESSAGE"
+    | "SCHEDULE_CHANGE";
+
+const VISIT_KINDS: readonly NotificationKind[] = ["APPOINTMENT", "CANCELLATION", "PAYMENT", "WAITLIST", "WARNING", "SCHEDULE_CHANGE"];
 export type InboxTab = "ALL" | "VISITS" | "VIP" | "SALON";
 
 export const INBOX_TABS: { id: InboxTab; label: string }[] = [
@@ -10,7 +22,7 @@ export const INBOX_TABS: { id: InboxTab; label: string }[] = [
 
 /** Zakładka skrzynki dla typu powiadomienia (Wizyty, Klub VIP, Od salonu). */
 export function inboxTabOf(type: NotificationKind): Exclude<InboxTab, "ALL"> {
-    if (type === "APPOINTMENT" || type === "CANCELLATION") return "VISITS";
+    if (VISIT_KINDS.includes(type)) return "VISITS";
     if (type === "SUBSCRIPTION") return "VIP";
     return "SALON";
 }
@@ -19,7 +31,9 @@ export function inboxTabOf(type: NotificationKind): Exclude<InboxTab, "ALL"> {
 export function actionLabelFor(type: NotificationKind, linkUrl: string | null): string {
     if (linkUrl?.startsWith("/wizyta/")) return "Wybierz termin lub zwrot";
     if (linkUrl?.includes("tab=zgloszenia")) return "Otwórz zgłoszenie";
-    if (type === "APPOINTMENT" || type === "CANCELLATION") return "Moje wizyty";
+    if (type === "WAITLIST") return "Zarezerwuj termin";
+    if (VISIT_KINDS.includes(type)) return "Moje wizyty";
+    if (type === "MESSAGE") return "Otwórz wiadomość";
     if (type === "SUBSCRIPTION") return "Mój pakiet";
     if (type === "PROMOTION") return "Zobacz ofertę";
     return "Szczegóły";

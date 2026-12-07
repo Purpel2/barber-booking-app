@@ -193,13 +193,13 @@ export function CalendarToolbar({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-surface-container-high/60 text-xs">
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 w-full sm:w-auto">
                     <User className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                     <span className="font-semibold text-on-surface-variant">Personel</span>
                     <select
                         value={selectedBarberId}
                         onChange={(e) => onBarberChange(e.target.value)}
-                        className={fieldClass({ className: "w-auto" })}
+                        className={fieldClass({ className: "min-w-0 flex-1 sm:flex-none sm:w-auto" })}
                     >
                         <option value="all">Wszyscy barberzy ({barbers.length})</option>
                         {barbers.map((b) => (
@@ -210,7 +210,7 @@ export function CalendarToolbar({
                     </select>
                 </label>
 
-                <div className="flex items-center gap-2 flex-1 min-w-0 sm:min-w-[16rem] max-w-md">
+                <div className="flex items-center gap-2 w-full min-w-0 sm:w-auto sm:flex-1 sm:min-w-[16rem] sm:max-w-md">
                     <CalendarSearch onSearch={onSearch} onPick={onPickSearchHit} />
                     <button
                         type="button"

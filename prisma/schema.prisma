@@ -176,6 +176,8 @@ model Barber {
   /// Czytelny identyfikator w publicznych linkach (/portfolio?barber=adam). Stały — nie zmienia się przy zmianie imienia.
   slug                    String                    @unique
   isActive                Boolean                   @default(true)
+  /// Data archiwizacji: profil ukryty w panelu i na stronie, historia wizyt i transakcji zostaje
+  archivedAt              DateTime?
   role                    String?
   bio                     String?
   /// Zdjęcie barbera; brak = inicjał imienia na stronie
@@ -258,6 +260,8 @@ model Service {
   isAddon     Boolean         @default(false)
   /// Pakiet VIP: usługa rozliczana z puli „odświeżeń” (np. „Szybkie odświeżenie”), nie z pełnych wizyt
   isVipRefresh Boolean        @default(false)
+  /// Pakiet VIP: usługa nie jest objęta pakietem (klient płaci wg cennika)
+  vipExcluded  Boolean        @default(false)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
@@ -576,6 +580,11 @@ enum NotificationType {
   SUBSCRIPTION
   PROMOTION
   ANNOUNCEMENT
+  PAYMENT
+  WAITLIST
+  WARNING
+  MESSAGE
+  SCHEDULE_CHANGE
 }
 
 model Notification {

@@ -141,7 +141,7 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                                 <Avatar seed={b.barberId} src={b.imageUrl} name={b.name} size="sm" />
                                 <span className="min-w-0 flex-1">
                                     <span className="block text-sm font-semibold text-on-surface truncate">{b.name}</span>
-                                    <StatusBadge tone={tone} className="mt-0.5">{label}</StatusBadge>
+                                    <StatusBadge tone={tone} wrap className="mt-0.5">{label}</StatusBadge>
                                 </span>
                                 {!disabled && <Armchair className="w-5 h-5 text-primary shrink-0" aria-hidden />}
                             </button>

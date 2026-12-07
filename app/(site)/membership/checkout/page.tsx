@@ -50,7 +50,7 @@ async function handleSubscribe(formData: FormData) {
         client_reference_id: user.id,
         metadata: { userId: user.id, planId: plan.id, ...(promo ? { promotionId: promo.promo.id } : {}) },
         subscription_data: { metadata: { userId: user.id, planId: plan.id } },
-        success_url: `${origin}/profile/billing?success=true`,
+        success_url: `${origin}/profile/billing?success=true&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/membership?cancelled=true`,
     });
     if (!session.url) {

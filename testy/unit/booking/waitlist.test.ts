@@ -74,7 +74,7 @@ describe("kontrakty źródeł", () => {
         expect(src("app/admin/calendar/actions.ts")).toContain("settleWaitlistAfterBooking");
     });
     it("formularz rezerwacji czyta dzień, godzinę i wpis kolejki z linku", () => {
-        const s = src("app/(site)/reservations/page.tsx");
+        const s = src("app/(site)/reservations/BookingClient.tsx");
         expect(s).toContain('searchParams.get("waitlist")');
         expect(s).toContain('searchParams.get("time")');
         expect(s).toContain("waitlistEntryId,");

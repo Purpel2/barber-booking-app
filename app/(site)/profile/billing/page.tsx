@@ -95,6 +95,7 @@ export default async function SubscriptionBillingPage() {
             id: activeSubscription.id,
             status: activeSubscription.status,
             expiresAt: activeSubscription.expiresAt.toISOString(),
+            cancelAtPeriodEnd: activeSubscription.cancelAtPeriodEnd,
             paymentMethod: activeSubscription.paymentMethod,
             createdAt: activeSubscription.createdAt.toISOString(),
             plan: {

@@ -47,6 +47,11 @@ describe("Klub VIP: wizyta bazowa albo „Szybkie odświeżenie” z panelu", ()
         expect(pickVipCoverage([refresh], { fullServicesRemaining: 1, refreshServicesRemaining: 0 })).toMatchObject({ ok: true, type: "FULL_SERVICE", fallbackToFull: true });
         expect(pickVipCoverage([refresh], { fullServicesRemaining: 0, refreshServicesRemaining: 0 }).ok).toBe(false);
     });
+    it("usługa nieobjęta pakietem jest pomijana; same nieobjęte usługi — błąd", () => {
+        const color: VipLine = { id: "l4", name: "Koloryzacja", price: 200, isAddon: false, isVipRefresh: false, vipExcluded: true };
+        expect(pickVipCoverage([color, cut], { fullServicesRemaining: 1, refreshServicesRemaining: 0 })).toMatchObject({ ok: true, type: "FULL_SERVICE", line: cut });
+        expect(pickVipCoverage([color, beard], { fullServicesRemaining: 1, refreshServicesRemaining: 1 })).toEqual({ ok: false, error: "Wybrane usługi nie są objęte pakietem VIP.", reason: "EXCLUDED" });
+    });
     it("limit wizyt wykorzystany — błąd z powodem", () => {
         expect(pickVipCoverage([cut], { fullServicesRemaining: 0, refreshServicesRemaining: 3 })).toEqual({ ok: false, error: "Wizyty z pakietu na ten miesiąc są już wykorzystane.", reason: "LIMIT" });
     });

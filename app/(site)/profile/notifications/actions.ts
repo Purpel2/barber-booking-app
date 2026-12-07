@@ -33,6 +33,35 @@ export async function getUserNotifications() {
 }
 
 /**
+ * Nieprzeczytane powiadomienia zalogowanego klienta utworzone po wskazanej chwili (lekkie odpytywanie dzwonka).
+ * @param sinceIso - Chwila ostatniego sprawdzenia (ISO).
+ * @returns Liczba nieprzeczytanych i nowe pozycje (tytuł i typ), najnowsze pierwsze.
+ */
+export async function getNewNotificationsSinceAction(sinceIso: string): Promise<{ unreadCount: number; items: { id: string; title: string }[]; checkedAt: string }> {
+    const checkedAt = new Date().toISOString();
+    const since = new Date(sinceIso);
+    if (Number.isNaN(since.getTime())) return { unreadCount: 0, items: [], checkedAt };
+    try {
+        const supabase = await createClient();
+        const { data: { user: authUser } } = await supabase.auth.getUser();
+        if (!authUser) return { unreadCount: 0, items: [], checkedAt };
+        const [unreadCount, items] = await Promise.all([
+            prisma.notification.count({ where: { userId: authUser.id, isRead: false } }),
+            prisma.notification.findMany({
+                where: { userId: authUser.id, isRead: false, createdAt: { gt: since } },
+                orderBy: { createdAt: "desc" },
+                take: 3,
+                select: { id: true, title: true },
+            }),
+        ]);
+        return { unreadCount, items, checkedAt };
+    } catch (err: unknown) {
+        console.error("Błąd getNewNotificationsSinceAction:", err);
+        return { unreadCount: 0, items: [], checkedAt };
+    }
+}
+
+/**
  * Server Action oznaczający pojedyncze powiadomienie jako przeczytane w bazie danych.
  * @param id - Identyfikator powiadomienia, które ma zostać oznaczone jako przeczytane.
  * @returns Obiekt zawierający informację o powodzeniu operacji.

@@ -192,7 +192,7 @@ export async function checkAndCleanExpiredNoShowForUser(userId: string): Promise
                 userId,
                 title: "Ostrzeżenie za nieobecność wygasło",
                 message: `Minęło ${expirationDays} dni od ostatniej nieobecności, więc ostrzeżenie wygasło. Możesz znowu płacić w salonie.`,
-                type: "ANNOUNCEMENT",
+                type: "WARNING",
             },
         });
 
@@ -258,7 +258,7 @@ export async function expireAllOutdatedNoShows(): Promise<{ expiredCount: number
                 userId: u.id,
                 title: "Ostrzeżenie za nieobecność wygasło",
                 message: `Twoje wcześniejsze ostrzeżenia wygasły automatycznie po ${expirationDays} dniach nienagannego zachowania. Dziękujemy!`,
-                type: "ANNOUNCEMENT",
+                type: "WARNING",
             },
         });
 
@@ -367,7 +367,7 @@ export async function recordNoShowIncident(params: {
                     title: "Informacja o nieobecności",
                     message:
                         "Odnotowaliśmy brak Twojej obecności na wizycie. Twój status zaufanego klienta (Bypass) chroni Twoje konto przed nałożeniem ograniczeń rezerwacji.",
-                    type: "CANCELLATION",
+                    type: "WARNING",
                 },
             });
         } else {
@@ -380,7 +380,7 @@ export async function recordNoShowIncident(params: {
                     message: willBlock
                         ? `Twoje konto zostało automatycznie zablokowane z powodu ${maxStrikes} nieodwołanych wizyt. Skontaktuj się z recepcją salonu, aby wyjaśnić sytuację.${feeNote}`
                         : `Odnotowaliśmy brak Twojej obecności na zarezerwowanej wizycie. To Twoje ostrzeżenie (${nextCount}/${maxStrikes}). Wymagana będzie przedpłata online. Ostrzeżenie wygaśnie po ${expirationDays} dniach.${feeNote}`,
-                    type: "CANCELLATION",
+                    type: "WARNING",
                 },
             });
         }
@@ -487,7 +487,7 @@ export async function revertNoShowIncident(params: {
                     userId: reservation.userId,
                     title: "Ostrzeżenie anulowane",
                     message: "Nieobecność została oznaczona przez pomyłkę i ostrzeżenie zostało usunięte z Twojego konta.",
-                    type: "CANCELLATION",
+                    type: "WARNING",
                 },
             });
             strikeReverted = true;

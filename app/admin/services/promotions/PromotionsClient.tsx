@@ -116,6 +116,8 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
     const [daysOfWeek, setDaysOfWeek] = useState<number[]>([]);
     const [timeFrom, setTimeFrom] = useState("");
     const [timeTo, setTimeTo] = useState("");
+    const [pickDays, setPickDays] = useState(false);
+    const [pickHours, setPickHours] = useState(false);
 
     const [itemsBuilder, setItemsBuilder] = useState<{ open: boolean; editing: AdminPromotionItem | null; start: string; end: string }>({
         open: false,
@@ -145,6 +147,8 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
         setDaysOfWeek([]);
         setTimeFrom("");
         setTimeTo("");
+        setPickDays(false);
+        setPickHours(false);
         setIsModalOpen(true);
     };
 
@@ -679,11 +683,32 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
                     </div>
 
                     <fieldset className="rounded-2xl border border-surface-container-high p-3 space-y-3">
-                        <legend className="px-1 text-xs font-bold text-on-surface">Poza szczytem (opcjonalnie)</legend>
+                        <legend className="px-1 text-xs font-bold text-on-surface">Kiedy obowiązuje rabat</legend>
                         <p className="text-xs text-on-surface-variant">
-                            Rabat tylko dla wizyt zaczynających się w wybrane dni i godziny, np. wt–śr przed 12:00.
-                            Bez zaznaczeń = codziennie, cały dzień. Liczy się termin wizyty, nie moment rezerwacji.
+                            Liczy się termin wizyty, nie moment rezerwacji. Promocja trwa od 00:00 pierwszego do 23:59 ostatniego dnia.
                         </p>
+                        {[
+                            { id: "days", label: "Dni", on: pickDays, offLabel: "Codziennie", onLabel: "Wybrane dni", set: (v: boolean) => { setPickDays(v); if (!v) setDaysOfWeek([]); } },
+                            { id: "hours", label: "Godziny", on: pickHours, offLabel: "Cały dzień", onLabel: "Wybrane godziny", set: (v: boolean) => { setPickHours(v); if (!v) { setTimeFrom(""); setTimeTo(""); } } },
+                        ].map((g) => (
+                            <div key={g.id} className="flex flex-wrap items-center gap-2">
+                                <span className="text-xs font-bold text-on-surface w-16">{g.label}</span>
+                                <div role="group" aria-label={g.label} className="inline-flex rounded-xl border border-surface-container-high bg-surface-input p-1">
+                                    {[false, true].map((v) => (
+                                        <button
+                                            key={String(v)}
+                                            type="button"
+                                            aria-pressed={g.on === v}
+                                            onClick={() => g.set(v)}
+                                            className={`min-h-9 px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${g.on === v ? "bg-primary text-on-primary" : "text-on-surface-variant hover:text-on-surface"}`}
+                                        >
+                                            {v ? g.onLabel : g.offLabel}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        ))}
+                        {pickDays && (
                         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Dni tygodnia">
                             {WEEK_DAYS.map((d) => {
                                 const on = daysOfWeek.includes(d.iso);
@@ -704,10 +729,9 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
                                 );
                             })}
                         </div>
-                        <p className="text-xs font-bold text-on-surface" id="promo-hours-label">
-                            Godziny promocji: od – do
-                        </p>
-                        <div className="grid grid-cols-2 gap-3" role="group" aria-labelledby="promo-hours-label">
+                        )}
+                        {pickHours && (
+                        <div className="grid grid-cols-2 gap-3" role="group" aria-label="Godziny promocji">
                             <label className="text-xs font-bold text-on-surface">
                                 Od
                                 <input
@@ -729,6 +753,7 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
                                 />
                             </label>
                         </div>
+                        )}
                     </fieldset>
 
                     <div className="flex items-center gap-2 pt-2">

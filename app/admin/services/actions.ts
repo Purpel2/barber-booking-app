@@ -266,6 +266,7 @@ export async function duplicateService(serviceId: string) {
                 isOnlineBookable: source.isOnlineBookable,
                 isAddon: source.isAddon,
                 isVipRefresh: source.isVipRefresh,
+                vipExcluded: source.vipExcluded,
             },
         });
         await recordAuditLog({

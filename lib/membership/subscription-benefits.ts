@@ -39,7 +39,7 @@ export async function getSubscriptionBenefitBalance(userId: string, db: Prisma.T
     const activeSub = await db.userSubscription.findFirst({
         where: {
             userId,
-            status: "ACTIVE",
+            status: { in: ["ACTIVE", "PAUSED"] },
             expiresAt: { gt: new Date() },
         },
         include: {

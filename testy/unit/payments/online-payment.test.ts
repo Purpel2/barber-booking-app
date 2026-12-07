@@ -108,7 +108,7 @@ describe("confirmOnlinePayment", () => {
         expect(created[0].reservationId).toBeUndefined();
         expect(created[1]).toMatchObject({ type: "REFUND", totalAmount: -120, refundOfId: "tx_TRX-0001", number: "RF-0001" });
         expect(notifyFinanceStaff).toHaveBeenCalledWith(tx, expect.objectContaining({ title: "Płatność po czasie — automatycznie zwrócono" }));
-        expect(tx.notification.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId: "user_1", type: "CANCELLATION" }) }));
+        expect(tx.notification.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ userId: "user_1", type: "PAYMENT" }) }));
         expect(recordAuditLog).toHaveBeenCalledWith(expect.objectContaining({ action: "ONLINE_PAYMENT_LATE_REFUNDED" }));
     });
 

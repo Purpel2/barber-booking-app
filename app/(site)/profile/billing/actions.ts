@@ -3,7 +3,8 @@
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
-import { fetchAndStoreReceiptUrl } from "@/lib/finance/stripe-documents";
+import { fetchAndStoreReceiptUrl, linkStripeCustomer } from "@/lib/finance/stripe-documents";
+import { syncSubscriptionFromStripe } from "@/lib/membership/billing";
 import {
     setCancelAtPeriodEnd,
     setSubscriptionPaused,
@@ -12,6 +13,31 @@ import {
 } from "@/lib/membership/subscription-ops";
 
 type ClientResult = { success: boolean; message: string; status?: string };
+
+/**
+ * Zapisuje subskrypcję prosto ze Stripe po powrocie z płatności, bez czekania na webhook.
+ * Dane pochodzą wyłącznie z API Stripe (klucz serwera); sesja musi należeć do zalogowanego klienta i być opłacona,
+ * a status karnetu wynika ze statusu subskrypcji w Stripe.
+ * @param sessionId - Identyfikator sesji Stripe Checkout z adresu powrotu.
+ * @param userId - Zalogowany klient.
+ */
+async function syncSubscriptionFromCheckoutSession(sessionId: string, userId: string): Promise<void> {
+    if (!process.env.STRIPE_SECRET_KEY) return;
+    try {
+        const { stripe } = await import("@/lib/stripe");
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
+        const owner = session.metadata?.userId ?? session.client_reference_id;
+        const paid = session.payment_status === "paid" || session.payment_status === "no_payment_required";
+        if (session.mode !== "subscription" || owner !== userId || session.status !== "complete" || !paid || !session.subscription) return;
+        const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
+        const sub = await stripe.subscriptions.retrieve(subscriptionId);
+        await syncSubscriptionFromStripe(sub);
+        await linkStripeCustomer(userId, session.customer);
+        revalidatePath("/profile/billing");
+    } catch (err: unknown) {
+        console.error("[Billing] Synchronizacja subskrypcji po powrocie ze Stripe nieudana:", err);
+    }
+}
 
 async function ownSubscription(subscriptionId?: string): Promise<{ error: string } | { sub: { id: string; status: string } }> {
     const supabase = await createClient();
@@ -86,17 +112,23 @@ export async function reactivateSubscription(subscriptionId: string): Promise<Cl
  * Stan aktywacji subskrypcji po powrocie ze Stripe Checkout.
  * Subskrypcja powstaje w webhooku, więc strona sukcesu odpytuje ten status, zamiast od razu ogłaszać aktywację.
  */
-export async function getSubscriptionActivationStatus(): Promise<{ active: boolean; planName: string | null }> {
+export async function getSubscriptionActivationStatus(sessionId?: string): Promise<{ active: boolean; planName: string | null }> {
     const supabase = await createClient();
     const {
         data: { user },
     } = await supabase.auth.getUser();
     if (!user) return { active: false, planName: null };
-    const sub = await prisma.userSubscription.findFirst({
-        where: { userId: user.id, status: { in: ["ACTIVE", "PAUSED"] }, expiresAt: { gt: new Date() } },
-        select: { plan: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
-    });
+    const find = () =>
+        prisma.userSubscription.findFirst({
+            where: { userId: user.id, status: { in: ["ACTIVE", "PAUSED"] }, expiresAt: { gt: new Date() } },
+            select: { plan: { select: { name: true } } },
+            orderBy: { createdAt: "desc" },
+        });
+    let sub = await find();
+    if (!sub && sessionId && /^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+        await syncSubscriptionFromCheckoutSession(sessionId, user.id);
+        sub = await find();
+    }
     return { active: Boolean(sub), planName: sub?.plan.name ?? null };
 }
 

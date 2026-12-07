@@ -75,6 +75,7 @@ export const getProfileData = cache(async () => {
                 include: {
                     barber: { select: { id: true, name: true, role: true, imageUrl: true } },
                     review: { select: { id: true } },
+                    subscriptionUsage: { select: { benefitType: true } },
                     services: {
                         select: {
                             id: true,
@@ -283,7 +284,7 @@ export async function cancelReservation(reservationId: string, cancellationReaso
                 .create({
                     data: {
                         userId: authUser.id,
-                        type: "CANCELLATION",
+                        type: "WARNING",
                         title: cancelled.blocked ? `Konto zablokowane: ${maxStrikes} ostrzeżenia` : `Ostrzeżenie: odwołanie po terminie (${cancelled.strikeCount}/${maxStrikes})`,
                         message: cancelled.blocked
                             ? "Kolejne odwołanie po terminie zablokowało nowe rezerwacje online. Skontaktuj się z salonem."

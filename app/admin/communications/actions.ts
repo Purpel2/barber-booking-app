@@ -300,7 +300,7 @@ export async function sendEmergencyAbsenceAlert(barberId: string, dateStr: strin
                 userId: r.user.id,
                 title: `Odwołanie terminu: ${barberName} nieobecny (${dateStr})`,
                 message: finalMsg,
-                type: "CANCELLATION",
+                type: "SCHEDULE_CHANGE",
                 linkUrl: "/profile",
             },
         })

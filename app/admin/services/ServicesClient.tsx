@@ -68,7 +68,6 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
     const [imageUrl, setImageUrl] = useState("");
     const [isOnlineBookable, setIsOnlineBookable] = useState(true);
     const [isAddon, setIsAddon] = useState(false);
-    const [isVipRefresh, setIsVipRefresh] = useState(false);
     const [addonForIds, setAddonForIds] = useState<string[]>([]);
     const [comboItemIds, setComboItemIds] = useState<string[]>([]);
     const [isUploadingImage, setIsUploadingImage] = useState(false);
@@ -130,7 +129,6 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
         setImageUrl("");
         setIsOnlineBookable(true);
         setIsAddon(false);
-        setIsVipRefresh(false);
         setAddonForIds([]);
         setComboItemIds([]);
         setIsServiceModalOpen(true);
@@ -147,7 +145,6 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
         setImageUrl(s.imageUrl || "");
         setIsOnlineBookable(s.isOnlineBookable);
         setIsAddon(s.isAddon);
-        setIsVipRefresh(s.isVipRefresh);
         setAddonForIds(s.addonForIds);
         setComboItemIds(s.comboItemIds ?? []);
         setIsServiceModalOpen(true);
@@ -201,7 +198,6 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
             imageUrl: imageUrl.trim() || undefined,
             isOnlineBookable,
             isAddon,
-            isVipRefresh,
             addonForIds: isAddon ? addonForIds : [],
             comboItemIds: category === "COMBO" ? comboItemIds : [],
         };
@@ -258,9 +254,9 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
             header: "Usługa",
             sortable: true,
             cell: (service) => (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-row-reverse md:flex-row items-center gap-3 min-w-0">
                     <ServiceThumbnail services={[service]} catalog={serviceCatalog} size="sm" />
-                    <div>
+                    <div className="min-w-0">
                         <div className="font-bold text-on-surface text-xs hover:text-primary transition-colors">
                             {service.name}
                         </div>
@@ -294,8 +290,13 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
             headerClassName: "text-center",
             className: "text-center align-middle",
             cell: (service) => (
-                <span className="inline-flex items-center justify-center text-center leading-tight max-w-36 px-2.5 py-1 rounded-xl text-xs font-semibold bg-surface-container-high text-on-surface border border-surface-container-high">
-                    {CATEGORY_NAMES[service.category] || service.category}
+                <span className="inline-flex flex-col items-center gap-1">
+                    <span className="inline-flex items-center justify-center text-center leading-tight max-w-36 px-2.5 py-1 rounded-xl text-xs font-semibold bg-surface-container-high text-on-surface border border-surface-container-high">
+                        {CATEGORY_NAMES[service.category] || service.category}
+                    </span>
+                    {service.category === "COMBO" && (service.comboItemIds?.length ?? 0) < 2 && (
+                        <span className="text-xs font-semibold text-warning-fg">Bez usług składowych</span>
+                    )}
                 </span>
             ),
             csvAccessor: (s) => CATEGORY_NAMES[s.category] || s.category,
@@ -679,15 +680,9 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                                 </span>
                             </span>
                         </label>
-                        <label className="min-h-11 flex items-start gap-2.5 rounded-xl border border-surface-container-high bg-surface-input p-3 cursor-pointer sm:col-span-2">
-                            <Checkbox bare checked={isVipRefresh} onChange={(e) => setIsVipRefresh(e.target.checked)} className="mt-0.5" />
-                            <span>
-                                <span className="block text-xs font-bold text-on-surface">Odświeżenie w pakiecie VIP</span>
-                                <span className="block text-xs text-on-surface-variant">
-                                    Np. „Szybkie odświeżenie” — klient VIP rozlicza ją z puli odświeżeń, nie z darmowych wizyt.
-                                </span>
-                            </span>
-                        </label>
+                        <p className="text-xs text-on-surface-variant sm:col-span-2">
+                            Rozliczenie w pakiecie VIP (pełna wizyta, odświeżenie, nieobjęta) ustawisz w Klubie VIP, w zakładce „Usługi w pakiecie”.
+                        </p>
                     </fieldset>
 
                     {category === "COMBO" && (

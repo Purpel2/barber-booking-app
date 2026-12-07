@@ -1,6 +1,7 @@
 "use client";
 
 import { PaymentBadge } from "@/lib/ui/PaymentBadge";
+import { VipBadge } from "@/lib/ui/VipBadge";
 import { useState, useMemo, useCallback } from "react";
 import { formatPLN, formatDate, formatTime } from "@/lib/format";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export type AppointmentItem = {
     paymentStatus: string;
     totalPrice: number;
     hasReview?: boolean;
+    vipBenefit?: string | null;
     barber: {
         id: string;
         name: string;
@@ -174,7 +176,10 @@ function AppointmentCard({
                                 </StatusBadge>
                             )}
 
-                            <PaymentBadge method={res.paymentMethod} status={res.paymentStatus} />
+                            {res.vipBenefit && <VipBadge benefitType={res.vipBenefit} />}
+                            {(!res.vipBenefit || res.totalPrice > 0) && (
+                                <PaymentBadge method={res.paymentMethod} status={res.paymentStatus} />
+                            )}
 
                             {isCancelled ? (
                                 <StatusBadge tone="muted">Anulowano</StatusBadge>

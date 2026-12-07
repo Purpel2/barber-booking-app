@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Search, UserPlus } from "lucide-react";
+import { Search, UserPlus, X } from "lucide-react";
+import { Avatar } from "@/lib/ui/Avatar";
 import { Modal } from "@/app/admin/_kit/ui";
 import { notify } from "@/lib/ui/notify";
 import { searchAccountsForAccessAction, setAccountTypeAction, type AccountSearchItem, type StaffRoleItem } from "../../actions";
@@ -87,10 +88,27 @@ export function AccountTypeModal({
                             Konto
                             <span className="relative block mt-1">
                                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" aria-hidden />
-                                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Imię, nazwisko lub e-mail" className={`${field} pl-9`} />
+                                <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Imię, nazwisko lub e-mail" className={`${field} pl-9`} disabled={Boolean(picked)} />
                             </span>
                         </label>
-                        {results.length > 0 && (
+                        {picked && (
+                            <div className="flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2">
+                                <Avatar seed={picked.id} src={picked.avatarUrl ?? null} name={picked.fullName} size="sm" />
+                                <span className="min-w-0 flex-1 text-xs">
+                                    <span className="block font-bold text-on-surface truncate">{picked.fullName}</span>
+                                    <span className="block text-on-surface-variant truncate">{picked.email ?? "brak e-maila"} · {TYPE_LABEL[picked.role]}</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => setPicked(null)}
+                                    aria-label="Zmień wybrane konto"
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                    <X className="w-4 h-4" aria-hidden />
+                                </button>
+                            </div>
+                        )}
+                        {!picked && results.length > 0 && (
                             <ul className="rounded-xl border border-surface-container-high divide-y divide-surface-container-high max-h-56 overflow-y-auto">
                                 {results.map((r) => (
                                     <li key={r.id}>
@@ -99,12 +117,16 @@ export function AccountTypeModal({
                                             onClick={() => {
                                                 setPicked(r);
                                                 setType(r.role === "USER" ? "STAFF" : r.role);
+                                                setResults([]);
+                                                setQuery("");
                                             }}
-                                            aria-pressed={picked?.id === r.id}
-                                            className={`w-full min-h-11 px-3 py-2 text-left text-xs cursor-pointer ${picked?.id === r.id ? "bg-primary/10 text-primary" : "text-on-surface hover:bg-surface-input"}`}
+                                            className="w-full min-h-11 px-3 py-2 flex items-center gap-3 text-left text-xs cursor-pointer text-on-surface hover:bg-surface-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                         >
-                                            <span className="font-bold">{r.fullName}</span>
-                                            <span className="text-on-surface-variant"> · {r.email ?? "brak e-maila"} · {TYPE_LABEL[r.role]}</span>
+                                            <Avatar seed={r.id} src={r.avatarUrl ?? null} name={r.fullName} size="sm" />
+                                            <span className="min-w-0">
+                                                <span className="font-bold">{r.fullName}</span>
+                                                <span className="text-on-surface-variant"> · {r.email ?? "brak e-maila"} · {TYPE_LABEL[r.role]}</span>
+                                            </span>
                                         </button>
                                     </li>
                                 ))}

@@ -221,7 +221,7 @@ export async function notifyWaitlistOnSlotFreed({
                     userId: entry.userId,
                     title: "Zwolnił się termin z Twojej kolejki",
                     message: `${when} u ${barber.name}. Kto pierwszy potwierdzi, ten rezerwuje — kliknij, aby zarezerwować.`,
-                    type: "APPOINTMENT",
+                    type: "WAITLIST",
                     linkUrl: bookingPath,
                 },
             })
@@ -270,7 +270,7 @@ export async function settleWaitlistAfterBooking(input: { barberId: string; star
                     userId: o.userId,
                     title: "Termin z kolejki jest już zajęty",
                     message: `Ktoś był szybszy — termin ${slot.time} (${dayLabel(slot.date)}) jest zarezerwowany. Zostajesz w kolejce na ten dzień.`,
-                    type: "APPOINTMENT",
+                    type: "WAITLIST",
                     linkUrl: "/profile",
                 },
             })
