@@ -507,6 +507,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
     };
     const priceRange = serverQuote && serverQuote.maxPrice > serverQuote.minPrice ? serverQuote : null;
     const vipActive = vipRequested && serverQuote?.vipFreeVisit !== false;
+    const vipCoveredName = serverQuote?.vipCoveredServiceName ?? (vipCoverage?.ok ? vipCoverage.line.name : null);
     const codeApplied = Boolean(serverQuote?.appliedCode && serverQuote.codeDiscount > 0);
     const vipCoversAll = (vipActive || codeApplied) && (serverQuote?.maxPrice ?? 1) <= 0;
     const priceChanged = Boolean(serverQuote && !serverQuote.vipFreeVisit && !codeApplied && Math.abs(serverQuote.totalPrice - estimatedPrice) > 0.009 && !priceRange);
@@ -1172,7 +1173,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                 </p>
                                                 {vipActive && serverQuote && (
                                                     <span className="text-xs text-primary font-bold block">
-                                                        Pakiet VIP pokrywa {serverQuote.vipCoveredServiceName ? `„${serverQuote.vipCoveredServiceName}”` : "usługę główną"} · dodatki płatne
+                                                        Pakiet VIP pokrywa {vipCoveredName ? `„${vipCoveredName}”` : "usługę główną"} · reszta płatna według cennika
                                                     </span>
                                                 )}
                                             </>
@@ -1353,7 +1354,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         ) : (
                                             <>
                                                 <label className="text-xs uppercase tracking-wider text-on-surface-variant/80 block mb-2 font-medium">
-                                                    {vipActive && serverQuote ? `Dopłata za dodatki: ${formatZl(serverQuote.totalPrice)} – forma płatności` : "Wybierz formę płatności"}
+                                                    {vipActive && serverQuote ? `Do zapłaty poza pakietem: ${formatZl(serverQuote.totalPrice)} – forma płatności` : "Wybierz formę płatności"}
                                                 </label>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     {bookingConfig.allowOnlinePayment && (
@@ -1453,7 +1454,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                     }
                     vipNote={
                         vipRequested && vipCoverage?.ok && !(serverQuote && !serverQuote.vipFreeVisit)
-                            ? `Pakiet VIP: „${serverQuote?.vipCoveredServiceName ?? vipCoverage.line.name}” w cenie pakietu`
+                            ? `Pakiet VIP: „${vipCoveredName ?? vipCoverage.line.name}” w cenie pakietu`
                             : null
                     }
                     policy={bookingConfig.policy ? `Bezpłatne odwołanie do ${bookingConfig.policy.minCancelHours} h przed wizytą. Płatność online zawsze zwracamy w całości.` : null}
