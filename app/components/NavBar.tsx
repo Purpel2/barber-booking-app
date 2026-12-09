@@ -1,14 +1,24 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { useScrollLock } from "@/lib/ui/scroll-lock";
 import Link from "next/link";
 import { BrandMarkIcon, BrandName } from "@/lib/ui/BrandMark";
 import { Avatar } from "@/lib/ui/Avatar";
 import { StatusBadge } from "@/app/admin/_kit/ui/StatusBadge";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, User, LogOut, Settings, CalendarDays, ChevronDown, Menu, X, CreditCard, ShieldCheck, Scissors } from "lucide-react";
+import { Bell, User, LogOut, Settings, CalendarDays, ChevronDown, ChevronRight, Menu, X, CreditCard, ShieldCheck, Scissors, Users, Images, Crown, MessageCircle, type LucideIcon } from "lucide-react";
 import { logoutUser } from "../actions/auth";
 import NotificationBell from "./NotificationBell";
+
+const MOBILE_LINKS: { href: string; label: string; icon: LucideIcon; promo?: "services" | "membership" }[] = [
+    { href: "/services", label: "Usługi", icon: Scissors, promo: "services" },
+    { href: "/barbers", label: "Barberzy", icon: Users },
+    { href: "/portfolio", label: "Portfolio", icon: Images },
+    { href: "/membership", label: "Członkostwo", icon: Crown, promo: "membership" },
+    { href: "/contact", label: "Kontakt", icon: MessageCircle },
+];
 
 interface NavBarProps {
     user: {
@@ -21,20 +31,23 @@ interface NavBarProps {
     } | null;
     unreadNotificationsCount?: number;
     isVip?: boolean;
+    vipPlanName?: string | null;
     hasActiveServicePromo?: boolean;
     hasActiveMembershipPromo?: boolean;
 }
 
 /**
  * Pasek nawigacji strony: logo, linki z oznaczeniem trwających promocji, dzwonek powiadomień, przycisk rezerwacji
- * i menu konta z plakietką VIP (na telefonie menu z linkami i wylogowaniem).
- * @param props - Zalogowany użytkownik (albo null), liczba nieprzeczytanych powiadomień, członkostwo VIP i aktywne promocje.
+ * i menu konta z plakietką VIP. Na telefonie wysuwany z prawej panel: karta konta z nazwą pakietu, podstrony, rezerwacja,
+ * wejście do panelu i wylogowanie.
+ * @param props - Zalogowany użytkownik (albo null), liczba nieprzeczytanych powiadomień, członkostwo VIP z nazwą pakietu i aktywne promocje.
  * @returns Pasek nawigacji.
  */
 export default function NavBar({
     user,
     unreadNotificationsCount = 0,
     isVip = false,
+    vipPlanName = null,
     hasActiveServicePromo = false,
     hasActiveMembershipPromo = false,
 }: NavBarProps) {
@@ -43,6 +56,7 @@ export default function NavBar({
     const menuRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
     const router = useRouter();
+    useScrollLock(isMobileMenuOpen);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -83,14 +97,6 @@ export default function NavBar({
         const baseClass = "font-headline font-bold tracking-tight transition-all pb-1 text-lg";
         const activeClass = "text-primary border-b-2 border-primary";
         const inactiveClass = "text-on-surface/70 hover:text-primary border-b-2 border-transparent";
-
-        return `${baseClass} ${pathname === path ? activeClass : inactiveClass}`;
-    };
-
-    const getMobileLinkClass = (path: string) => {
-        const baseClass = "font-headline font-bold tracking-tight transition-all py-3 px-4 rounded-xl block text-sm";
-        const activeClass = "text-primary bg-primary/10";
-        const inactiveClass = "text-on-surface/70 hover:text-primary hover:bg-surface-variant/20";
 
         return `${baseClass} ${pathname === path ? activeClass : inactiveClass}`;
     };
@@ -277,80 +283,127 @@ export default function NavBar({
                 </div>
             </div>
 
-            {isMobileMenuOpen && (
-                <>
-                    <div className="fixed inset-0 top-20 bg-modal-backdrop backdrop-blur-sm z-30 xl:hidden cursor-pointer" onClick={() => setIsMobileMenuOpen(false)}></div>
+            {isMobileMenuOpen &&
+                createPortal(
+                    <div className="xl:hidden">
+                        <div
+                            className="fixed inset-0 z-60 bg-modal-backdrop backdrop-blur-sm animate-in fade-in duration-200 cursor-pointer"
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            aria-hidden
+                        />
+                        <nav
+                            id="mobile-menu"
+                            aria-label="Menu mobilne"
+                            className="fixed inset-y-0 right-0 z-61 w-[86%] max-w-sm bg-surface-container border-l border-primary/15 shadow-2xl flex flex-col px-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] overflow-y-auto overscroll-contain animate-in slide-in-from-right duration-200"
+                        >
+                            <div className="flex items-center justify-between mb-4">
+                                <span className="font-headline font-black text-lg text-on-surface">Menu</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    aria-label="Zamknij menu"
+                                    className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-on-surface hover:text-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                    <X className="w-5 h-5" aria-hidden />
+                                </button>
+                            </div>
 
-                    <nav id="mobile-menu" aria-label="Menu mobilne" className="absolute top-full left-0 w-full bg-surface-container border-b border-primary/15 p-4 flex flex-col gap-1.5 z-40 xl:hidden shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] animate-in fade-in slide-in-from-top-2 duration-200">
-                        <Link className={getMobileLinkClass("/")} href="/" onClick={() => setIsMobileMenuOpen(false)}>STRONA GŁÓWNA</Link>
-                        <Link className={`${getMobileLinkClass("/services")} relative flex items-center justify-between`} href="/services" onClick={() => setIsMobileMenuOpen(false)}>
-                            <span>USŁUGI</span>
-                            {hasActiveServicePromo && (
-                                <span className="w-4 h-4 rounded-full bg-danger-solid text-on-danger text-xs leading-none font-black flex items-center justify-center shadow-md shadow-danger/40 ring-1 ring-on-surface/20 animate-pulse" aria-label="Aktywna promocja">%</span>
+                            {user ? (
+                                <Link
+                                    href="/profile"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-surface-container-high mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                    <Avatar seed={user.id ?? user.email ?? user.fullName} src={user.avatarUrl ?? null} name={user.fullName} size="md" />
+                                    <span className="min-w-0">
+                                        <span className="block text-sm font-bold text-on-surface truncate">{user.fullName}</span>
+                                        <span className={`block text-xs font-bold uppercase tracking-label truncate ${vipPlanName ? "text-primary" : "text-on-surface-variant"}`}>
+                                            {vipPlanName ?? "Moje konto"}
+                                        </span>
+                                    </span>
+                                </Link>
+                            ) : (
+                                <Link
+                                    href="/login"
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-surface-container-high mb-4 text-sm font-bold text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                >
+                                    <span className="w-10 h-10 rounded-full bg-surface-container-highest inline-flex items-center justify-center" aria-hidden>
+                                        <User className="w-5 h-5 text-on-surface-variant" />
+                                    </span>
+                                    Zaloguj się
+                                </Link>
                             )}
-                        </Link>
-                        <Link className={getMobileLinkClass("/barbers")} href="/barbers" onClick={() => setIsMobileMenuOpen(false)}>BARBERZY</Link>
-                        <Link className={getMobileLinkClass("/portfolio")} href="/portfolio" onClick={() => setIsMobileMenuOpen(false)}>PORTFOLIO</Link>
-                        <Link className={`${getMobileLinkClass("/membership")} relative flex items-center justify-between`} href="/membership" onClick={() => setIsMobileMenuOpen(false)}>
-                            <span>CZŁONKOSTWO</span>
-                            {hasActiveMembershipPromo && (
-                                <span className="w-4 h-4 rounded-full bg-danger-solid text-on-danger text-xs leading-none font-black flex items-center justify-center shadow-md shadow-danger/40 ring-1 ring-on-surface/20 animate-pulse" aria-label="Aktywna promocja">%</span>
-                            )}
-                        </Link>
-                        <Link className={getMobileLinkClass("/contact")} href="/contact" onClick={() => setIsMobileMenuOpen(false)}>KONTAKT</Link>
 
-                        {user ? (
-                            <div className="pt-2 mt-2 border-t border-outline-variant/15 flex flex-col gap-1">
-                                {user.role === "ADMIN" && (
+                            <div className="flex flex-col gap-1">
+                                {MOBILE_LINKS.map(({ href, label, icon: Icon, promo }) => {
+                                    const active = pathname === href || pathname.startsWith(`${href}/`);
+                                    const showPromo = (promo === "services" && hasActiveServicePromo) || (promo === "membership" && hasActiveMembershipPromo);
+                                    return (
+                                        <Link
+                                            key={href}
+                                            href={href}
+                                            onClick={() => setIsMobileMenuOpen(false)}
+                                            aria-current={active ? "page" : undefined}
+                                            className={`relative flex items-center gap-3 min-h-13 px-3 rounded-xl text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                                                active ? "bg-primary/10 text-primary" : "text-on-surface hover:bg-surface-container-high"
+                                            }`}
+                                        >
+                                            {active && <span className="absolute left-0 top-3 bottom-3 w-0.75 rounded-full bg-primary" aria-hidden />}
+                                            <Icon className={`w-5 h-5 shrink-0 ${active ? "text-primary" : "text-on-surface-variant/70"}`} aria-hidden />
+                                            <span>{label}</span>
+                                            {showPromo && (
+                                                <span className="w-5 h-5 rounded-full bg-danger-solid text-on-danger text-xs leading-none font-black inline-flex items-center justify-center" aria-label="Aktywna promocja">%</span>
+                                            )}
+                                            <ChevronRight className="w-4 h-4 ml-auto text-on-surface-variant/60" aria-hidden />
+                                        </Link>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="mt-auto pt-6 flex flex-col gap-2.5">
+                                <Link
+                                    href={bookingHref}
+                                    onClick={() => setIsMobileMenuOpen(false)}
+                                    className="min-h-13 inline-flex items-center justify-center rounded-xl bg-primary text-on-primary font-headline font-black text-sm tracking-widest uppercase hover:brightness-110 transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                                >
+                                    Umów wizytę
+                                </Link>
+                                {user?.role === "ADMIN" && (
                                     <Link
                                         href="/admin"
                                         onClick={() => setIsMobileMenuOpen(false)}
-                                        className="py-3 px-4 rounded-xl text-sm font-headline font-bold text-primary bg-primary/15 hover:bg-primary/25 border border-primary/40 flex items-center gap-2.5 transition-colors"
+                                        className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl border border-primary/45 bg-primary/8 text-primary text-sm font-bold hover:bg-primary/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
-                                        <ShieldCheck className="w-4 h-4 text-primary" aria-hidden />
-                                        PANEL ADMINISTRATORA
+                                        <ShieldCheck className="w-4.5 h-4.5" aria-hidden />
+                                        Panel administratora
                                     </Link>
                                 )}
-                                {user.role === "STAFF" && (
+                                {user?.role === "STAFF" && (
                                     <Link
                                         href="/staff"
                                         onClick={() => setIsMobileMenuOpen(false)}
-                                        className="py-3 px-4 rounded-xl text-sm font-headline font-bold text-warning-fg bg-warning/15 hover:bg-warning/25 border border-warning/40 flex items-center gap-2.5 transition-colors"
+                                        className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl border border-primary/45 bg-primary/8 text-primary text-sm font-bold hover:bg-primary/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
-                                        <Scissors className="w-4 h-4 text-warning" aria-hidden />
-                                        PANEL PRACOWNIKA
+                                        <Scissors className="w-4.5 h-4.5" aria-hidden />
+                                        Panel pracownika
                                     </Link>
                                 )}
-                                <button
-                                    onClick={handleLogout}
-                                    className="w-full text-left py-3 px-4 rounded-xl text-sm font-headline font-bold text-danger-fg hover:bg-danger-bg transition-all flex items-center gap-2 cursor-pointer mt-1"
-                                >
-                                    <LogOut className="w-4 h-4" /> WYLOGUJ SIĘ
-                                </button>
-
+                                {user && (
+                                    <button
+                                        type="button"
+                                        onClick={handleLogout}
+                                        className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold text-danger-fg hover:bg-danger-bg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        <LogOut className="w-4.5 h-4.5" aria-hidden />
+                                        Wyloguj się
+                                    </button>
+                                )}
                             </div>
-                        ) : (
-                            <div className="pt-2 mt-2 border-t border-outline-variant/15">
-                                <Link
-                                    className={getMobileLinkClass("/login")}
-                                    href="/login"
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                >
-                                    ZALOGUJ SIĘ
-                                </Link>
-                            </div>
-                        )}
-
-                        <Link
-                            href={bookingHref}
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="bg-primary text-on-primary px-6 py-3.5 rounded-xl font-headline font-black text-sm tracking-widest hover:brightness-110 transition-all text-center mt-3 w-full block shadow-lg"
-                        >
-                            UMÓW WIZYTĘ
-                        </Link>
-                    </nav>
-                </>
-            )}
+                        </nav>
+                    </div>,
+                    document.body
+                )}
         </nav>
     );
 }

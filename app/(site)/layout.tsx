@@ -51,6 +51,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <NavBar
         user={databaseUser}
         isVip={Boolean(databaseUser && vipMembership)}
+        vipPlanName={databaseUser && vipMembership ? vipMembership.planName : null}
         unreadNotificationsCount={unreadNotificationsCount}
         hasActiveServicePromo={hasActiveServicePromo}
         hasActiveMembershipPromo={hasActiveMembershipPromo && !blocksNewCheckout(vipMembership)}

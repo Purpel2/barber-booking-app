@@ -73,11 +73,15 @@ test.describe("Chaos: strona publiczna i logowanie (bez sesji)", () => {
         await expectHealthyPage(page);
     });
 
-    test("mobilne menu: seria przełączeń kończy się spójnym stanem", async ({ page }, info) => {
+    test("mobilne menu: seria otwarć i zamknięć kończy się spójnym stanem", async ({ page }, info) => {
         test.skip(info.project.name === "desktop", "Menu mobilne poniżej 1280 px.");
         await visit(page, "/");
         const toggle = page.locator('button[aria-controls="mobile-menu"]');
-        for (let i = 0; i < 9; i++) await toggle.click();
+        for (let i = 0; i < 4; i++) {
+            await toggle.click();
+            await page.locator("#mobile-menu").getByRole("button", { name: "Zamknij menu" }).click();
+        }
+        await toggle.click();
         await expect(toggle).toHaveAttribute("aria-expanded", "true");
         await expect(page.locator("#mobile-menu")).toBeVisible();
         await page.keyboard.press("Escape");

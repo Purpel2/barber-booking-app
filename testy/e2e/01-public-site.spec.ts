@@ -68,8 +68,8 @@ test.describe("Strona publiczna", () => {
 
         await toggle.click();
         await expect(page.locator("#mobile-menu")).toBeVisible();
-        await expect(page.getByRole("button", { name: "Zamknij menu" })).toHaveAttribute("aria-expanded", "true");
-        await page.getByRole("button", { name: "Zamknij menu" }).click();
+        await expect(page.locator('button[aria-controls="mobile-menu"]')).toHaveAttribute("aria-expanded", "true");
+        await page.locator("#mobile-menu").getByRole("button", { name: "Zamknij menu" }).click();
         await expect(page.locator("#mobile-menu")).toBeHidden();
 
         await page.getByRole("button", { name: "Otwórz menu" }).click();
