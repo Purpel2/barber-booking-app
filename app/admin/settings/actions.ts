@@ -89,11 +89,9 @@ type SettingsRow = Awaited<ReturnType<typeof prisma.salonSettings.findUnique>>;
 
 /**
  * Wiersz z bazy → dane dla klienta: Decimal → number i daty → ISO (nie są serializowalne do komponentu klienta).
- * Pomija dawne pola tekstowe regulaminu, polityki prywatności i polityki odwołań (dokumenty są teraz plikami PDF).
  */
 function toSettingsData(row: NonNullable<SettingsRow>, openingHours: OpeningHour[]): SalonSettingsData {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { noShowFeeAmount, lateCancelFeeAmount, updatedAt, termsPdfUpdatedAt, privacyPdfUpdatedAt, termsOfService, privacyPolicy, cancellationPolicy, ...rest } = row;
+    const { noShowFeeAmount, lateCancelFeeAmount, updatedAt, termsPdfUpdatedAt, privacyPdfUpdatedAt, ...rest } = row;
     return {
         ...rest,
         termsPdfUpdatedAt: termsPdfUpdatedAt?.toISOString() ?? null,

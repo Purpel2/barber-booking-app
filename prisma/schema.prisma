@@ -530,7 +530,6 @@ model MembershipPlan {
   price                  Int
   interval               String                   @default("msc")
   features               String[]
-  isPopular              Boolean                  @default(false)
   /// false = zarchiwizowany (niewidoczny w sprzedaży); usuwanie planu z subskrybentami zablokowane
   isActive               Boolean                  @default(true)
   /// Cena cykliczna w Stripe (price_…) – bez niej plan nie może być sprzedany online
@@ -799,9 +798,6 @@ model SalonSettings {
   /// Opłata za odwołanie po terminie bezpłatnego odwołania (zł, 0 = brak)
   lateCancelFeeAmount    Decimal @default(0) @db.Decimal(10, 2)
 
-  termsOfService     String? @db.Text
-  privacyPolicy      String? @db.Text
-  cancellationPolicy String? @db.Text
   /// Regulamin w PDF wgrany w panelu (NULL = domyślny plik /dokumenty/regulamin.pdf)
   termsPdfUrl         String?
   termsPdfUpdatedAt   DateTime?
