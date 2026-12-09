@@ -24,7 +24,7 @@ interface ScheduleExceptionModalProps {
 }
 
 const TYPES: { id: ScheduleExceptionType; label: string; hint: string; icon: typeof Palmtree }[] = [
-    { id: "ABSENCE", label: "Nieobecność", hint: "Urlop, L4, szkolenie — cały dzień", icon: Palmtree },
+    { id: "ABSENCE", label: "Nieobecność", hint: "Urlop, L4, szkolenie – cały dzień", icon: Palmtree },
     { id: "HOURS", label: "Inne godziny", hint: "Inna zmiana w wybrane dni", icon: Clock },
     { id: "BREAK", label: "Przerwa", hint: "Blokada części dnia", icon: Coffee },
 ];
@@ -96,7 +96,7 @@ export function ScheduleExceptionModal({ barbers, initialBarberId, today, onClos
             notify.success(
                 (res.collisions?.length ?? 0) > 0
                     ? `Wyjątek zapisany. Do obsłużenia: ${res.collisions!.length} wiz.`
-                    : "Wyjątek zapisany — brak kolidujących wizyt."
+                    : "Wyjątek zapisany – brak kolidujących wizyt."
             );
             onSaved();
         });

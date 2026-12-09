@@ -7,7 +7,7 @@ import { SERVICE_PROMO_TARGETS, priceForPromoItem, promotionAppliesAt, isOffPeak
 export * from "./promotions-shared";
 
 /**
- * Silnik promocji usług — wspólny dla rezerwacji online, rezerwacji z panelu (telefon / walk-in)
+ * Silnik promocji usług – wspólny dla rezerwacji online, rezerwacji z panelu (telefon / walk-in)
  * i prezentacji cennika. Moduł czysty poza `getActiveServicePromotions` (odczyt z bazy).
  */
 
@@ -109,7 +109,7 @@ export function calculateServicePrice(
 }
 
 /**
- * Promocje aktywne dziś (okno dat obejmuje teraz lub zaczyna się w przyszłości — dla wyceny wizyt na
+ * Promocje aktywne dziś (okno dat obejmuje teraz lub zaczyna się w przyszłości – dla wyceny wizyt na
  * przyszłe terminy). Wycena wizyty i tak sprawdza okno dat względem startu wizyty.
  */
 export async function getActiveServicePromotions(options: { includeUpcoming?: boolean } = {}): Promise<ActivePromoItem[]> {

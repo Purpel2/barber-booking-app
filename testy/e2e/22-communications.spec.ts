@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Komunikacja z klientami — Administrator", () => {
+test.describe("Komunikacja z klientami – Administrator", () => {
     useRole("admin");
 
     test("kampania domyślnie do wszystkich klientów; cron wyjaśniony prostym językiem", async ({ page }) => {

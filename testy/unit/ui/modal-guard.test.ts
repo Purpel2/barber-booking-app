@@ -34,7 +34,7 @@ beforeEach(() => {
 
 describe("Okna: pytanie „Odrzucić zmiany?” przy zamykaniu z niezapisanymi zmianami", () => {
     const base = { closeOnClickOutside: true, closeOnEsc: true };
-    it("bez zmian — zamyka jak dotąd", () => {
+    it("bez zmian – zamyka jak dotąd", () => {
         for (const source of ["backdrop", "escape", "close-button"] as const) expect(modalCloseDecision({ ...base, source, dirty: false })).toBe("close");
     });
     it("ze zmianami: tło nic nie robi, Esc i „X” pytają", () => {

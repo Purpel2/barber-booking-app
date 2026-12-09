@@ -1,7 +1,7 @@
 import { applyDiscountCodeToQuote, type BookingQuote, type CodeQuoteResult } from "@/lib/pricing/booking-quote";
 import { describeDiscount, type DiscountCodeType } from "@/lib/discount-codes/core";
 
-export const PROMOTIONS_BETTER = "Promocje nie łączą się — obecna promocja jest korzystniejsza niż ten kod.";
+export const PROMOTIONS_BETTER = "Promocje nie łączą się – obecna promocja jest korzystniejsza niż ten kod.";
 export const CODE_NO_EFFECT = "Kod nie obniża ceny tej wizyty.";
 
 export interface CodePreviewFields {

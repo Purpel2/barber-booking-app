@@ -68,7 +68,7 @@ test.describe("Stanowisko barbera", () => {
     });
 
     test("kasa przy fotelu: napiwki, formy płatności, podsumowanie i powrót (bez zapisu)", async ({ page }, info) => {
-        test.skip(info.project.name === "mobile", "Na telefonie kasa otwiera się w arkuszu — sprawdzane w scenariuszu z zapisem.");
+        test.skip(info.project.name === "mobile", "Na telefonie kasa otwiera się w arkuszu – sprawdzane w scenariuszu z zapisem.");
         await openChair(page);
         test.skip(!(await pickFromFilter(page, "W fotelu")), "Brak wizyty w fotelu (IN_PROGRESS).");
 

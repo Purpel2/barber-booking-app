@@ -44,7 +44,7 @@ beforeEach(() => vi.clearAllMocks());
 describe("Szybki walk-in", () => {
     it("powód wyłączenia barbera zamiast pustego szarego kafelka", () => {
         expect(walkInBarberStatus({ window: { startMinute: 600, gapMinutes: 15, isNow: true }, freeUntil: "10:15", reason: null, servicesCount: 0 })).toEqual({
-            label: "Wolny tylko 15 min — za krótko na usługę",
+            label: "Wolny tylko 15 min – za krótko na usługę",
             tone: "muted",
             disabled: true,
         });

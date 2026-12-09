@@ -136,7 +136,7 @@ export async function createDiscountCodeAction(input: DiscountCodeFormInput): Pr
     if (userId) {
         const owner = await prisma.user.findUnique({ where: { id: userId }, select: { isGuest: true, isArchived: true } });
         if (!owner || owner.isArchived) return { error: "Nie znaleziono klienta." };
-        if (owner.isGuest) return { error: "Klient bez konta nie zarezerwuje online — kod dedykowany wymaga konta klienta." };
+        if (owner.isGuest) return { error: "Klient bez konta nie zarezerwuje online – kod dedykowany wymaga konta klienta." };
     }
 
     try {
@@ -204,12 +204,12 @@ export async function setDiscountCodeActiveAction(id: string, isActive: boolean)
     return { success: true };
 }
 
-/** Usunięcie tylko kodu bez użyć — użyty kod zostaje w historii (można go wyłączyć). */
+/** Usunięcie tylko kodu bez użyć – użyty kod zostaje w historii (można go wyłączyć). */
 export async function deleteDiscountCodeAction(id: string): Promise<{ success?: boolean; error?: string }> {
     const admin = await assertPermission(PERMISSION);
     const row = await prisma.discountCode.findUnique({ where: { id }, select: { code: true, _count: { select: { redemptions: true } } } });
     if (!row) return { error: "Nie znaleziono kodu." };
-    if (row._count.redemptions > 0) return { error: "Kod był już użyty — wyłącz go zamiast usuwać (historia wizyt zostaje)." };
+    if (row._count.redemptions > 0) return { error: "Kod był już użyty – wyłącz go zamiast usuwać (historia wizyt zostaje)." };
     await prisma.discountCode.delete({ where: { id } });
     await recordAuditLog({ userId: admin.id, action: "DISCOUNT_CODE_DELETED", entity: "DiscountCode", entityId: id, oldValues: { code: row.code } });
     revalidatePath("/admin/discount-codes");
@@ -240,7 +240,7 @@ export async function searchCodeOwnersAction(query: string): Promise<{ id: strin
 
 /**
  * Wysyłka kodu dedykowanego e-mailem (szablon transakcyjny: kod, wartość, ważność, link do rezerwacji)
- * + powiadomienie w aplikacji. Wiadomość serwisowa 1:1 — blokowana po rezygnacji klienta z komunikacji (opt-out).
+ * + powiadomienie w aplikacji. Wiadomość serwisowa 1:1 – blokowana po rezygnacji klienta z komunikacji (opt-out).
  */
 export async function sendDiscountCodeEmailAction(codeId: string): Promise<{ success?: boolean; error?: string; sentTo?: string }> {
     const admin = await assertPermission(PERMISSION);
@@ -252,7 +252,7 @@ export async function sendDiscountCodeEmailAction(codeId: string): Promise<{ suc
     const user = code.user;
     if (user.isArchived) return { error: "Konto klienta jest zarchiwizowane." };
     if (!user.email) return { error: "Klient nie ma adresu e-mail." };
-    if (user.marketingOptOutAt) return { error: "Klient zrezygnował z wiadomości e-mail — przekaż kod telefonicznie." };
+    if (user.marketingOptOutAt) return { error: "Klient zrezygnował z wiadomości e-mail – przekaż kod telefonicznie." };
     if (!code.isActive || (code.validUntil && code.validUntil < new Date())) return { error: "Kod jest nieaktywny lub wygasł." };
 
     const salon = await getPublicSalonProfile().catch(() => null);
@@ -279,6 +279,6 @@ export async function sendDiscountCodeEmailAction(codeId: string): Promise<{ suc
         data: { userId: user.id, channel: "EMAIL", recipient: user.email, status: deliveryStatusOf(res), error: res.error, providerMessageId: res.messageId, metadata: { kind: "DISCOUNT_CODE", codeId: code.id, by: admin.id } },
     });
     await recordAuditLog({ userId: admin.id, action: "DISCOUNT_CODE_SENT", entity: "DiscountCode", entityId: code.id, newValues: { code: code.code, userId: user.id, email: res.success } });
-    if (!res.success) return { error: "Kod zapisany w powiadomieniach klienta, ale e-mail nie dotarł — sprawdź log doręczeń." };
+    if (!res.success) return { error: "Kod zapisany w powiadomieniach klienta, ale e-mail nie dotarł – sprawdź log doręczeń." };
     return { success: true, sentTo: user.email };
 }

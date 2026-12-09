@@ -15,7 +15,7 @@ export class DevOnlyError extends Error {
 
 /**
  * Rzuca DevOnlyError poza środowiskiem deweloperskim.
- * Wywoływać PIERWSZĄ instrukcją każdej akcji serwerowej narzędzi dev — Server Actions są
+ * Wywoływać PIERWSZĄ instrukcją każdej akcji serwerowej narzędzi dev – Server Actions są
  * publicznymi endpointami POST i można je wywołać z pominięciem strony i nawigacji.
  */
 export function assertDevEnvironment(): void {

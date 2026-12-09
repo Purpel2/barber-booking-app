@@ -44,7 +44,7 @@ export function ledgerExpiry(s: AbuseSnapshot, now: Date, noShowExpirationDays: 
     return until > now.getTime() ? new Date(until) : null;
 }
 
-/** Łączenie dwóch stanów — zawsze surowszy (np. dwa usunięte konta na ten sam numer). */
+/** Łączenie dwóch stanów – zawsze surowszy (np. dwa usunięte konta na ten sam numer). */
 export function mergeSnapshots(a: AbuseSnapshot, b: AbuseSnapshot): AbuseSnapshot {
     const last = [a.lastNoShowAt, b.lastNoShowAt].filter((d): d is Date => d instanceof Date).sort((x, y) => y.getTime() - x.getTime())[0] ?? null;
     return {
@@ -85,7 +85,7 @@ export async function rememberAbuseHistory(
 
 /**
  * Przy nowym koncie / zmianie numeru: liczniki z rejestru wracają na konto (surowszy stan wygrywa), wpis jest kasowany.
- * Nigdy nie rzuca — błąd rejestru nie może zablokować rejestracji.
+ * Nigdy nie rzuca – błąd rejestru nie może zablokować rejestracji.
  */
 export async function restoreAbuseHistory(userId: string, phonePrefix: string | null, phoneBody: string | null, now: Date = new Date()): Promise<boolean> {
     try {

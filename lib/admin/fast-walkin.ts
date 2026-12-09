@@ -61,7 +61,7 @@ export function walkInBarberStatus(b: {
         };
     }
     if (b.servicesCount === 0) {
-        return { label: `${w.isNow ? "Wolny" : `Od ${hhmm(w.startMinute)}`} tylko ${w.gapMinutes} min — za krótko na usługę`, tone: "muted", disabled: true };
+        return { label: `${w.isNow ? "Wolny" : `Od ${hhmm(w.startMinute)}`} tylko ${w.gapMinutes} min – za krótko na usługę`, tone: "muted", disabled: true };
     }
     return w.isNow
         ? { label: `Wolny teraz${b.freeUntil ? ` · do ${b.freeUntil}` : ""}`, tone: "success", disabled: false }

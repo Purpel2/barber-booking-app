@@ -28,7 +28,7 @@ function hoursOpen(sinceIso: string, now: number): number {
 }
 
 /**
- * Stan bieżącej zmiany kasowej (recepcja). Kwoty oczekiwane tylko z VIEW_FINANCES — pozostali liczą "na ślepo".
+ * Stan bieżącej zmiany kasowej (recepcja). Kwoty oczekiwane tylko z VIEW_FINANCES – pozostali liczą "na ślepo".
  */
 export function DashboardCashDrawer({ initialStatus }: DashboardCashDrawerProps) {
     const [status, setStatus] = useState(initialStatus);
@@ -83,7 +83,7 @@ export function DashboardCashDrawer({ initialStatus }: DashboardCashDrawerProps)
             {isStale && (
                 <p className="flex items-start gap-2 rounded-xl border border-warning-border bg-warning-bg p-2.5 text-xs text-warning-fg" role="status">
                     <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden />
-                    Zmiana trwa ponad {CASH_SHIFT_STALE_HOURS} h — zamknij kasę przed kolejnym dniem.
+                    Zmiana trwa ponad {CASH_SHIFT_STALE_HOURS} h – zamknij kasę przed kolejnym dniem.
                 </p>
             )}
 

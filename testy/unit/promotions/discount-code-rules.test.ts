@@ -44,7 +44,7 @@ describe("Promocje nie łączą się z kodem", () => {
         expect(q.totalPrice).toBe(95);
         expect(q.replacedPromotionNames).toEqual(["Słaba"]);
     });
-    it("promocje lepsze na wszystkich pozycjach — kod nic nie daje, komunikat dla klienta", () => {
+    it("promocje lepsze na wszystkich pozycjach – kod nic nie daje, komunikat dla klienta", () => {
         const base = quoteOf([line("cut", 100, 40, "Mocna")]);
         const q = applyDiscountCodeToQuote(base, { discountType: "FIXED_AMOUNT", value: 20 });
         expect(q).toMatchObject({ codeDiscount: 0, totalPrice: 60, promotionsBetter: true });
@@ -52,7 +52,7 @@ describe("Promocje nie łączą się z kodem", () => {
         expect(p.fields).toMatchObject({ appliedCode: null, codeError: PROMOTIONS_BETTER });
         expect(p.quote.totalPrice).toBe(60);
     });
-    it("remis — zostaje promocja (bez zbędnej zmiany)", () => {
+    it("remis – zostaje promocja (bez zbędnej zmiany)", () => {
         const q = applyDiscountCodeToQuote(quoteOf([line("cut", 100, 20, "Równa")]), { discountType: "PERCENTAGE", value: 20 });
         expect(q.codeDiscount).toBe(0);
         expect(q.lines[0].promotionName).toBe("Równa");

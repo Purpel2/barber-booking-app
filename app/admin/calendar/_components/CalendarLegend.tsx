@@ -11,7 +11,7 @@ interface CalendarLegendProps {
 
 const STATUS_ORDER: StatusToneKey[] = ["CONFIRMED", "PENDING_ONLINE", "COMPLETED", "NO_SHOW", "CANCELLED"];
 
-/** Legenda kalendarza — kolory pochodzą z tego samego modułu co kafle (appointment-tones). */
+/** Legenda kalendarza – kolory pochodzą z tego samego modułu co kafle (appointment-tones). */
 export function CalendarLegend({ colorMode, barbers = [] }: CalendarLegendProps) {
     if (colorMode !== "status" && colorMode !== "barber") return null;
     return (

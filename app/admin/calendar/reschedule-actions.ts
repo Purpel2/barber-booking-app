@@ -352,7 +352,7 @@ export async function getBarberDayAvailabilityAction(params: {
 }
 
 /**
- * Pasek tygodnia w oknie przełożenia: dla 7 dni — czy barber pracuje i ile wolnych godzin startu (jedno zapytanie
+ * Pasek tygodnia w oknie przełożenia: dla 7 dni – czy barber pracuje i ile wolnych godzin startu (jedno zapytanie
  * zakresowe, bez przekładanej wizyty w zajętości). Dni wolne widać, zanim się w nie kliknie.
  */
 export async function getRescheduleWeekAction(params: { barberId: string; weekStart: string; durationMinutes: number; reservationId?: string }): Promise<RescheduleWeekDay[]> {

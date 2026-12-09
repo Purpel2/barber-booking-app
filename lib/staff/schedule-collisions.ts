@@ -28,7 +28,7 @@ export interface CollisionCandidate {
 
 const overlaps = (aStart: number, aEnd: number, bStart: number, bEnd: number) => aStart < bEnd && bStart < aEnd;
 
-/** Czysta funkcja: które wizyty nie mieszczą się w nowym grafiku. `days` — tylko dni, które się zmieniają. */
+/** Czysta funkcja: które wizyty nie mieszczą się w nowym grafiku. `days` – tylko dni, które się zmieniają. */
 export function findScheduleCollisions(reservations: CollisionCandidate[], days: WeeklyDay[], overrideDates: Set<string>): ScheduleCollision[] {
     const byDay = new Map(days.map((d) => [d.dayOfWeek, d]));
     const out: ScheduleCollision[] = [];

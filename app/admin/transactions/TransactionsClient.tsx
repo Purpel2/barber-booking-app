@@ -32,7 +32,7 @@ const dayFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, day: "numeric", 
 function paymentSummary(tx: LedgerEntry): string {
     if (tx.paymentMethod === "ONLINE") return METHOD_LABEL.ONLINE;
     if (tx.payments.length > 1) return tx.payments.map((p) => `${METHOD_LABEL[p.method] ?? p.method} ${formatPLN(Math.abs(p.amount))}`).join(" + ");
-    return METHOD_LABEL[tx.paymentType ?? tx.payments[0]?.method ?? ""] ?? "—";
+    return METHOD_LABEL[tx.paymentType ?? tx.payments[0]?.method ?? ""] ?? "–";
 }
 
 const PRESETS: [string, string][] = [
@@ -44,7 +44,7 @@ const PRESETS: [string, string][] = [
 ];
 
 /**
- * Rejestr transakcji — księga operacyjna salonu (nie dokument fiskalny).
+ * Rejestr transakcji – księga operacyjna salonu (nie dokument fiskalny).
  * Paginacja, zakres dat (doba Europe/Warsaw) i filtry po stronie serwera; zwroty zgrupowane pod sprzedażą.
  */
 export default function TransactionsClient({ ledger }: { ledger: LedgerPage }) {
@@ -425,7 +425,7 @@ export default function TransactionsClient({ ledger }: { ledger: LedgerPage }) {
                                 <input type="text" inputMode="decimal" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value.replace(/[^\d.,]/g, ""))} className={`${field} tabular-nums text-sm`} />
                             </label>
                             {refunding.paymentMethod === "ONLINE" ? (
-                                <p className="flex flex-col gap-1 text-on-surface-variant">Forma zwrotu<span className="min-h-11 flex items-center text-on-surface">Stripe — na kartę klienta</span></p>
+                                <p className="flex flex-col gap-1 text-on-surface-variant">Forma zwrotu<span className="min-h-11 flex items-center text-on-surface">Stripe – na kartę klienta</span></p>
                             ) : (
                                 <label className="flex flex-col gap-1 text-on-surface-variant">
                                     Forma zwrotu

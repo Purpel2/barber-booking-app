@@ -53,7 +53,7 @@ export function AppointmentQuickActions({ apt, onAction, revealOnHover = false }
                     onClick={() => onAction(apt, "start")}
                     className={`${btn} bg-surface-container-highest border-success-border text-success-fg hover:bg-success/20`}
                     aria-label={`Rozpocznij wizytę: ${apt.user.fullName}`}
-                    title="Klient na fotelu — start"
+                    title="Klient na fotelu – start"
                 >
                     <Play className="w-4 h-4 fill-current" aria-hidden="true" />
                 </button>

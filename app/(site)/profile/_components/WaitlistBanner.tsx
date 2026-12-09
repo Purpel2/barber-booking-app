@@ -19,7 +19,7 @@ const dayLabel = (date: string) =>
 const RANGE: Record<string, string> = { ALL_DAY: "cały dzień", MORNING: "rano (do 12:00)", AFTERNOON: "po południu (od 12:00)" };
 
 /**
- * Kolejka w profilu: oferty zwolnionych terminów („kto pierwszy, ten lepszy” — link do gotowej rezerwacji)
+ * Kolejka w profilu: oferty zwolnionych terminów („kto pierwszy, ten lepszy” – link do gotowej rezerwacji)
  * i lista dni, na które klient czeka (z możliwością wypisania się).
  */
 export default function WaitlistBanner({ initialOffers, waitingEntries = [] }: WaitlistBannerProps) {
@@ -69,7 +69,7 @@ export default function WaitlistBanner({ initialOffers, waitingEntries = [] }: W
                                         {slot.barberName ?? offer.barberName} · {offer.serviceNames.join(", ")}
                                     </p>
                                     <p className="text-xs text-on-surface-variant mt-2 max-w-xl">
-                                        Ten termin dostały naraz wszystkie osoby z kolejki — rezerwuje ten, kto pierwszy potwierdzi.
+                                        Ten termin dostały naraz wszystkie osoby z kolejki – rezerwuje ten, kto pierwszy potwierdzi.
                                     </p>
                                 </div>
                             </div>
@@ -94,7 +94,7 @@ export default function WaitlistBanner({ initialOffers, waitingEntries = [] }: W
             {waiting.length > 0 && (
                 <section className="rounded-2xl border border-surface-container-high bg-surface-container p-4 space-y-2" aria-label="Kolejka oczekujących">
                     <p className="text-xs font-bold text-on-surface flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-primary" aria-hidden /> Czekasz w kolejce — damy znać e-mailem i w aplikacji, gdy zwolni się termin
+                        <Bell className="w-4 h-4 text-primary" aria-hidden /> Czekasz w kolejce – damy znać e-mailem i w aplikacji, gdy zwolni się termin
                     </p>
                     <ul className="divide-y divide-surface-container-high/70">
                         {waiting.map((w) => (

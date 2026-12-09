@@ -4,6 +4,25 @@ import { prisma } from "@/lib/prisma";
 import { assertPermission } from "@/lib/auth/permissions";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { revalidatePath } from "next/cache";
+import { notifyUser } from "@/lib/notifications/notify-user";
+
+/**
+ * Powiadomienie autora opinii o jej ukryciu albo przywróceniu na stronie.
+ * @param review - Autor, barber i nowy stan publikacji.
+ */
+async function notifyReviewVisibility(review: { userId: string; barberName: string; isApproved: boolean }): Promise<void> {
+    await notifyUser(
+        review.userId,
+        review.isApproved
+            ? { title: "Twoja opinia jest znowu widoczna", message: `Opinia o wizycie u ${review.barberName} wróciła na stronę salonu.`, type: "ANNOUNCEMENT", linkUrl: "/reviews" }
+            : {
+                  title: "Twoja opinia została ukryta",
+                  message: `Opinia o wizycie u ${review.barberName} nie jest widoczna na stronie, bo nie spełnia zasad publikacji. W razie pytań napisz do salonu.`,
+                  type: "ANNOUNCEMENT",
+                  linkUrl: "/contact",
+              }
+    );
+}
 
 export interface AdminReviewItem {
     id: string;
@@ -183,10 +202,15 @@ export async function toggleReviewApproval(reviewId: string, isApproved: boolean
     try {
         const admin = await assertPermission("MANAGE_COMMUNICATIONS");
 
+        const before = await prisma.review.findUnique({ where: { id: reviewId }, select: { isApproved: true } });
         const updated = await prisma.review.update({
             where: { id: reviewId },
             data: { isApproved },
+            include: { barber: { select: { name: true } } },
         });
+        if (before && before.isApproved !== isApproved) {
+            await notifyReviewVisibility({ userId: updated.userId, barberName: updated.barber.name, isApproved });
+        }
 
         await recordAuditLog({
             userId: admin.id,
@@ -217,10 +241,19 @@ export async function replyToReview(reviewId: string, replyText: string) {
             return { error: "Odpowiedź na opinię musi mieć minimum 3 znaki." };
         }
 
+        const before = await prisma.review.findUnique({ where: { id: reviewId }, select: { adminReply: true } });
         const updated = await prisma.review.update({
             where: { id: reviewId },
             data: { adminReply: trimmed },
         });
+        if (!before?.adminReply) {
+            await notifyUser(updated.userId, {
+                title: "Salon odpowiedział na Twoją opinię",
+                message: trimmed.length > 200 ? `${trimmed.slice(0, 200)}…` : trimmed,
+                type: "MESSAGE",
+                linkUrl: "/reviews",
+            });
+        }
 
         await recordAuditLog({
             userId: admin.id,
@@ -391,10 +424,15 @@ export async function bulkApproveReviews(reviewIds: string[], isApproved = true)
     try {
         const admin = await assertPermission("MANAGE_COMMUNICATIONS");
 
+        const changed = await prisma.review.findMany({
+            where: { id: { in: reviewIds }, isApproved: !isApproved },
+            select: { userId: true, barber: { select: { name: true } } },
+        });
         await prisma.review.updateMany({
             where: { id: { in: reviewIds } },
             data: { isApproved },
         });
+        for (const r of changed) await notifyReviewVisibility({ userId: r.userId, barberName: r.barber.name, isApproved });
 
         await recordAuditLog({
             userId: admin.id,
@@ -434,7 +472,7 @@ export async function reorderFaqItem(faqId: string, newOrder: number) {
     }
 }
 
-/** Zapis kolejności FAQ (jedna lista — przeciągnij / strzałki). */
+/** Zapis kolejności FAQ (jedna lista – przeciągnij / strzałki). */
 export async function saveFaqOrderAction(orderedIds: string[]) {
     const admin = await assertPermission("MANAGE_COMMUNICATIONS");
     if (orderedIds.length === 0 || new Set(orderedIds).size !== orderedIds.length) {

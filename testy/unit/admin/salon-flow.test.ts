@@ -63,6 +63,7 @@ vi.mock("@/lib/prisma", () => {
             findFirst: vi.fn(),
         },
         review: {
+            findUnique: vi.fn().mockResolvedValue(null),
             update: vi.fn(),
         },
         publicFaqItem: {

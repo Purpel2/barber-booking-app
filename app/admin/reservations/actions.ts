@@ -92,7 +92,7 @@ export async function listReservationsAction(input: ReservationsFilter & { offse
     };
 }
 
-/** Pełny rekord w formacie kalendarza — ten sam AppointmentSheet co w /admin/calendar. */
+/** Pełny rekord w formacie kalendarza – ten sam AppointmentSheet co w /admin/calendar. */
 export async function getReservationSheetItemAction(reservationId: string): Promise<CalendarAppointmentItem | null> {
     await assertPermission("VIEW_SALON_CALENDAR");
     const r = await prisma.reservation.findUnique({

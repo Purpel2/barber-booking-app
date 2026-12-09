@@ -169,7 +169,7 @@ describe("Klub VIP: limity i wykorzystanie pakietu", () => {
                     action: "VIP_BENEFIT_REVERTED",
                     entity: "Reservation",
                     entityId: "res-cancelled-123",
-                    reason: "Odwołanie wizyty — przywrócono limit darmowej wizyty w pakiecie VIP",
+                    reason: "Odwołanie wizyty – przywrócono limit darmowej wizyty w pakiecie VIP",
                 })
             );
 

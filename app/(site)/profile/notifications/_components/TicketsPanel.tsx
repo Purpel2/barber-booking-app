@@ -43,7 +43,7 @@ export function TicketsPanel({ initialTickets, initialOpenId }: { initialTickets
             const now = new Date().toISOString();
             patch(open.id, { status: "NEW", closedBy: null, updatedAt: now, messages: [...open.messages, { id: `local-${now}`, authorRole: "CLIENT", body, createdAt: now }] });
             setDraft("");
-            notify.success(open.status === "CLOSED" ? "Wiadomość wysłana — sprawa wróciła do salonu." : "Wiadomość wysłana do salonu.");
+            notify.success(open.status === "CLOSED" ? "Wiadomość wysłana – sprawa wróciła do salonu." : "Wiadomość wysłana do salonu.");
         });
     };
 

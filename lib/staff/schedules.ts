@@ -27,7 +27,7 @@ export interface BarberDailyScheduleResult {
  * 3. Nadpisania dnia pracy (BarberDayOverride)
  * 4. Grafik tygodniowy (BarberSchedule)
  * 5. Wiele przerw w ciągu dnia (BarberBreak)
- * 6. Godziny otwarcia salonu (SalonOpeningHour) — zewnętrzna granica: zamknięty dzień = wolne, godziny przycięte
+ * 6. Godziny otwarcia salonu (SalonOpeningHour) – zewnętrzna granica: zamknięty dzień = wolne, godziny przycięte
  */
 export async function getBarberDailySchedule(
     barberId: string,
@@ -87,7 +87,7 @@ export interface DailyScheduleInput {
 }
 
 /**
- * Czysta reguła grafiku dnia (bez bazy) — jedno źródło prawdy dla pojedynczego dnia i dla zakresów.
+ * Czysta reguła grafiku dnia (bez bazy) – jedno źródło prawdy dla pojedynczego dnia i dla zakresów.
  */
 export function resolveDailySchedule(input: DailyScheduleInput): BarberDailyScheduleResult {
     const { barberId, dateStr, barber, dayOffs, dayOverride, weeklySchedule, openingHours } = input;

@@ -33,7 +33,7 @@ function CutFormulaCard({ formula }: { formula: ClientCutProfileView | null }) {
                 )}
             </div>
             {empty ? (
-                <p className="text-sm text-on-surface-variant">Brak zapisanej formuły — barber uzupełni ją po wizycie w widoku „Mój fotel”.</p>
+                <p className="text-sm text-on-surface-variant">Brak zapisanej formuły – barber uzupełni ją po wizycie w widoku „Mój fotel”.</p>
             ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-2">
                     {CUT_FORMULA_FIELDS.filter((f) => formula?.[f]).map((f) => (
@@ -59,7 +59,7 @@ export function OverviewTab({ profile, setProfile }: { profile: UserProfile360Da
         { icon: Wallet, label: "Wartość klienta", value: formatPLN(metrics.totalSpent) },
         { icon: CheckCircle2, label: "Zrealizowane wizyty", value: String(metrics.completedVisits) },
         { icon: TrendingUp, label: "Średni koszyk", value: formatPLN(metrics.averageSpend) },
-        { icon: User, label: "Ulubiony barber", value: metrics.favoriteBarberName ?? "—" },
+        { icon: User, label: "Ulubiony barber", value: metrics.favoriteBarberName ?? "–" },
     ];
     return (
         <div className="space-y-4">
@@ -253,7 +253,7 @@ function RestrictionsCard({ profile, setProfile }: { profile: UserProfile360Data
                 </button>
             </div>
             {profile.restrictions.length === 0 ? (
-                <p className="text-xs text-on-surface-variant">Brak wykluczeń — klient może być umówiony do każdego barbera.</p>
+                <p className="text-xs text-on-surface-variant">Brak wykluczeń – klient może być umówiony do każdego barbera.</p>
             ) : (
                 <ul className="space-y-2">
                     {profile.restrictions.map((r) => (

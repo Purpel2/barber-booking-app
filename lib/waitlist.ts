@@ -139,7 +139,22 @@ export async function cancelWaitlistEntry(id: string, userId: string): Promise<b
 /** Wpisy na miniony dzień wygasają; oferty terminów, które już minęły, wracają do oczekiwania. */
 export async function expireStaleWaitlist(now = new Date()): Promise<void> {
     const today = toWarsawDayKey(now);
-    await prisma.waitlistEntry.updateMany({ where: { status: { in: ["WAITING", "OFFERED"] }, targetDate: { lt: today } }, data: { status: "EXPIRED", offeredSlot: undefined } });
+    const stale = await prisma.waitlistEntry.findMany({
+        where: { status: { in: ["WAITING", "OFFERED"] }, targetDate: { lt: today } },
+        select: { id: true, userId: true, targetDate: true },
+    });
+    if (stale.length) {
+        await prisma.waitlistEntry.updateMany({ where: { id: { in: stale.map((s) => s.id) } }, data: { status: "EXPIRED", offeredSlot: undefined } });
+        await prisma.notification.createMany({
+            data: stale.map((s) => ({
+                userId: s.userId,
+                title: "Wpis w kolejce wygasł",
+                message: `Na ${s.targetDate ? dayLabel(s.targetDate) : "wybrany dzień"} nie zwolnił się pasujący termin. Możesz zapisać się na inny dzień.`,
+                type: "WAITLIST" as const,
+                linkUrl: "/reservations",
+            })),
+        });
+    }
     const offered = await prisma.waitlistEntry.findMany({ where: { status: "OFFERED", targetDate: today }, select: { id: true, offeredSlot: true } });
     const lapsed = offered.filter((o) => isOfferedSlot(o.offeredSlot) && new Date(o.offeredSlot.startTimeIso) <= now).map((o) => o.id);
     if (lapsed.length) await prisma.waitlistEntry.updateMany({ where: { id: { in: lapsed }, status: "OFFERED" }, data: { status: "WAITING" } });
@@ -152,7 +167,7 @@ const dayLabel = (date: string) =>
 /**
  * Zwolniony termin → oferta dla WSZYSTKICH pasujących osób naraz („kto pierwszy, ten lepszy”):
  * ten dzień, ten barber albo „dowolny”, pora dnia, a usługi klienta mieszczą się w wolnym oknie u tego barbera.
- * Termin nie jest blokowany — rezerwuje ten, kto pierwszy potwierdzi (zwykła ścieżka rezerwacji z pełną walidacją).
+ * Termin nie jest blokowany – rezerwuje ten, kto pierwszy potwierdzi (zwykła ścieżka rezerwacji z pełną walidacją).
  * Powiadomienie w aplikacji + e-mail z linkiem do gotowej rezerwacji. Zwraca liczbę wysłanych ofert.
  */
 export async function notifyWaitlistOnSlotFreed({
@@ -220,7 +235,7 @@ export async function notifyWaitlistOnSlotFreed({
                 data: {
                     userId: entry.userId,
                     title: "Zwolnił się termin z Twojej kolejki",
-                    message: `${when} u ${barber.name}. Kto pierwszy potwierdzi, ten rezerwuje — kliknij, aby zarezerwować.`,
+                    message: `${when} u ${barber.name}. Kto pierwszy potwierdzi, ten rezerwuje – kliknij, aby zarezerwować.`,
                     type: "WAITLIST",
                     linkUrl: bookingPath,
                 },
@@ -234,11 +249,11 @@ export async function notifyWaitlistOnSlotFreed({
                 text: `Zwolnił się termin ${when} u ${barber.name}. Kto pierwszy potwierdzi, ten rezerwuje: ${origin()}${bookingPath}`,
                 html: transactionalEmailHtml({
                     heading: "Zwolnił się termin z Twojej kolejki",
-                    intro: `Dobra wiadomość — zwolnił się termin, na który czekasz. Termin dostają naraz wszystkie osoby z kolejki: rezerwuje ten, kto pierwszy potwierdzi.`,
+                    intro: `Dobra wiadomość – zwolnił się termin, na który czekasz. Termin dostają naraz wszystkie osoby z kolejki: rezerwuje ten, kto pierwszy potwierdzi.`,
                     rows: [
                         ["Termin", when],
                         ["Barber", barber.name],
-                        ["Usługi", entry.serviceNames.join(", ") || "—"],
+                        ["Usługi", entry.serviceNames.join(", ") || "–"],
                     ],
                     cta: { label: "Zarezerwuj ten termin", url: `${origin()}${bookingPath}` },
                     salon,
@@ -251,7 +266,7 @@ export async function notifyWaitlistOnSlotFreed({
 
 /**
  * Po zapisaniu wizyty: wpis, z którego klient zarezerwował, jest zamknięty (ACCEPTED);
- * pozostałe oferty tego terminu wracają do oczekiwania z informacją „termin zajęty — zostajesz w kolejce”.
+ * pozostałe oferty tego terminu wracają do oczekiwania z informacją „termin zajęty – zostajesz w kolejce”.
  */
 export async function settleWaitlistAfterBooking(input: { barberId: string; start: Date; end: Date; userId: string; waitlistEntryId?: string | null }): Promise<void> {
     if (input.waitlistEntryId) {
@@ -269,7 +284,7 @@ export async function settleWaitlistAfterBooking(input: { barberId: string; star
                 data: {
                     userId: o.userId,
                     title: "Termin z kolejki jest już zajęty",
-                    message: `Ktoś był szybszy — termin ${slot.time} (${dayLabel(slot.date)}) jest zarezerwowany. Zostajesz w kolejce na ten dzień.`,
+                    message: `Ktoś był szybszy – termin ${slot.time} (${dayLabel(slot.date)}) jest zarezerwowany. Zostajesz w kolejce na ten dzień.`,
                     type: "WAITLIST",
                     linkUrl: "/profile",
                 },
@@ -278,7 +293,7 @@ export async function settleWaitlistAfterBooking(input: { barberId: string; star
     }
 }
 
-/** „Nie pasuje mi” — oferta tego terminu znika, klient zostaje w kolejce na inne terminy tego dnia. */
+/** „Nie pasuje mi” – oferta tego terminu znika, klient zostaje w kolejce na inne terminy tego dnia. */
 export async function skipWaitlistOffer(id: string, userId: string): Promise<boolean> {
     const res = await prisma.waitlistEntry.updateMany({ where: { id, userId, status: "OFFERED" }, data: { status: "WAITING" } });
     return res.count > 0;
@@ -289,7 +304,7 @@ export async function findActiveWaitlistEntry(userId: string, barberId: string, 
     return prisma.waitlistEntry.findFirst({ where: { userId, barberId, targetDate, status: { in: ["WAITING", "OFFERED"] } }, select: { id: true } });
 }
 
-/** Zwolniony termin wizyty (odwołanie, przełożenie) → oferty dla kolejki. Błędy tylko logowane — nie psują akcji. */
+/** Zwolniony termin wizyty (odwołanie, przełożenie) → oferty dla kolejki. Błędy tylko logowane – nie psują akcji. */
 export async function offerFreedReservationSlot(r: { barberId: string; startTime: Date; endTime?: Date }): Promise<void> {
     try {
         if (!r?.startTime) return;

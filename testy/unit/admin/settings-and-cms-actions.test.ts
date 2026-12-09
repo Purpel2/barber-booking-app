@@ -11,6 +11,7 @@ vi.mock("@/lib/prisma", () => ({
             upsert: vi.fn(),
         },
         review: {
+            findMany: vi.fn().mockResolvedValue([]),
             updateMany: vi.fn(),
         },
         publicFaqItem: {

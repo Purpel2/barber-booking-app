@@ -15,7 +15,7 @@ export function reasonText(v: ReasonValue): string | null {
     return t.length >= REASON_MIN ? t.slice(0, REASON_MAX) : null;
 }
 
-/** „Inne” wybrane, ale tekst za krótki — blokuje zapis także w polach opcjonalnych. */
+/** „Inne” wybrane, ale tekst za krótki – blokuje zapis także w polach opcjonalnych. */
 export function reasonIncomplete(v: ReasonValue): boolean {
     return v.choice === OTHER_REASON && reasonText(v) === null;
 }

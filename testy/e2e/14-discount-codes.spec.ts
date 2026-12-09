@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Kody rabatowe — Klient", () => {
+test.describe("Kody rabatowe – Klient", () => {
     useRole("client");
 
     test("rezerwacja online: pole kodu rabatowego, błędny kod nie zmienia ceny", async ({ page }) => {
@@ -21,10 +21,10 @@ test.describe("Kody rabatowe — Klient", () => {
     });
 });
 
-test.describe("Kody rabatowe — Recepcja", () => {
+test.describe("Kody rabatowe – Recepcja", () => {
     useRole("admin");
 
-    test("pole kodu rabatowego w „Nowej wizycie”: błędny kod — komunikat, cena bez zmian", async ({ page }) => {
+    test("pole kodu rabatowego w „Nowej wizycie”: błędny kod – komunikat, cena bez zmian", async ({ page }) => {
         await visit(page, "/admin/calendar");
         await page.keyboard.press("n");
         const box = page.getByTestId("manual-discount-code");
@@ -37,7 +37,7 @@ test.describe("Kody rabatowe — Recepcja", () => {
     });
 });
 
-test.describe("Kody rabatowe — Administrator", () => {
+test.describe("Kody rabatowe – Administrator", () => {
     useRole("admin");
 
     test("zakładka Kody rabatowe: lista, formularz z losowaniem kodu i rodzajem kodu", async ({ page }) => {
@@ -77,7 +77,7 @@ test.describe("Kody rabatowe — Administrator", () => {
         test.skip((await first.count()) === 0, "Brak klientów.");
         await first.click();
         const action = page.getByTestId("client-discount-code");
-        test.skip((await action.count()) === 0, "Klient bez konta (gość) — kod dedykowany niedostępny.");
+        test.skip((await action.count()) === 0, "Klient bez konta (gość) – kod dedykowany niedostępny.");
         await action.click();
         const dialog = page.getByRole("dialog", { name: "Kod rabatowy dla klienta" });
         await expect(dialog).toBeVisible();

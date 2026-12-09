@@ -1,7 +1,7 @@
 import { Kbd } from "@/app/admin/_kit/ui/Kbd";
 
 /**
- * Podpowiedź skrótu klawiszowego — tylko przy precyzyjnym wskaźniku (mysz / gładzik), ukryta dla czytników
+ * Podpowiedź skrótu klawiszowego – tylko przy precyzyjnym wskaźniku (mysz / gładzik), ukryta dla czytników
  * (przycisk ma `aria-keyshortcuts`). `onPrimary`: wariant na wypełnionym przycisku głównym.
  */
 export function KeyHint({ k, onPrimary = false }: { k: string; onPrimary?: boolean }) {

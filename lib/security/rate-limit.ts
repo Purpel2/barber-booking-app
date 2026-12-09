@@ -17,7 +17,7 @@ export interface RateLimitResult {
 }
 
 /**
- * Sprawdza i — gdy dozwolone — rejestruje zdarzenie. Stare wpisy klucza są usuwane przy okazji.
+ * Sprawdza i – gdy dozwolone – rejestruje zdarzenie. Stare wpisy klucza są usuwane przy okazji.
  * Atomowo: transakcja z blokadą doradczą na klucz, więc równoległe żądania nie przeskoczą limitu.
  */
 export async function consumeRateLimit(key: string, limit: number, windowMs: number, now = new Date()): Promise<RateLimitResult> {

@@ -139,7 +139,7 @@ export interface CodeQuoteResult extends BookingQuote {
 /**
  * Kod rabatowy. Zasada „promocje nie łączą się”: na jednej pozycji działa albo promocja,
  * albo kod. Kod obejmuje pozycje bez promocji; dla pozycji z promocją wybierany jest wariant korzystniejszy
- * dla klienta (pełne przeszukanie — koszyk ma kilka pozycji). Pozycja pokryta przez VIP (0 zł) nie bierze udziału.
+ * dla klienta (pełne przeszukanie – koszyk ma kilka pozycji). Pozycja pokryta przez VIP (0 zł) nie bierze udziału.
  * Remis = zostają promocje. Rabat rozkłada się na pozycje (`discountAmount`), więc zapis i Stripe używają tych samych linii.
  */
 export function applyDiscountCodeToQuote(
@@ -207,7 +207,7 @@ export function validateAddonSelection(
     }
     for (const addon of services.filter((s) => s.isAddon)) {
         if (addon.addonFor.length > 0 && !addon.addonFor.some((p) => ids.has(p.id))) {
-            return `„${addon.name}” to dodatek — wybierz też usługę główną, do której pasuje.`;
+            return `„${addon.name}” to dodatek – wybierz też usługę główną, do której pasuje.`;
         }
     }
     return null;

@@ -5,7 +5,7 @@ import { Clock } from "lucide-react";
 import { Card } from "@/app/admin/_kit/ui";
 import { WEEKDAY_LABELS, hhmmToMinute, minuteToHHMM, type OpeningHour } from "@/lib/settings/opening-hours-shared";
 
-/** Godziny otwarcia per dzień tygodnia — zewnętrzna granica kalendarza, grafików i rezerwacji online. */
+/** Godziny otwarcia per dzień tygodnia – zewnętrzna granica kalendarza, grafików i rezerwacji online. */
 export function OpeningHoursEditor({ value, onChange }: { value: OpeningHour[]; onChange: (next: OpeningHour[]) => void }) {
     const set = (dow: number, patch: Partial<OpeningHour>) => onChange(value.map((h) => (h.dayOfWeek === dow ? { ...h, ...patch } : h)));
     const copyMondayToWeekdays = () => {

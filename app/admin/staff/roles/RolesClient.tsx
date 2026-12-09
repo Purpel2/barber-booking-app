@@ -195,7 +195,7 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                 </h2>
                 {roles.length === 0 ? (
                     <p className="text-xs text-on-surface-variant rounded-2xl border border-surface-container-high bg-surface-container p-6 text-center">
-                        Brak ról — zacznij od szablonu.
+                        Brak ról – zacznij od szablonu.
                     </p>
                 ) : (
                     <div className="overflow-x-auto rounded-2xl border border-surface-container-high bg-surface-container">
@@ -256,14 +256,14 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                                                                 type="button"
                                                                 role="switch"
                                                                 aria-checked={on}
-                                                                aria-label={`${perm.label} — ${r.name}`}
+                                                                aria-label={`${perm.label} – ${r.name}`}
                                                                 disabled={isPending}
                                                                 onClick={() => toggleMatrixCell(r, perm.key)}
                                                                 className={`min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                                                                     on ? "bg-primary/20 border-primary/50 text-primary" : "bg-surface-input border-surface-container-high text-on-surface-variant/50"
                                                                 }`}
                                                             >
-                                                                {on ? <Check className="w-4 h-4" aria-hidden /> : <span aria-hidden>—</span>}
+                                                                {on ? <Check className="w-4 h-4" aria-hidden /> : <span aria-hidden>–</span>}
                                                             </button>
                                                         </td>
                                                     );
@@ -305,7 +305,7 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                                         {u.role !== "ADMIN" && u.staffRoleColor && (
                                             <span className="inline-block w-2 h-2 rounded-full mr-1.5 align-middle" style={{ backgroundColor: u.staffRoleColor }} aria-hidden />
                                         )}
-                                        {u.role === "ADMIN" ? "Administrator — pełny dostęp" : u.staffRoleName ?? "Bez roli"}
+                                        {u.role === "ADMIN" ? "Administrator – pełny dostęp" : u.staffRoleName ?? "Bez roli"}
                                         {u.customPermissions.length > 0 ? ` · +${u.customPermissions.length} indywidualnych` : ""}
                                     </p>
                                 </div>
@@ -334,7 +334,7 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                             </div>
                             <div className="flex flex-wrap gap-1">
                                 {u.effectivePermissions.length === 0 ? (
-                                    <span className="text-xs text-danger">Brak uprawnień — konto nie wejdzie do panelu.</span>
+                                    <span className="text-xs text-danger">Brak uprawnień – konto nie wejdzie do panelu.</span>
                                 ) : (
                                     u.effectivePermissions.map((p) => (
                                         <span
@@ -465,7 +465,7 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                         <label className="block text-xs font-bold text-on-surface">
                             Rola
                             <select value={accessRoleId} onChange={(e) => setAccessRoleId(e.target.value)} className={`${field} mt-1`}>
-                                <option value="">— bez roli —</option>
+                                <option value="">– bez roli –</option>
                                 {roles.map((r) => (
                                     <option key={r.id} value={r.id}>
                                         {r.name}
@@ -505,7 +505,7 @@ export default function RolesClient({ initialRoles, team }: RolesClientProps) {
                 }}
                 title="Odbierasz uprawnienia samemu sobie"
                 description={`Po zapisie stracisz: ${(pendingDemotion?.lost ?? []).map((p) => PERMISSION_LABEL[p]).join(", ")}. ${
-                    pendingDemotion?.lost.includes("MANAGE_STAFF") ? "Nie cofniesz tego sam — przywrócić je może tylko inna osoba z dostępem do zespołu. " : ""
+                    pendingDemotion?.lost.includes("MANAGE_STAFF") ? "Nie cofniesz tego sam – przywrócić je może tylko inna osoba z dostępem do zespołu. " : ""
                 }Kontynuować?`}
                 confirmButtonText="Tak, odbierz"
                 isDestructive

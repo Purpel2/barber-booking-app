@@ -28,6 +28,8 @@ import {
 import { uniqueBarberSlug } from "@/lib/barbers/slug-server";
 import { BARBER_SLUG_MAX, BARBER_SLUG_RE } from "@/lib/barbers/slug";
 import { revalidateBarberPages, saveBarberPageTexts, validateBarberPageTexts } from "@/lib/barbers/page-texts";
+import { notifyUser } from "@/lib/notifications/notify-user";
+import { notifyBarberScheduleChange } from "@/lib/staff/notify-staff";
 
 export interface StaffRoleItem {
     id: string;
@@ -241,7 +243,7 @@ export async function getTeamAccessAction(): Promise<TeamAccessUser[]> {
 
 /**
  * Rola i uprawnienia indywidualne pracownika (STAFF). Odebranie sobie VIEW_FINANCES / MANAGE_STAFF
- * wymaga `confirmSelfDemotion` — bez niego akcja zwraca listę traconych uprawnień do potwierdzenia.
+ * wymaga `confirmSelfDemotion` – bez niego akcja zwraca listę traconych uprawnień do potwierdzenia.
  */
 export async function updateUserAccessAction(input: {
     userId: string;
@@ -340,7 +342,7 @@ export async function setAccountTypeAction(input: {
 
     if (user.role === "ADMIN" && input.role !== "ADMIN") {
         const admins = await prisma.user.count({ where: { role: "ADMIN", isArchived: false } });
-        if (admins <= 1) return { error: "To jedyny administrator — nadaj najpierw rolę administratora innej osobie." };
+        if (admins <= 1) return { error: "To jedyny administrator – nadaj najpierw rolę administratora innej osobie." };
     }
 
     const staffRoleId = input.role === "STAFF" ? input.staffRoleId || null : null;
@@ -360,6 +362,16 @@ export async function setAccountTypeAction(input: {
         oldValues: { role: user.role, staffRoleId: user.staffRoleId },
         newValues: { role: input.role, staffRoleId },
     });
+    if (input.role !== user.role) {
+        await notifyUser(
+            user.id,
+            input.role === "USER"
+                ? { title: "Dostęp do panelu salonu wyłączony", message: "Twoje konto jest teraz kontem klienta.", type: "ANNOUNCEMENT", linkUrl: "/profile" }
+                : input.role === "ADMIN"
+                  ? { title: "Masz dostęp administratora", message: "Możesz zarządzać salonem w panelu administratora.", type: "ANNOUNCEMENT", linkUrl: "/admin" }
+                  : { title: "Masz konto pracownika", message: "Masz dostęp do stanowiska barbera i panelu salonu zgodnie z przydzieloną rolą.", type: "ANNOUNCEMENT", linkUrl: "/staff" }
+        );
+    }
     revalidatePath("/admin/staff/roles");
     revalidatePath("/admin/users");
     revalidatePath("/admin", "layout");
@@ -520,7 +532,7 @@ export async function updateBarberProfileAction(data: {
     const admin = await assertPermission("MANAGE_STAFF");
     if (!data.name.trim()) return { error: "Imię i nazwisko jest wymagane." };
     if (data.imageUrl && !/^(https?:\/\/|\/)/.test(data.imageUrl)) {
-        return { error: "Nieprawidłowy adres zdjęcia — wgraj plik ponownie." };
+        return { error: "Nieprawidłowy adres zdjęcia – wgraj plik ponownie." };
     }
     const profileError = validateBarberPageTexts(data);
     if (profileError) return { error: profileError };
@@ -691,6 +703,12 @@ export async function createBarber(data: {
         if (account.role === "USER") {
             await prisma.user.update({ where: { id: account.id }, data: { role: "STAFF" } });
         }
+        await notifyUser(account.id, {
+            title: "Masz profil barbera",
+            message: "Salon dodał Twój profil barbera. Grafik, wizyty i rozliczenia znajdziesz na stanowisku.",
+            type: "ANNOUNCEMENT",
+            linkUrl: "/staff",
+        });
         await recordAuditLog({
             userId: admin.id,
             action: "BARBER_CREATED",
@@ -853,6 +871,7 @@ export async function updateBarberWorkSchedule(
         revalidatePath("/admin/staff");
         revalidatePath("/admin/calendar");
         revalidatePath("/reservations");
+        await notifyBarberScheduleChange(barberId, admin.id, "Zmiana w Twoim grafiku", "Salon zaktualizował Twój grafik stały. Sprawdź godziny pracy.");
         return { success: true, collisionsAccepted: collisions.length };
     } catch (error) {
         console.error("Błąd podczas aktualizacji grafiku:", error);
@@ -892,7 +911,7 @@ export async function createStaffInvitationAction(data: {
         text: `Cześć,\n\n${admin.fullName} zaprasza Cię do zespołu ${salon?.name ?? "Fresh Cut"} jako: ${role.name}.\nZałóż konto (link ważny 7 dni, tylko dla tego adresu):\n${invite.inviteLink}\n`,
         html: transactionalEmailHtml({
             heading: "Zaproszenie do zespołu",
-            intro: `${admin.fullName} zaprasza Cię do zespołu ${salon?.name ?? "Fresh Cut"}. Załóż konto, korzystając z przycisku poniżej — link działa 7 dni i tylko dla tego adresu e-mail.`,
+            intro: `${admin.fullName} zaprasza Cię do zespołu ${salon?.name ?? "Fresh Cut"}. Załóż konto, korzystając z przycisku poniżej – link działa 7 dni i tylko dla tego adresu e-mail.`,
             rows: [
                 ["Rola", role.name],
                 ["Adres e-mail", invite.email],

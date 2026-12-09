@@ -17,7 +17,7 @@ const BTN = `min-h-11 w-full sm:w-auto px-5 rounded-xl text-sm font-bold inline-
 export default function NotFound() {
     return (
         <main className="min-h-dvh bg-background text-on-surface flex flex-col items-center justify-center px-4 py-12">
-            <Link href="/" aria-label="Fresh Cut — strona główna" className={`mb-10 rounded-xl ${FOCUS}`}>
+            <Link href="/" aria-label="Fresh Cut – strona główna" className={`mb-10 rounded-xl ${FOCUS}`}>
                 <BrandMark />
             </Link>
             <div className="w-full max-w-md bg-surface-container border border-surface-container-high rounded-2xl p-6 sm:p-8 text-center space-y-5">

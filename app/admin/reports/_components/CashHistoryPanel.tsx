@@ -7,7 +7,7 @@ import type { CashDrawerStatus, CashShiftCloseItem } from "../actions";
 
 const dt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/** Kasetka: stan i dziennik zamknięć (tylko podgląd — zamknięcie zmiany jest w Kalendarzu, przy recepcji). */
+/** Kasetka: stan i dziennik zamknięć (tylko podgląd – zamknięcie zmiany jest w Kalendarzu, przy recepcji). */
 export function CashHistoryPanel({ drawer, history }: { drawer: CashDrawerStatus; history: CashShiftCloseItem[] }) {
     const cs = drawer.currentShift;
     return (

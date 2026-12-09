@@ -13,7 +13,7 @@ const todayKey = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Wars
 const btn = "min-h-11 px-4 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 const field = "w-full min-h-11 bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-sm rounded-xl px-3 outline-none";
 
-/** Stan zamknięty: link nieaktywny — wyłącznie informacja o aktualnym terminie. */
+/** Stan zamknięty: link nieaktywny – wyłącznie informacja o aktualnym terminie. */
 function ClosedNotice({ state, view }: { state: OfferState; view: OfferView }) {
     const text =
         state.kind === "UPDATED_BY_SALON"

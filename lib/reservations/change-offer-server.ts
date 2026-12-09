@@ -31,7 +31,7 @@ export async function createChangeOffer(params: { reservationId: string; reason:
     return { token, path: offerPath(token) };
 }
 
-/** Recepcja zmieniła lub odwołała wizytę — otwarte linki dla klienta przestają działać. */
+/** Recepcja zmieniła lub odwołała wizytę – otwarte linki dla klienta przestają działać. */
 export async function supersedeChangeOffers(reservationId: string, db: Db = prisma): Promise<number> {
     const res = await db.reservationChangeOffer.updateMany({ where: { reservationId, status: "OPEN" }, data: { status: "SUPERSEDED", resolvedAt: new Date() } });
     return res.count;

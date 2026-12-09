@@ -15,7 +15,7 @@ describe("Walk-in z nadgodzinami", () => {
         expect(walkInFit({ startMinute: 1050, blockMinutes: 75, window, limits })).toEqual({ status: "OVERTIME", endMinute: 1125, overtimeMinutes: 45 });
         expect(walkInFit({ startMinute: 1050, blockMinutes: 120, window, limits })).toMatchObject({ status: "BLOCKED", reason: "Koliduje z wizytą o 19:00" });
     });
-    it("okno kończące się przed końcem zmiany (kolejna wizyta / przerwa) — nigdy nadgodziny", () => {
+    it("okno kończące się przed końcem zmiany (kolejna wizyta / przerwa) – nigdy nadgodziny", () => {
         const early: FreeWindow = { startMinute: 600, gapMinutes: 30, isNow: true };
         expect(walkInFit({ startMinute: 600, blockMinutes: 45, window: early, limits })).toMatchObject({ status: "BLOCKED" });
         expect(walkInFit({ startMinute: 600, blockMinutes: 45, window: early, limits: null })).toMatchObject({ status: "BLOCKED", reason: expect.stringContaining("10:30") });

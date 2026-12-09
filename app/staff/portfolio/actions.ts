@@ -64,7 +64,7 @@ export async function uploadPortfolioPhotoAction(formData: FormData): Promise<{ 
     return { success: true, item: { ...row, createdAt: row.createdAt.toISOString() } };
 }
 
-/** Barber usuwa własne zdjęcie (szkic albo opublikowane — znika też z /portfolio). */
+/** Barber usuwa własne zdjęcie (szkic albo opublikowane – znika też z /portfolio). */
 export async function deleteMyPortfolioItemAction(id: string): Promise<{ success?: boolean; error?: string }> {
     const me = await requireBarber();
     if ("error" in me) return { error: me.error };

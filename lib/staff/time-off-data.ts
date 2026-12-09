@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { countTimeOffDays, type TimeOffRequestView, type TimeOffStatusValue } from "@/lib/staff/time-off";
 
-/** Odczyt wniosków (bez sprawdzania uprawnień — wywołujący odpowiada za autoryzację). */
+/** Odczyt wniosków (bez sprawdzania uprawnień – wywołujący odpowiada za autoryzację). */
 export async function loadTimeOffRequests(where: { barberId?: string; status?: TimeOffStatusValue[] }, take = 50): Promise<TimeOffRequestView[]> {
     const rows = await prisma.timeOffRequest.findMany({
         where: {

@@ -28,7 +28,7 @@ export default function CmsClient({
         <div className="flex flex-col gap-6 w-full min-w-0">
             <PageHeader
                 title="Opinie i FAQ"
-                subtitle={`Średnia ${stats.averageRating || "—"} z ${stats.totalReviews} opinii · ${stats.pendingReviewsCount} do moderacji`}
+                subtitle={`Średnia ${stats.averageRating || "–"} z ${stats.totalReviews} opinii · ${stats.pendingReviewsCount} do moderacji`}
                 actions={
                     <Link href="/admin/communications" className="min-h-11 px-3 rounded-xl border border-surface-container-high bg-surface-container text-xs font-bold text-on-surface inline-flex items-center gap-1.5 hover:border-primary/50">
                         <Inbox className="w-4 h-4 text-primary" aria-hidden /> Wiadomości od klientów

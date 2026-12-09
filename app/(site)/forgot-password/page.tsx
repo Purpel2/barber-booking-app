@@ -23,7 +23,7 @@ export default function ForgotPasswordPage() {
     }
 
     return (
-        <AuthCardShell title="Nie pamiętasz hasła?" subtitle="Podaj adres e-mail konta — wyślemy link do ustawienia nowego hasła.">
+        <AuthCardShell title="Nie pamiętasz hasła?" subtitle="Podaj adres e-mail konta – wyślemy link do ustawienia nowego hasła.">
             {sent ? (
                 <div className="space-y-6">
                     <div role="status" className="p-4 bg-success-bg border border-success-border rounded-lg text-sm text-success-fg">{sent}</div>

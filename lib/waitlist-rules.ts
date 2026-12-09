@@ -26,7 +26,7 @@ export function offerBookingPath(entryId: string, slot: { barberId: string; date
     return `/reservations?${q.toString()}`;
 }
 
-/** Czy oferta nachodzi na zarezerwowany termin (ten sam barber, nakładające się godziny; bez końca — sam start). */
+/** Czy oferta nachodzi na zarezerwowany termin (ten sam barber, nakładające się godziny; bez końca – sam start). */
 export function offerOverlaps(
     offer: { barberId?: string; startTimeIso: string; endTimeIso?: string },
     booked: { barberId: string; start: Date; end: Date }

@@ -1,7 +1,7 @@
 import { parseWarsawTimeToUTC } from "@/lib/calendar";
 
 /**
- * Granice dni/tygodni/miesięcy liczone w strefie Europe/Warsaw — niezależnie od strefy serwera
+ * Granice dni/tygodni/miesięcy liczone w strefie Europe/Warsaw – niezależnie od strefy serwera
  * (na Vercelu proces działa w UTC, więc `startOfDay` z date-fns przesuwał "dziś" o 1–2 h).
  */
 

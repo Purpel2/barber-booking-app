@@ -288,7 +288,7 @@ export function FocusChair({ initial }: { initial: ChairDay }) {
                         <Timer className="w-6 h-6 text-primary" aria-hidden /> Spóźniam się
                     </button>
                 </div>
-                {!day.canOperate && <p className="text-sm text-on-surface-variant">Podgląd fotela innego barbera — akcje są wyłączone.</p>}
+                {!day.canOperate && <p className="text-sm text-on-surface-variant">Podgląd fotela innego barbera – akcje są wyłączone.</p>}
 
                 {focus.upNext.length > 0 && (
                     <section aria-label="Kolejni klienci" className="space-y-3">
@@ -322,7 +322,7 @@ export function FocusChair({ initial }: { initial: ChairDay }) {
     );
 }
 
-/** Notatki i formuła strzyżenia — to, czego barber potrzebuje przy lustrze. */
+/** Notatki i formuła strzyżenia – to, czego barber potrzebuje przy lustrze. */
 function ClientNotes({ details }: { details: ChairClientDetails | undefined }) {
     if (!details) return <p className="text-sm text-on-surface-variant">Wczytywanie karty klienta…</p>;
     const formula = CUT_FORMULA_FIELDS.map((f) => [f, details.cutProfile?.[f]] as const).filter(([, v]) => v);

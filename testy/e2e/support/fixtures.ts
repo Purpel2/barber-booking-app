@@ -38,7 +38,7 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
-/** Użyj zapisanej sesji danej roli w całym pliku/opisie; bez konta — skip. */
+/** Użyj zapisanej sesji danej roli w całym pliku/opisie; bez konta – skip. */
 export function useRole(role: E2ERole) {
     const state = storageStateFor(role);
     test.use({ storageState: fs.existsSync(state) ? state : { cookies: [], origins: [] } });

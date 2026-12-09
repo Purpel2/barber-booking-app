@@ -45,7 +45,7 @@ export const FOCUS_PRIMARY_LABEL: Record<FocusPrimary, string> = {
     NONE: "Brak kolejnych wizyt",
 };
 
-/** Postęp przytrzymania (0–1) — wyjście z trybu fotela bez PIN-u (W5-02). */
+/** Postęp przytrzymania (0–1) – wyjście z trybu fotela bez PIN-u (W5-02). */
 export function longPressProgress(heldMs: number, requiredMs: number): number {
     if (requiredMs <= 0) return 1;
     return Math.min(1, Math.max(0, heldMs / requiredMs));

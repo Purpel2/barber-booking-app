@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
+import { notifyStaffUser } from "@/lib/staff/notify-staff";
+import { warsawVisitLabel } from "@/lib/notifications/notify-user";
 
 export interface NoShowEvaluation {
     rawStrikes: number;
@@ -295,6 +297,23 @@ export interface RecordNoShowResult {
     error?: string;
 }
 
+/** Informacja dla barbera o nieobecności klienta na jego wizycie (pomija oznaczenie przez niego samego). Nigdy nie rzuca. */
+async function notifyBarberAboutNoShow(barberId: string, actorUserId: string | undefined, clientName: string, startTime: Date): Promise<void> {
+    try {
+        const barber = await prisma.barber.findUnique({ where: { id: barberId }, select: { userId: true } });
+        if (!barber?.userId || barber.userId === actorUserId) return;
+        await notifyStaffUser({
+            userId: barber.userId,
+            category: "CHANGES",
+            title: "Nieobecność klienta",
+            message: `${clientName} nie przyszedł na wizytę ${warsawVisitLabel(startTime)}. Termin jest oznaczony jako nieobecność.`,
+            linkUrl: "/staff/my-chair",
+        });
+    } catch (err: unknown) {
+        console.error("[No-show] Powiadomienie barbera nieudane:", err);
+    }
+}
+
 /**
  * Rejestruje nieobecność klienta (No-Show) z uwzględnieniem bypassu i ustawień salonu; wspólna ścieżka kalendarza i „Mojego fotela”:
  * - zmiana statusu warunkowa w transakcji, więc dwa szybkie kliknięcia dają jedno ostrzeżenie,
@@ -407,6 +426,7 @@ export async function recordNoShowIncident(params: {
     if (!applied) {
         return { success: true, willBlock: false, isBypassed, alreadyRecorded: true };
     }
+    await notifyBarberAboutNoShow(reservation.barberId, adminUserId, user.fullName, reservation.startTime);
     return { success: true, willBlock, isBypassed, newCount: nextCount, maxStrikes };
 }
 
@@ -419,10 +439,10 @@ export interface RevertNoShowResult {
 }
 
 /**
- * Cofa incydent No-Show: wizyta wraca do CONFIRMED, a konto klienta do stanu z migawki — ale tylko wtedy,
+ * Cofa incydent No-Show: wizyta wraca do CONFIRMED, a konto klienta do stanu z migawki – ale tylko wtedy,
  * gdy licznik klienta nie zmienił się od incydentu (inne no-show, ręczny reset, wygaśnięcie). W przeciwnym
  * razie cofamy sam status i zostawiamy licznik do ręcznej decyzji w karcie klienta (bez nadpisywania cudzych zmian).
- * `windowMs` — limit czasu od oznaczenia (personel); brak = bez limitu (recepcja / administrator).
+ * `windowMs` – limit czasu od oznaczenia (personel); brak = bez limitu (recepcja / administrator).
  */
 export async function revertNoShowIncident(params: {
     reservationId: string;
@@ -447,7 +467,7 @@ export async function revertNoShowIncident(params: {
     });
     if (windowMs != null) {
         if (!incident || now.getTime() - incident.createdAt.getTime() > windowMs) {
-            return { success: false, error: "Minął czas na cofnięcie — poproś recepcję o zmianę w kalendarzu." };
+            return { success: false, error: "Minął czas na cofnięcie – poproś recepcję o zmianę w kalendarzu." };
         }
     }
 
@@ -506,6 +526,6 @@ export async function revertNoShowIncident(params: {
         return { reverted: true, strikeReverted };
     });
 
-    if (!result.reverted) return { success: false, error: "Wizyta została już zmieniona — odśwież widok." };
+    if (!result.reverted) return { success: false, error: "Wizyta została już zmieniona – odśwież widok." };
     return { success: true, strikeReverted: result.strikeReverted };
 }

@@ -116,14 +116,14 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
             <div className="h-16 flex items-center justify-between gap-2 px-3 xl:px-4 border-b border-surface-container-high/60 shrink-0">
                 <Link
                     href="/admin"
-                    aria-label="Fresh Cut — pulpit panelu"
+                    aria-label="Fresh Cut – pulpit panelu"
                     className={`${fullOnlyFlex} items-center min-h-11 min-w-0 rounded-xl px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                     <BrandMark caption="Zarządzanie salonem" />
                 </Link>
                 <Link
                     href="/admin"
-                    aria-label="Fresh Cut — przejdź do pulpitu"
+                    aria-label="Fresh Cut – przejdź do pulpitu"
                     className={`${railOnlyFlex} w-11 h-11 mx-auto rounded-xl items-center justify-center text-primary hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
                 >
                     <BrandMarkIcon className="w-6 h-6" />

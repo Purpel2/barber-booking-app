@@ -369,7 +369,7 @@ function NewAppointmentForm({
                                     </span>
                                     <span className="block text-on-surface-variant tabular-nums">
                                         Wizyty {vipBalance.fullUsed}/{vipBalance.fullTotal} · Odświeżenia {vipBalance.refreshUsed}/{vipBalance.refreshTotal} w tym okresie
-                                        {!vipBalance.canUse && " — limit wykorzystany (rozliczenie ponad limit: szczegóły wizyty, uprawnienie kierownika)"}
+                                        {!vipBalance.canUse && " – limit wykorzystany (rozliczenie ponad limit: szczegóły wizyty, uprawnienie kierownika)"}
                                     </span>
                                 </span>
                             </label>
@@ -565,7 +565,7 @@ function NewAppointmentForm({
                                     role="radio"
                                     aria-checked={on}
                                     disabled={disabled}
-                                    title={`${t.time} — ${SLOT_STATE_LABEL[t.state]}`}
+                                    title={`${t.time} – ${SLOT_STATE_LABEL[t.state]}`}
                                     aria-label={`${t.time}, ${SLOT_STATE_LABEL[t.state]}`}
                                     data-state={t.state}
                                     onClick={() => {
@@ -605,7 +605,7 @@ function NewAppointmentForm({
                             aria-label="Inna godzina (poza siatką grafiku)"
                             className="min-h-11 bg-surface-container-lowest border border-surface-container-high text-on-surface text-xs rounded-xl px-2 outline-none focus:border-primary tabular-nums"
                         >
-                            <option value="">—</option>
+                            <option value="">–</option>
                             {TIME_OPTIONS.map((t) => (
                                 <option key={t} value={t}>
                                     {t}
@@ -616,7 +616,7 @@ function NewAppointmentForm({
                 </div>
                 {!slotsLoading && slotData?.isWorking && (manualTime || !selectedTile || selectedTile.state !== "free") && (
                     <p className="mt-1.5 text-xs text-warning-fg" role="status">
-                        {time} jest poza wolnymi godzinami grafiku — system sprawdzi kolizje przy zapisie.
+                        {time} jest poza wolnymi godzinami grafiku – system sprawdzi kolizje przy zapisie.
                     </p>
                 )}
             </fieldset>

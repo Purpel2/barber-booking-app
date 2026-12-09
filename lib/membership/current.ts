@@ -40,7 +40,7 @@ export function blocksNewCheckout(m: Pick<CurrentVipMembership, "status"> | null
 
 /**
  * Krótki opis stanu członkostwa dla klienta.
- * Anulowana (lub z wyłączonym odnowieniem) działa do końca opłaconego okresu — klient musi to zobaczyć.
+ * Anulowana (lub z wyłączonym odnowieniem) działa do końca opłaconego okresu – klient musi to zobaczyć.
  */
 export function vipStatusText(m: Pick<CurrentVipMembership, "status" | "cancelAtPeriodEnd">, expiresLabel: string): string {
     if (m.status === "PAUSED") return `Wstrzymana, ważna do ${expiresLabel}`;

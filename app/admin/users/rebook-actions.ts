@@ -69,16 +69,16 @@ export async function getClientRebookOptionsAction(params: {
     });
     if (!user) return { error: "Nie znaleziono klienta." };
     if (user.isArchived) return { error: "Konto jest zarchiwizowane." };
-    if (user.isBlocked) return { error: "Konto jest zablokowane — odblokuj je przed umówieniem wizyty." };
+    if (user.isBlocked) return { error: "Konto jest zablokowane – odblokuj je przed umówieniem wizyty." };
 
     const completed = user.reservations.filter((r) => r.status === "COMPLETED" && r.startTime <= now);
     const upcoming = user.reservations.filter((r) => r.status === "CONFIRMED" && r.startTime > now);
     const last = completed[0];
-    if (!last) return { error: "Klient nie ma zakończonych wizyt — umów pierwszą wizytę z kalendarza." };
+    if (!last) return { error: "Klient nie ma zakończonych wizyt – umów pierwszą wizytę z kalendarza." };
 
     const retention = computeRetention(completed.map((r) => r.startTime), upcoming.map((r) => r.startTime), now);
     const activeLines = last.services.filter((s) => s.service.isActive);
-    if (activeLines.length === 0) return { error: "Usługi z ostatniej wizyty są nieaktywne — umów wizytę z kalendarza." };
+    if (activeLines.length === 0) return { error: "Usługi z ostatniej wizyty są nieaktywne – umów wizytę z kalendarza." };
     const serviceIds = activeLines.map((s) => s.serviceId);
 
     const [allBarbers, services] = await Promise.all([
@@ -156,7 +156,7 @@ export async function bookClientRebookAction(input: {
     time: string;
 }): Promise<{ error?: string; success?: boolean; reservationId?: string; startIso?: string }> {
     await assertPermission("MANAGE_APPOINTMENTS");
-    if (input.barberId === REBOOK_ANY_BARBER) return { error: "Wybierz konkretną godzinę — barber jest przypisany do terminu." };
+    if (input.barberId === REBOOK_ANY_BARBER) return { error: "Wybierz konkretną godzinę – barber jest przypisany do terminu." };
     const res = await createManualAppointment({
         date: input.date,
         time: input.time,

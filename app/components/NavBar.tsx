@@ -100,7 +100,7 @@ export default function NavBar({
     return (
         <nav aria-label="Główna nawigacja" className="sticky top-0 w-full z-50 h-20 bg-background/80 backdrop-blur-md border-b border-primary/15 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)]">
             <div className="flex justify-between items-center gap-3 px-4 sm:px-8 h-full max-w-full">
-                <Link href="/" aria-label="Fresh Cut — strona główna" className="flex items-center gap-2 sm:gap-3 shrink-0 group focus:outline-none select-none">
+                <Link href="/" aria-label="Fresh Cut – strona główna" className="flex items-center gap-2 sm:gap-3 shrink-0 group focus:outline-none select-none">
                     <BrandMarkIcon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 text-primary transition-transform duration-300 group-hover:scale-[1.02]" />
 
                     <BrandName shine className="text-xl sm:text-2xl font-black tracking-tighter font-headline block whitespace-nowrap" />

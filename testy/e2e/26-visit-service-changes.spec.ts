@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Zmiana usług wizyty — Barber", () => {
+test.describe("Zmiana usług wizyty – Barber", () => {
     useRole("barber");
 
     test("„Zmień usługi” przy kliencie w fotelu (zapis)", async ({ page }, info) => {
@@ -28,7 +28,7 @@ test.describe("Zmiana usług wizyty — Barber", () => {
     });
 });
 
-test.describe("Zmiana usług wizyty — Administrator", () => {
+test.describe("Zmiana usług wizyty – Administrator", () => {
     useRole("admin");
 
     test("„Zmień usługi” w szczegółach wizyty pokazuje nowy koniec i kwotę", async ({ page }, info) => {

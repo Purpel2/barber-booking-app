@@ -122,7 +122,7 @@ export function ServicePricingMatrix({ onChanged, catalog = [] }: ServicePricing
                 <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" aria-hidden />
                 <p>
                     Puste pole = cena i czas bazowe usługi. Zmiana zapisuje się po opuszczeniu pola. Odznaczenie „wykonuje” ukrywa
-                    usługę u tego barbera w rezerwacji online i w walk-inie. Stawka barbera jest ceną katalogową — promocje liczą się od niej.
+                    usługę u tego barbera w rezerwacji online i w walk-inie. Stawka barbera jest ceną katalogową – promocje liczą się od niej.
                 </p>
             </div>
 
@@ -198,7 +198,7 @@ export function ServicePricingMatrix({ onChanged, catalog = [] }: ServicePricing
                                                 {cell.performs && (
                                                     <div className="grid grid-cols-2 gap-1.5">
                                                         <label className="block">
-                                                            <span className="sr-only">Cena {row.name} — {b.name} (zł)</span>
+                                                            <span className="sr-only">Cena {row.name} – {b.name} (zł)</span>
                                                             <input
                                                                 inputMode="decimal"
                                                                 value={draft.price}
@@ -212,7 +212,7 @@ export function ServicePricingMatrix({ onChanged, catalog = [] }: ServicePricing
                                                             />
                                                         </label>
                                                         <label className="block">
-                                                            <span className="sr-only">Czas {row.name} — {b.name} (min)</span>
+                                                            <span className="sr-only">Czas {row.name} – {b.name} (min)</span>
                                                             <input
                                                                 inputMode="numeric"
                                                                 value={draft.duration}

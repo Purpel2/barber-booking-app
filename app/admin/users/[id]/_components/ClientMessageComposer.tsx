@@ -87,8 +87,8 @@ export function ClientMessageComposer({
                 </fieldset>
                 <p className="text-xs text-on-surface-variant">
                     {channelLocked
-                        ? "Klient zrezygnował z wiadomości e-mail — dostępna tylko wiadomość w aplikacji."
-                        : "Wiadomość serwisowa 1:1 (termin, sprawa klienta). Promocje wysyłaj z Komunikacji — tam obowiązują zgody marketingowe."}
+                        ? "Klient zrezygnował z wiadomości e-mail – dostępna tylko wiadomość w aplikacji."
+                        : "Wiadomość serwisowa 1:1 (termin, sprawa klienta). Promocje wysyłaj z Komunikacji – tam obowiązują zgody marketingowe."}
                 </p>
             </div>
         </Modal>

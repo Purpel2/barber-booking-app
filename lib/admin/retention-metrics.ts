@@ -25,7 +25,7 @@ const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 1000) / 10 :
 
 /**
  * @param periodVisits wizyty barberów z okresu (start w okresie)
- * @param followUps kolejne wizyty tych klientów (dowolny barber, bez anulowanych) — co najmniej 42 dni po końcu okresu, jeśli dostępne
+ * @param followUps kolejne wizyty tych klientów (dowolny barber, bez anulowanych) – co najmniej 42 dni po końcu okresu, jeśli dostępne
  */
 export function computeBarberRetention(periodVisits: RetentionVisit[], followUps: RetentionVisit[], now: Date): BarberRetention[] {
     const byUser = new Map<string, RetentionVisit[]>();

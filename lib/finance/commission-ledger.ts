@@ -52,7 +52,7 @@ export async function loadBarberCommissionRates(client: PrismaClient | Prisma.Tr
     }));
 }
 
-/** Prowizja barbera za okres [start, endExclusive) — ta sama ścieżka co raport prowizji. */
+/** Prowizja barbera za okres [start, endExclusive) – ta sama ścieżka co raport prowizji. */
 export async function loadBarberCommissionSummary(
     client: PrismaClient | Prisma.TransactionClient,
     barberId: string,

@@ -26,7 +26,7 @@ const actionButtonClass =
     "min-h-11 shrink-0 inline-flex items-center gap-1 px-3 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-surface-container-high text-on-surface text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer";
 
 /**
- * "Wymaga uwagi": każda pozycja obsługiwana jednym kliknięciem —
+ * "Wymaga uwagi": każda pozycja obsługiwana jednym kliknięciem –
  * wizyta do rozliczenia otwiera kasę (CheckoutModal), braki magazynowe → przefiltrowany Magazyn.
  */
 export function DashboardAttentionCenter({ items, onCheckout }: DashboardAttentionCenterProps) {

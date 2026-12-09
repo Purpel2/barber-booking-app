@@ -16,7 +16,7 @@ export interface PublicSalonProfile {
 
 /**
  * Dane kontaktowe dla stron publicznych (kontakt, stopka, e-maile).
- * Zwykła funkcja serwerowa — NIE Server Action, więc nie jest wywoływalna z przeglądarki.
+ * Zwykła funkcja serwerowa – NIE Server Action, więc nie jest wywoływalna z przeglądarki.
  * Tylko odczyt: brak rekordu → `null` (bez tworzenia wiersza domyślnego przy anonimowym żądaniu).
  */
 export async function getPublicSalonProfile(): Promise<PublicSalonProfile | null> {

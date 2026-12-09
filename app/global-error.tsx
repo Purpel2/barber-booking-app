@@ -20,7 +20,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
                     <p className="font-headline text-2xl font-extrabold tracking-eyebrow"><BrandName /></p>
                     <h1 className="font-headline text-xl font-bold text-on-surface">Aplikacja napotkała błąd</h1>
                     <p className="text-sm text-on-surface-variant leading-relaxed">
-                        Odśwież stronę. Jeśli problem wraca, zadzwoń do salonu — chętnie pomożemy z rezerwacją.
+                        Odśwież stronę. Jeśli problem wraca, zadzwoń do salonu – chętnie pomożemy z rezerwacją.
                     </p>
                     {error.digest && <p className="text-xs text-on-surface-variant tabular-nums">Kod zgłoszenia: {error.digest}</p>}
                     <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">

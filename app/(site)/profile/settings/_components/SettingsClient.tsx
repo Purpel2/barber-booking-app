@@ -258,7 +258,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                 </div>
                 {notice === "phone" && (
                     <div role="alert" className="p-4 rounded-2xl bg-warning-bg border border-warning-border text-sm text-warning-fg">
-                        Uzupełnij numer telefonu w sekcji „Dane osobowe” — bez niego nie zarezerwujesz wizyty online.
+                        Uzupełnij numer telefonu w sekcji „Dane osobowe” – bez niego nie zarezerwujesz wizyty online.
                     </div>
                 )}
                 {notice === "email" && (

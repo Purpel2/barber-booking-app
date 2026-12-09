@@ -342,7 +342,7 @@ export async function runBackfill() {
       await prisma.reminderRuleSet.upsert({ where: { id: "default" }, update: data, create: { id: "default", ...data } });
       report.reminderRules = 1;
     }
-    console.log(`[OK] ReminderRuleSet: ${report.reminderRules ? "zaimportowano plik" : "brak pliku — wartości domyślne"}.`);
+    console.log(`[OK] ReminderRuleSet: ${report.reminderRules ? "zaimportowano plik" : "brak pliku – wartości domyślne"}.`);
   } catch (err) {
     const msg = `Błąd przetwarzania notification-rules.json: ${err instanceof Error ? err.message : String(err)}`;
     report.errors.push(msg);

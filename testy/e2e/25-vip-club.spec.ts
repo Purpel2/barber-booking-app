@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Klub VIP w panelu — Administrator", () => {
+test.describe("Klub VIP w panelu – Administrator", () => {
     useRole("admin");
 
     test("pakiety VIP: bez pola „Rabat na kosmetyki”", async ({ page }) => {

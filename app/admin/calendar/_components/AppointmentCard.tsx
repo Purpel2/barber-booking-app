@@ -67,7 +67,7 @@ export function AppointmentCard({ apt, colorMode, onSelect, options, barbers = [
     const range = `${time}–${format(aptEnd, "HH:mm")}`;
     const shortName = shortClientName(apt.user.fullName);
     const paymentLabel = isPaid ? "opłacona" : "do zapłaty";
-    const ariaLabel = `${unsettled ? "Uwaga — nierozliczona. " : ""}${range}, ${apt.user.fullName}${apt.user.isVip ? " (VIP)" : ""}, ${apt.barber.name}, ${apt.services.map((s) => s.name).join(", ")}, płatność ${paymentLabel}`;
+    const ariaLabel = `${unsettled ? "Uwaga – nierozliczona. " : ""}${range}, ${apt.user.fullName}${apt.user.isVip ? " (VIP)" : ""}, ${apt.barber.name}, ${apt.services.map((s) => s.name).join(", ")}, płatność ${paymentLabel}`;
 
     const dot = (
         <span
@@ -79,7 +79,7 @@ export function AppointmentCard({ apt, colorMode, onSelect, options, barbers = [
     const tags = (
         <>
             {unsettled && (
-                <span className="inline-flex items-center text-danger-fg shrink-0" title="Uwaga — nierozliczona: wizyta minęła, a nie została zamknięta w kasie" data-testid="unsettled-mark">
+                <span className="inline-flex items-center text-danger-fg shrink-0" title="Uwaga – nierozliczona: wizyta minęła, a nie została zamknięta w kasie" data-testid="unsettled-mark">
                     <AlertTriangle className="w-3.5 h-3.5" aria-hidden />
                 </span>
             )}

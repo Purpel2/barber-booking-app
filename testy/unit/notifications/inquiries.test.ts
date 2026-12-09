@@ -80,7 +80,7 @@ describe("Zgłoszenia: statusy i akcje klienta", () => {
         expect(h.db.inquiryMessage.create).toHaveBeenCalledWith({ data: expect.objectContaining({ inquiryId: "i1", authorRole: "CLIENT", authorId: "u1", body: "Jeszcze jedno pytanie" }) });
         expect(h.db.contactInquiry.update).toHaveBeenCalledWith({ where: { id: "i1" }, data: expect.objectContaining({ status: "NEW", closedAt: null, closedBy: null }) });
     });
-    it("closeMyTicketAction: zamyka jako klient; niezalogowany — odmowa", async () => {
+    it("closeMyTicketAction: zamyka jako klient; niezalogowany – odmowa", async () => {
         h.db.user.findUnique.mockResolvedValue({ id: "u1", email: null, deletedAt: null });
         h.db.contactInquiry.findFirst.mockResolvedValue({ id: "i1", status: "ANSWERED" });
         expect(await closeMyTicketAction("i1")).toEqual({ success: true });

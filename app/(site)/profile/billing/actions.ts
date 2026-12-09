@@ -5,8 +5,10 @@ import { createClient } from "@/utils/supabase/server";
 import { revalidatePath } from "next/cache";
 import { fetchAndStoreReceiptUrl, linkStripeCustomer } from "@/lib/finance/stripe-documents";
 import { syncSubscriptionFromStripe } from "@/lib/membership/billing";
+import { notifyVipRenewalTurnedOff } from "@/lib/membership/vip-notifications";
 import {
     setCancelAtPeriodEnd,
+    cancelPendingPlanChange,
     setSubscriptionPaused,
     switchSubscriptionPlanTo,
     type OpResult,
@@ -71,12 +73,21 @@ async function guarded(fn: () => Promise<ClientResult>): Promise<ClientResult> {
     }
 }
 
-/** Zmiana pakietu (Stripe, proporcjonalne rozliczenie). */
+/** Zmiana pakietu od następnego okresu (bez dopłat). */
 export async function switchSubscriptionPlan(newPlanId: string): Promise<ClientResult> {
     return guarded(async () => {
         const own = await ownSubscription();
-        if ("error" in own) return { success: false, message: "Nie masz aktywnej subskrypcji — wybierz pakiet na stronie Klubu VIP." };
+        if ("error" in own) return { success: false, message: "Nie masz aktywnej subskrypcji – wybierz pakiet na stronie Klubu VIP." };
         return done(await switchSubscriptionPlanTo(own.sub.id, newPlanId));
+    });
+}
+
+/** Cofnięcie zaplanowanej zmiany pakietu. */
+export async function cancelPlanChange(subscriptionId: string): Promise<ClientResult> {
+    return guarded(async () => {
+        const own = await ownSubscription(subscriptionId);
+        if ("error" in own) return { success: false, message: own.error };
+        return done(await cancelPendingPlanChange(own.sub.id));
     });
 }
 
@@ -95,7 +106,9 @@ export async function cancelSubscription(subscriptionId: string): Promise<Client
     return guarded(async () => {
         const own = await ownSubscription(subscriptionId);
         if ("error" in own) return { success: false, message: own.error };
-        return done(await setCancelAtPeriodEnd(own.sub.id, true));
+        const res = await setCancelAtPeriodEnd(own.sub.id, true);
+        if (res.ok) await notifyVipRenewalTurnedOff(own.sub.id);
+        return done(res);
     });
 }
 
@@ -183,6 +196,6 @@ export async function getPaymentReceiptAction(transactionId: string): Promise<{ 
         return { url };
     } catch (err) {
         console.error("[billing] Nie pobrano potwierdzenia ze Stripe:", err);
-        return { error: "Nie udało się pobrać potwierdzenia — spróbuj za chwilę." };
+        return { error: "Nie udało się pobrać potwierdzenia – spróbuj za chwilę." };
     }
 }

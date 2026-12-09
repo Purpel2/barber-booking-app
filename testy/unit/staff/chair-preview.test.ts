@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 
 describe("Podgląd fotela wybranego barbera", () => {
-    it("bez zapamiętanego wyboru — pierwszy aktywny barber", async () => {
+    it("bez zapamiętanego wyboru – pierwszy aktywny barber", async () => {
         h.db.barber.findFirst.mockResolvedValueOnce({ id: "b-adam", name: "Adam" });
         expect(await resolvePreviewBarber()).toEqual({ id: "b-adam", name: "Adam" });
         expect(h.db.barber.findFirst).toHaveBeenCalledWith({ where: { isActive: true }, select: { id: true, name: true }, orderBy: { name: "asc" } });
@@ -29,12 +29,12 @@ describe("Podgląd fotela wybranego barbera", () => {
         expect(h.db.barber.findFirst).toHaveBeenCalledTimes(1);
         expect(h.db.barber.findFirst).toHaveBeenCalledWith({ where: { id: "b-kuba", isActive: true }, select: { id: true, name: true } });
     });
-    it("zapamiętany barber nieaktywny — wraca do pierwszego aktywnego", async () => {
+    it("zapamiętany barber nieaktywny – wraca do pierwszego aktywnego", async () => {
         h.cookie.value = "b-old";
         h.db.barber.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "b-adam", name: "Adam" });
         expect(await resolvePreviewBarber()).toEqual({ id: "b-adam", name: "Adam" });
     });
-    it("kto ogląda cudze fotele: admin i recepcja bez profilu barbera; barber — nie", () => {
+    it("kto ogląda cudze fotele: admin i recepcja bez profilu barbera; barber – nie", () => {
         expect(canPreviewOtherChairs({ role: "ADMIN", barber: null, customPermissions: [] } as any)).toBe(true);
         expect(canPreviewOtherChairs({ role: "STAFF", barber: null, customPermissions: ["MANAGE_APPOINTMENTS"], staffRole: null } as any)).toBe(true);
         expect(canPreviewOtherChairs({ role: "STAFF", barber: { id: "b1" }, customPermissions: ["MANAGE_APPOINTMENTS"], staffRole: null } as any)).toBe(false);

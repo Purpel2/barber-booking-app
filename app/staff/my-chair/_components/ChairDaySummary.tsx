@@ -120,7 +120,7 @@ export function ChairDaySummary({ day, masked, onReveal, onHide, tools }: ChairD
     );
 }
 
-/** Stan narzędzi dnia (przerwa 15 min, „Spóźniam się”) — jeden na stanowisko, współdzielony z przyciskami i skrótami. */
+/** Stan narzędzi dnia (przerwa 15 min, „Spóźniam się”) – jeden na stanowisko, współdzielony z przyciskami i skrótami. */
 export function useChairTools(day: ChairDay, isToday: boolean, onChanged: () => void) {
     const [isPending, startTransition] = useTransition();
     const [lateOpen, setLateOpen] = useState(false);
@@ -136,7 +136,7 @@ export function useChairTools(day: ChairDay, isToday: boolean, onChanged: () => 
                 notify.error(res.error || "Nie udało się.");
                 return;
             }
-            notify.success(onBreak ? "Przerwa zakończona — kalendarz otwarty." : `Przerwa do ${"until" in res ? res.until : ""}.`);
+            notify.success(onBreak ? "Przerwa zakończona – kalendarz otwarty." : `Przerwa do ${"until" in res ? res.until : ""}.`);
             onChanged();
         });
     };
@@ -150,7 +150,7 @@ export function useChairTools(day: ChairDay, isToday: boolean, onChanged: () => 
 
 export type ChairToolsState = ReturnType<typeof useChairTools>;
 
-/** Narzędzia dnia: przerwa 15 min / zakończ przerwę i „Spóźniam się” (okno renderuje stanowisko — `RunningLateDialog`). */
+/** Narzędzia dnia: przerwa 15 min / zakończ przerwę i „Spóźniam się” (okno renderuje stanowisko – `RunningLateDialog`). */
 export function ChairTools({ day, tools }: { day: ChairDay; tools: ChairToolsState }) {
     if (!tools.usable) return null;
     return (
@@ -248,7 +248,7 @@ export function RunningLateDialog({ isOpen, onClose, barberArg, onDone }: { isOp
                     <div className="space-y-3">
                         <p className="text-sm">
                             {plan.shifts.length === 0 ? (
-                                plan.extendedInProgressId ? "Wydłużymy tylko bieżącą wizytę — dalszych wizyt dziś nie ma." : "Brak wizyt do przesunięcia."
+                                plan.extendedInProgressId ? "Wydłużymy tylko bieżącą wizytę – dalszych wizyt dziś nie ma." : "Brak wizyt do przesunięcia."
                             ) : (
                                 <>
                                     Przesuniemy <strong className="tabular-nums">{plan.shifts.length}</strong> wiz. o {plan.minutes} min. Wszyscy klienci dostaną powiadomienie w aplikacji,{" "}
@@ -273,7 +273,7 @@ export function RunningLateDialog({ isOpen, onClose, barberArg, onDone }: { isOp
                         {plan.overflowAfterWorkEnd.length > 0 && (
                             <p className="flex items-start gap-2 text-sm text-warning-fg">
                                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
-                                {plan.overflowAfterWorkEnd.length} wiz. skończy się po godzinach pracy — ustal to z recepcją.
+                                {plan.overflowAfterWorkEnd.length} wiz. skończy się po godzinach pracy – ustal to z recepcją.
                             </p>
                         )}
                     </div>

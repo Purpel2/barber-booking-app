@@ -58,7 +58,7 @@ export function CommandPalette({ customActions = [], user }: CommandPaletteProps
                   {
                       id: "action-walkin",
                       title: "Walk-in",
-                      subtitle: "Klient bez rezerwacji — wolny barber teraz",
+                      subtitle: "Klient bez rezerwacji – wolny barber teraz",
                       icon: <Footprints className="w-4 h-4 text-primary" />,
                       category: "Szybka akcja" as const,
                       kind: "action" as const,

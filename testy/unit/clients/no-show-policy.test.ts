@@ -34,7 +34,7 @@ beforeEach(() => {
     mockPrisma.salonSettings.findUnique.mockResolvedValue({ maxNoShowStrikes: 3, noShowExpirationDays: 60 });
 });
 
-describe("recordNoShowIncident — jedna polityka dla kalendarza i fotela", () => {
+describe("recordNoShowIncident – jedna polityka dla kalendarza i fotela", () => {
     it("nalicza ostrzeżenie, zapisuje lastNoShowAt i migawkę stanu w audycie (z wykonawcą)", async () => {
         mockPrisma.reservation.findUnique.mockResolvedValue({ id: "r1", status: "CONFIRMED", internalNotes: null, user: client() });
 
@@ -91,7 +91,7 @@ describe("recordNoShowIncident — jedna polityka dla kalendarza i fotela", () =
     });
 });
 
-describe("revertNoShowIncident — cofnięcie", () => {
+describe("revertNoShowIncident – cofnięcie", () => {
     const now = new Date("2026-10-26T10:10:00Z");
     const incident = (minutesAgo: number, after: Record<string, unknown> = {}) => ({
         id: "a1",
@@ -136,7 +136,7 @@ describe("revertNoShowIncident — cofnięcie", () => {
         expect(mockPrisma.user.update).not.toHaveBeenCalled();
     });
 
-    it("bypass: ostrzeżenia nie było — cofamy sam status", async () => {
+    it("bypass: ostrzeżenia nie było – cofamy sam status", async () => {
         mockPrisma.auditLog.findFirst.mockResolvedValue(incident(5, { userNoShowCount: 2, isBypassed: true, willBlock: false }));
         mockPrisma.user.findUnique.mockResolvedValue({ noShowCount: 2, isBlocked: false });
 

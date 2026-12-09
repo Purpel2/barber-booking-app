@@ -188,8 +188,8 @@ export interface ChairClientDetails {
 type ChairContext = { user: CurrentUserWithStaff; barberId: string; isOwnChair: boolean; canSwitchBarber: boolean };
 
 /**
- * Fotel, którego dotyczy widok: barber — własny; administrator i recepcja (pracownik bez profilu barbera
- * z MANAGE_APPOINTMENTS) — wskazany albo pierwszy aktywny (podgląd, bez zarobków cudzego fotela).
+ * Fotel, którego dotyczy widok: barber – własny; administrator i recepcja (pracownik bez profilu barbera
+ * z MANAGE_APPOINTMENTS) – wskazany albo pierwszy aktywny (podgląd, bez zarobków cudzego fotela).
  */
 async function resolveChairContext(barberId?: string): Promise<ChairContext | { error: string }> {
     const user = await assertStaffOrAdmin();
@@ -217,7 +217,7 @@ function warsawToday(): string {
 const pad2 = (n: number) => n.toString().padStart(2, "0");
 const hhmm = (m: number) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
 
-/** Zarobki dnia z księgi — silnik i zapytanie Raportów (parytet co do grosza). */
+/** Zarobki dnia z księgi – silnik i zapytanie Raportów (parytet co do grosza). */
 async function loadDayEarnings(barberId: string, dayKey: string): Promise<MyChairEarnings> {
     const { start, end } = warsawDayBounds(dayKey);
     const summary = await loadBarberCommissionSummary(prisma, barberId, start, end);
@@ -521,9 +521,9 @@ function revalidateChairViews() {
 
 /**
  * Zmiana statusu wizyty przy fotelu:
- * - IN_PROGRESS (start) i CONFIRMED (cofnięcie startu) — tylko własna wizyta, warunkowo i z audytem,
- * - NO_SHOW — kanoniczna polityka salonu (recordNoShowIncident: limit, wygasanie, bypass, blokada, idempotencja),
- * - COMPLETED — wyłącznie przez kasę (Rozlicz).
+ * - IN_PROGRESS (start) i CONFIRMED (cofnięcie startu) – tylko własna wizyta, warunkowo i z audytem,
+ * - NO_SHOW – kanoniczna polityka salonu (recordNoShowIncident: limit, wygasanie, bypass, blokada, idempotencja),
+ * - COMPLETED – wyłącznie przez kasę (Rozlicz).
  */
 export async function updateAppointmentStatusAction(
     reservationId: string,
@@ -533,7 +533,7 @@ export async function updateAppointmentStatusAction(
     const user = await assertStaffOrAdmin();
 
     if (status === "COMPLETED") {
-        return { success: false, error: "Wizytę zamyka się przez „Rozlicz” (kasa) — status ustawi się po zapisaniu płatności." };
+        return { success: false, error: "Wizytę zamyka się przez „Rozlicz” (kasa) – status ustawi się po zapisaniu płatności." };
     }
     if (status !== "IN_PROGRESS" && status !== "NO_SHOW" && status !== "CONFIRMED") {
         return { success: false, error: "Ten status zmienia się w kalendarzu recepcji." };
@@ -597,7 +597,7 @@ export async function updateAppointmentStatusAction(
             });
             return true;
         });
-        if (!changed) return { success: false, error: "Status wizyty zmienił się w międzyczasie — odśwież widok." };
+        if (!changed) return { success: false, error: "Status wizyty zmienił się w międzyczasie – odśwież widok." };
 
         revalidateChairViews();
         return { success: true };
@@ -685,7 +685,7 @@ export async function saveClientChairNoteAction(
 }
 
 /**
- * Ustala barbera, na którego fotelu działa akcja: własny profil, a dla administratora — wskazany.
+ * Ustala barbera, na którego fotelu działa akcja: własny profil, a dla administratora – wskazany.
  */
 async function resolveActingBarberId(barberId?: string): Promise<{ userId: string; barberId: string } | { error: string }> {
     const user = await assertStaffOrAdmin();
@@ -701,7 +701,7 @@ async function resolveActingBarberId(barberId?: string): Promise<{ userId: strin
 
 /**
  * "Przerwa 15 min" jednym tapnięciem: blokada BARBER od teraz na 15 minut (TimeSlotBlock).
- * Pod blokadą barber-day — odmawia, gdy w tym oknie jest wizyta (wtedy właściwa akcja to „Spóźniam się”).
+ * Pod blokadą barber-day – odmawia, gdy w tym oknie jest wizyta (wtedy właściwa akcja to „Spóźniam się”).
  */
 export async function startQuickBreakAction(
     barberId?: string
@@ -735,7 +735,7 @@ export async function startQuickBreakAction(
                 return {
                     error:
                         collision.status === "IN_PROGRESS"
-                            ? "Trwa wizyta w toku — najpierw ją rozlicz."
+                            ? "Trwa wizyta w toku – najpierw ją rozlicz."
                             : `O ${minutesToTimeString(getMinutesFromDate(collision.startTime))} masz klienta. Użyj „Spóźniam się”, żeby przesunąć wizyty.`,
                 };
             }
@@ -783,7 +783,7 @@ export async function startQuickBreakAction(
 }
 
 /**
- * "Spóźniam się +N min" z fotela — ta sama logika co w kalendarzu (przesunięcie + powiadomienia klientów).
+ * "Spóźniam się +N min" z fotela – ta sama logika co w kalendarzu (przesunięcie + powiadomienia klientów).
  */
 export async function markMyselfRunningLateAction(
     minutes: number = 15,
@@ -811,7 +811,7 @@ export async function markMyselfRunningLateAction(
 
 /**
  * „Zakończ przerwę”: zwalnia kalendarz od teraz. Przerwa jeszcze nierozpoczęta (start > teraz) jest wyłączana,
- * trwająca — skracana do bieżącej minuty (historia przerwy zostaje w kalendarzu i audycie).
+ * trwająca – skracana do bieżącej minuty (historia przerwy zostaje w kalendarzu i audycie).
  */
 export async function endQuickBreakAction(barberId?: string): Promise<{ success: boolean; error?: string }> {
     const actor = await resolveActingBarberId(barberId);
@@ -867,7 +867,7 @@ export async function endQuickBreakAction(barberId?: string): Promise<{ success:
 
 /**
  * Podgląd „Spóźniam się +N min” bez zapisu i bez powiadomień: ile wizyt się przesunie, ilu klientów dostanie powiadomienie,
- * które wyjdą poza godziny pracy. Ten sam plan liczy zapis (computeRunningLatePlan) — podgląd = wykonanie.
+ * które wyjdą poza godziny pracy. Ten sam plan liczy zapis (computeRunningLatePlan) – podgląd = wykonanie.
  */
 export async function previewRunningLateAction(
     minutes: number,

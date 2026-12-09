@@ -15,7 +15,7 @@ const CHROME_STOPS: Array<[string, string]> = [
 ];
 
 /**
- * Sam znak (ikona brzytwy). Domyślnie chrom (gradient SVG, id z useId — wiele ikon na stronie się nie gryzie);
+ * Sam znak (ikona brzytwy). Domyślnie chrom (gradient SVG, id z useId – wiele ikon na stronie się nie gryzie);
  * `tone="mono"` = jednolity kolor z `currentColor` (np. na złotym tle).
  */
 export function BrandMarkIcon({ className = "w-6 h-6", tone = "chrome" }: { className?: string; tone?: "chrome" | "mono" }) {
@@ -48,7 +48,7 @@ export interface BrandMarkProps {
 
 /**
  * Nazwa marki w kolorach logotypu: „Fresh” biały, „Cut” złoty. Używaj zamiast tekstu „Fresh Cut” w nagłówkach
- * i logotypie (typografię — rozmiar, krój — nadaje rodzic przez `className`).
+ * i logotypie (typografię – rozmiar, krój – nadaje rodzic przez `className`).
  */
 export function BrandName({ className = "", shine = false }: { className?: string; shine?: boolean }) {
   return (

@@ -113,3 +113,11 @@ describe("Formatowanie kwot i dat (lib/format)", () => {
         });
     });
 });
+
+describe("pluralPl", () => {
+    it("odmienia po liczebniku", async () => {
+        const { pluralPl } = await import("@/lib/format");
+        const f = (n: number) => pluralPl(n, "wizyta", "wizyty", "wizyt");
+        expect([0, 1, 2, 4, 5, 12, 14, 21, 22, 25, 112].map(f)).toEqual(["wizyt", "wizyta", "wizyty", "wizyty", "wizyt", "wizyt", "wizyt", "wizyt", "wizyty", "wizyt", "wizyt"]);
+    });
+});

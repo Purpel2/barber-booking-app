@@ -20,7 +20,7 @@ export const metadata = {
 /**
  * Layout strefy panelu (/admin): serwerowa weryfikacja dostępu, pasek boczny (rail na lg, pełny na xl),
  * górny pasek z breadcrumbs, dolna nawigacja mobilna i globalna paleta poleceń.
- * Uprawnienia efektywne (rola + indywidualne) liczone są tu, na serwerze — klient dostaje gotową listę.
+ * Uprawnienia efektywne (rola + indywidualne) liczone są tu, na serwerze – klient dostaje gotową listę.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
     const adminUser = await assertStaffOrAdmin();

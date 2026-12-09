@@ -1,6 +1,6 @@
 import { test, expect, visit, expectNoHorizontalScroll } from "./support/fixtures";
 
-test.describe("Strona publiczna: szczegóły — Publicznie", () => {
+test.describe("Strona publiczna: szczegóły – Publicznie", () => {
     test("strona główna bez bloku godzin otwarcia", async ({ page }) => {
         await visit(page, "/");
         await expect(page.getByRole("heading", { name: "Kiedy nas znajdziesz" })).toHaveCount(0);

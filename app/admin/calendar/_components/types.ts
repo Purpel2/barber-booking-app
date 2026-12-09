@@ -40,7 +40,7 @@ export interface CustomerSearchResult {
 
 export const SLOT_HEIGHT = 44;
 
-/** Godziny do wyboru w formularzach (06:00–22:45 co 15 min) — siatka nie ogranicza zapisu. */
+/** Godziny do wyboru w formularzach (06:00–22:45 co 15 min) – siatka nie ogranicza zapisu. */
 export const TIME_OPTIONS: string[] = Array.from({ length: (23 - 6) * 4 }, (_, i) => {
     const minute = 6 * 60 + i * 15;
     return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;

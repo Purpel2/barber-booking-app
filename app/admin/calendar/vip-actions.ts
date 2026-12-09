@@ -8,6 +8,7 @@ import { recordAuditLog } from "@/lib/admin/audit-logger";
 import type { Prisma } from "@prisma/client";
 import { getSubscriptionBenefitBalance, lockSubscriptionBalance } from "@/lib/membership/subscription-benefits";
 import { pickVipCoverage, validateOverLimitReason, type VipBenefitType, type VipLine } from "@/lib/membership/vip-benefit";
+import { notifyIfVipPoolExhausted } from "@/lib/membership/vip-notifications";
 
 export interface VipVisitStatus {
     isVip: boolean;
@@ -57,8 +58,8 @@ const toLines = (v: Visit): VipLine[] =>
 
 function lockReason(v: Visit): string | null {
     if (!EDITABLE.has(v.status)) return "Wizyta jest zakończona lub odwołana.";
-    if (v.paymentStatus === "PAID" && !(v.subscriptionUsage && v.paymentMethod === "ONLINE" && !v.transaction)) return "Wizyta jest już opłacona — pakietu nie można zastosować.";
-    if (v.transaction) return v.transaction.paymentMethod === "ONLINE" ? "Wizyta opłacona online — pakietu nie można już zastosować." : "Wizyta jest już rozliczona w kasie.";
+    if (v.paymentStatus === "PAID" && !(v.subscriptionUsage && v.paymentMethod === "ONLINE" && !v.transaction)) return "Wizyta jest już opłacona – pakietu nie można zastosować.";
+    if (v.transaction) return v.transaction.paymentMethod === "ONLINE" ? "Wizyta opłacona online – pakietu nie można już zastosować." : "Wizyta jest już rozliczona w kasie.";
     return null;
 }
 
@@ -90,7 +91,7 @@ export async function getVipVisitStatusAction(reservationId: string): Promise<Vi
         applied,
         proposal,
         overLimit,
-        lockedReason: locked ?? (applied && visit.paymentMethod === "ONLINE" && visit.paymentStatus === "PAID" && !visit.transaction ? "Wizyta zarezerwowana online z pakietu — wejście wraca po odwołaniu wizyty." : null),
+        lockedReason: locked ?? (applied && visit.paymentMethod === "ONLINE" && visit.paymentStatus === "PAID" && !visit.transaction ? "Wizyta zarezerwowana online z pakietu – wejście wraca po odwołaniu wizyty." : null),
     };
 }
 
@@ -110,10 +111,12 @@ export async function applyVipBenefitAction(
         if ("error" in v) return { error: v.error };
         overLimitReason = v.reason;
     }
+    let clientId: string | null = null;
     try {
-        return await prisma.$transaction(async (tx) => {
+        const result = await prisma.$transaction(async (tx) => {
             const owner = await tx.reservation.findUnique({ where: { id: reservationId }, select: { userId: true } });
             if (!owner) return { error: "Nie znaleziono wizyty." };
+            clientId = owner.userId;
             const pre = await getSubscriptionBenefitBalance(owner.userId, tx);
             if (!pre.hasActiveSubscription || !pre.subscriptionId) return { error: "Klient nie ma aktywnego pakietu VIP." };
             await lockSubscriptionBalance(tx, pre.subscriptionId);
@@ -153,6 +156,8 @@ export async function applyVipBenefitAction(
             });
             return { success: true, type: coverage.type };
         });
+        if ("success" in result && result.success && clientId) await notifyIfVipPoolExhausted(clientId);
+        return result;
     } finally {
         revalidatePath("/admin/calendar");
     }
@@ -168,7 +173,7 @@ export async function revertVipBenefitAction(reservationId: string): Promise<{ s
             if (!visit) return { error: "Nie znaleziono wizyty." };
             if (!visit.subscriptionUsage) return { error: "Wizyta nie jest rozliczona z pakietu VIP." };
             if (visit.paymentMethod === "ONLINE" && visit.paymentStatus === "PAID" && !visit.transaction) {
-                return { error: "Wizyta zarezerwowana online z pakietu — wejście wraca po odwołaniu wizyty." };
+                return { error: "Wizyta zarezerwowana online z pakietu – wejście wraca po odwołaniu wizyty." };
             }
             const locked = lockReason(visit);
             if (locked) return { error: locked };

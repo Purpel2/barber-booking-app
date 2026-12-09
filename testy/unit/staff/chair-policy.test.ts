@@ -11,7 +11,7 @@ describe("Zasady stanowiska: własność wizyty i zakres kasy", () => {
         expect(checkoutAccessFor(staff("b1", ["MANAGE_APPOINTMENTS"]), "b1")).toEqual({ allowed: true, scope: "OWN_CHAIR" });
         expect(checkoutAccessFor(staff("b1", ["MANAGE_APPOINTMENTS"]), "b2").allowed).toBe(false);
     });
-    it("checkout: recepcja (bez profilu barbera) i administrator — dowolne wizyty", () => {
+    it("checkout: recepcja (bez profilu barbera) i administrator – dowolne wizyty", () => {
         expect(checkoutAccessFor(staff(null, ["MANAGE_APPOINTMENTS"]), "b2")).toEqual({ allowed: true, scope: "RECEPTION" });
         expect(checkoutAccessFor(admin, "b2")).toEqual({ allowed: true, scope: "ADMIN" });
     });
@@ -34,7 +34,7 @@ describe("Zasady stanowiska: własność wizyty i zakres kasy", () => {
     });
 });
 
-describe("Formuła strzyżenia — walidacja", () => {
+describe("Formuła strzyżenia – walidacja", () => {
     it("przycina, zwija spacje w polach jednoliniowych, pusty tekst → null", () => {
         const res = normalizeCutFormula({ sides: "  boki   1.5 ", fade: "", notes: "  linia 1\n  linia 2 " });
         expect(res).toEqual({ value: { sides: "boki 1.5", fade: null, top: null, beard: null, product: null, notes: "linia 1\n  linia 2" } });

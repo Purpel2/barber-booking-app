@@ -20,7 +20,7 @@ export class ForbiddenError extends Error {
 
 /**
  * Rozpoznaje odmowę dostępu także po serializacji przez granicę serwer → klient
- * (instancja klasy nie przechodzi — sprawdzamy nazwę, digest i treść).
+ * (instancja klasy nie przechodzi – sprawdzamy nazwę, digest i treść).
  */
 export function isForbiddenError(err: unknown): boolean {
     if (err instanceof ForbiddenError) return true;

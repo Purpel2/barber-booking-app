@@ -36,7 +36,7 @@ describe("Czas usługi z buforem a siatka startów", () => {
     it("20 + 15 = 35 → 10 min martwe, propozycje 15 / 30", () => {
         expect(slotGridFit(20, 15)).toEqual({ blockMinutes: 35, idleMinutes: 10, suggestions: [15, 30] });
     });
-    it("wielokrotność kroku — bez ostrzeżenia", () => {
+    it("wielokrotność kroku – bez ostrzeżenia", () => {
         expect(slotGridFit(45, 15).idleMinutes).toBe(0);
         expect(slotGridFit(20, 10).idleMinutes).toBe(0);
     });

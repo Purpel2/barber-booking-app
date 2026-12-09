@@ -232,7 +232,7 @@ export async function cancelByOfferAction(token: string): Promise<Result> {
     if (!cancelled) return { success: false, message: "Wizyta została już zaktualizowana.", state: { kind: "UPDATED_BY_SALON", cancelled: false, bySalon: true } };
 
     await revertSubscriptionUsage(r.id).catch(() => false);
-    const refund = await refundOnlineCancellation({ reservationId: r.id, reason: "Odwołanie po zmianie grafiku salonu — pełny zwrot", actorUserId: r.userId });
+    const refund = await refundOnlineCancellation({ reservationId: r.id, reason: "Odwołanie po zmianie grafiku salonu – pełny zwrot", actorUserId: r.userId });
     await notifyEvent("CANCELLED_BY_CLIENT", { reservationId: r.id, actorUserId: r.userId, reason: "Zmiana grafiku salonu", refund });
     const { offerFreedReservationSlot } = await import("@/lib/waitlist");
     await offerFreedReservationSlot({ barberId: r.barberId, startTime: r.startTime, endTime: r.endTime });
@@ -244,7 +244,7 @@ export async function cancelByOfferAction(token: string): Promise<Result> {
             refund.status === "REFUNDED"
                 ? `Wizyta odwołana. Zwrot ${refund.amount.toFixed(2).replace(".", ",")} zł wróci na Twoje konto w ciągu 5–10 dni roboczych.`
                 : refund.status === "FAILED"
-                  ? "Wizyta odwołana. Zwrot zlecimy ręcznie — salon się z Tobą skontaktuje."
+                  ? "Wizyta odwołana. Zwrot zlecimy ręcznie – salon się z Tobą skontaktuje."
                   : "Wizyta odwołana bez opłat.",
     };
 }

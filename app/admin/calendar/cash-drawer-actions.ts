@@ -29,7 +29,7 @@ export interface FrontDeskCloseResult {
 
 /**
  * Stan bieżącej zmiany kasowej dla recepcji (kalendarz / kasa POS).
- * Uprawnienie MANAGE_APPOINTMENTS — tak jak rozliczanie wizyt. Kwoty oczekiwane wymagają VIEW_FINANCES.
+ * Uprawnienie MANAGE_APPOINTMENTS – tak jak rozliczanie wizyt. Kwoty oczekiwane wymagają VIEW_FINANCES.
  */
 export async function getFrontDeskCashDrawerAction(): Promise<FrontDeskCashDrawerStatus> {
     const user = await assertPermission("MANAGE_APPOINTMENTS");

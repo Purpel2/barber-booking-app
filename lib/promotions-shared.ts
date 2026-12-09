@@ -29,7 +29,7 @@ export function validatePromoItem(item: Pick<PromoItemPricing, "pricingMode" | "
     if (price <= 0) return { error: "Cena promocyjna musi być większa od 0 zł." };
     if (price >= basePrice) return { error: "Cena promocyjna musi być niższa od ceny bazowej." };
     const percentOff = item.pricingMode === "PERCENT_OFF" ? item.value : Math.round(((basePrice - price) / basePrice) * 100);
-    return { price, percentOff, warning: percentOff > 50 ? `Rabat ${percentOff}% — upewnij się, że to zamierzone.` : null };
+    return { price, percentOff, warning: percentOff > 50 ? `Rabat ${percentOff}% – upewnij się, że to zamierzone.` : null };
 }
 
 export interface ActivePromoItem {

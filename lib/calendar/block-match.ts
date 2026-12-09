@@ -33,7 +33,7 @@ export function blockRange(b: { isAllDay?: boolean | null; startMinute?: number 
     return { startMinute: b.startMinute ?? 0, endMinute: b.endMinute ?? 1440 };
 }
 
-/** Wycinek blokady widoczny na osi siatki — null, gdy blokada jest w całości poza osią. */
+/** Wycinek blokady widoczny na osi siatki – null, gdy blokada jest w całości poza osią. */
 export function clipToAxis(range: { startMinute: number; endMinute: number }, axis: { startMinute: number; endMinute: number }): { startMinute: number; endMinute: number } | null {
     const startMinute = Math.max(range.startMinute, axis.startMinute);
     const endMinute = Math.min(range.endMinute, axis.endMinute);

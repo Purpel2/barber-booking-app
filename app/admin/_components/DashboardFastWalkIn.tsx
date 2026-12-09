@@ -79,7 +79,7 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
             const res = await startFastWalkInAction({ barberId: target.barberId, serviceIds: picked, name, phone, confirmOvertime: acked });
             if (res.code === "OVERTIME") {
                 setOvertimeAck(null);
-                notify.error(res.error ?? "Wizyta przekracza czas pracy — potwierdź nadgodziny.");
+                notify.error(res.error ?? "Wizyta przekracza czas pracy – potwierdź nadgodziny.");
                 load();
                 return;
             }
@@ -255,7 +255,7 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                                     Usługa przekracza czas pracy {target.name} o {selection.overtimeMinutes} min
                                 </p>
                                 <p className="text-xs text-on-surface">
-                                    Zmiana kończy się o {target.shiftEnd}. Po zapisie zostanie wydłużona do {hm(extendedShiftEnd(selection.endMinute, target.limits?.hardEndMinute ?? selection.endMinute))} (koniec wizyty) — wpis trafi do dziennika zdarzeń.
+                                    Zmiana kończy się o {target.shiftEnd}. Po zapisie zostanie wydłużona do {hm(extendedShiftEnd(selection.endMinute, target.limits?.hardEndMinute ?? selection.endMinute))} (koniec wizyty) – wpis trafi do dziennika zdarzeń.
                                 </p>
                                 <Checkbox
                                     checked={acked}

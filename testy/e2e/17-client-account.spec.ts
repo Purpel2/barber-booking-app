@@ -1,6 +1,6 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 
-test.describe("Konto klienta — Klient", () => {
+test.describe("Konto klienta – Klient", () => {
     useRole("client");
 
     test("profil ma odznakę statusu konta", async ({ page }) => {

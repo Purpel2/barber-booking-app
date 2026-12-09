@@ -34,7 +34,7 @@ describe("Walk-in pod koniec zmiany (zostało < 15 min albo zmiana minęła)", (
         expect(walkInFit({ startMinute: 1105, blockMinutes: 60, window: tailAsWindow(tail!, 1090), limits: tail!.limits })).toMatchObject({ status: "OVERTIME", overtimeMinutes: 85 });
         expect(walkInFit({ startMinute: 1105, blockMinutes: 75, window: tailAsWindow(tail!, 1090), limits: tail!.limits })).toMatchObject({ status: "BLOCKED", reason: "Koliduje z wizytą o 19:30" });
     });
-    it("brak miejsca nawet po zmianie — barber niedostępny", () => {
+    it("brak miejsca nawet po zmianie – barber niedostępny", () => {
         expect(computeTailWindow({ ...base, earliestMinute: 1190, busy: [] })).toBeNull();
     });
     it("etykieta: nadgodziny zamiast znikania z listy", () => {

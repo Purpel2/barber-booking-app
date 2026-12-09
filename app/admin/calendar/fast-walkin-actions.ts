@@ -93,7 +93,7 @@ async function loadOvertimeLimits(barberId: string, date: string, window: FreeWi
 }
 
 /**
- * Okno walk-inu barbera: wolne sloty od teraz; gdy ich brak (zostało < 15 min zmiany albo zmiana minęła) —
+ * Okno walk-inu barbera: wolne sloty od teraz; gdy ich brak (zostało < 15 min zmiany albo zmiana minęła) –
  * ogon dnia, w którym cała wizyta może być w nadgodzinach.
  */
 async function resolveWalkInWindow(

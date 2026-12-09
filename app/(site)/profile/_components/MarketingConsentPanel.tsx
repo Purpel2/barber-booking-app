@@ -7,7 +7,7 @@ import { getMyMarketingConsentAction, updateMyMarketingConsentAction, type MyMar
 
 /**
  * Preferencje komunikacji klienta, zapisywane w bazie.
- * Wiadomości serwisowe (przypomnienia, potwierdzenia, paragony) są zawsze wysyłane — nie mają przełączników.
+ * Wiadomości serwisowe (przypomnienia, potwierdzenia, paragony) są zawsze wysyłane – nie mają przełączników.
  */
 export function MarketingConsentPanel() {
     const [state, setState] = useState<MyMarketingConsent | null>(null);

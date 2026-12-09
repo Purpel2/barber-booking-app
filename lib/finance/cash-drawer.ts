@@ -5,6 +5,7 @@ import { toWarsawDayKey, withAdvisoryLock } from "@/lib/db/locks";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { roundMoney } from "@/lib/finance/ledger";
 import { tipsByBarber, type BarberTips } from "@/lib/finance/tips";
+import { notifyFinanceStaff } from "@/lib/finance/staff-alerts";
 
 export const DEFAULT_OPENING_CASH = 200;
 
@@ -157,7 +158,7 @@ export interface CloseCashShiftResult {
 }
 
 /**
- * Zamyka zmianę kasową. Serializowane blokadą doradczą — dwa równoległe zamknięcia nie mogą
+ * Zamyka zmianę kasową. Serializowane blokadą doradczą – dwa równoległe zamknięcia nie mogą
  * policzyć tych samych wpłat ani nadpisać sobie okna zmiany.
  */
 export async function closeCashShift(params: CloseCashShiftParams): Promise<CloseCashShiftResult> {
@@ -216,4 +217,32 @@ export async function closeCashShift(params: CloseCashShiftParams): Promise<Clos
             closedAt: record.closedAt.toISOString(),
         };
     });
+}
+
+export const UNCLOSED_SHIFT_TITLE = "Niezamknięta zmiana kasowa";
+
+/**
+ * Alert z crona dla personelu finansowego: zmiana kasowa obejmuje transakcje z poprzednich dni, czyli nie została zamknięta.
+ * Wysyłany najwyżej raz dziennie.
+ * @param now - Bieżący czas.
+ * @returns Czy wysłano alert.
+ */
+export async function alertUnclosedCashShift(now: Date = new Date()): Promise<boolean> {
+    const todayStart = parseWarsawTimeToUTC(toWarsawDayKey(now), "00:00");
+    const { shiftStartedAt } = await getCashShiftWindow();
+    const oldest = await prisma.transaction.findFirst({
+        where: { createdAt: { gte: shiftStartedAt, lt: todayStart } },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+    });
+    if (!oldest) return false;
+    const already = await prisma.notification.findFirst({ where: { title: UNCLOSED_SHIFT_TITLE, createdAt: { gte: todayStart } }, select: { id: true } });
+    if (already) return false;
+    const since = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" }).format(oldest.createdAt);
+    await notifyFinanceStaff(prisma, {
+        title: UNCLOSED_SHIFT_TITLE,
+        message: `Od ${since} są transakcje bez zamknięcia zmiany kasowej. Zamknij zmianę w Kalendarzu (Kasa), żeby rozliczyć gotówkę.`,
+        linkUrl: "/admin/calendar",
+    });
+    return true;
 }

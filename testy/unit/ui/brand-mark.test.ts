@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 describe("Logotyp: „Fresh” biały, „Cut” złoty", () => {
-    it("nagłówek e-maila dzieli nazwę na kolory; obca nazwa — złota i escapowana", () => {
+    it("nagłówek e-maila dzieli nazwę na kolory; obca nazwa – złota i escapowana", () => {
         const html = brandWordmarkHtml("Fresh Cut Barbershop");
         expect(html).toContain('<span style="color:#ffffff">Fresh</span> <span style="color:#e9c176">Cut</span>');
         expect(html).toContain("Barbershop");

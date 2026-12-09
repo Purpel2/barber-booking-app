@@ -7,7 +7,7 @@ const noop = () => () => {};
 
 /**
  * „Wróć” tylko, gdy poprzednia strona była na naszej witrynie. Po wejściu z Google albo z linku w mailu
- * history.back() wyrzuciłoby klienta poza stronę — wtedy przycisku nie ma.
+ * history.back() wyrzuciłoby klienta poza stronę – wtedy przycisku nie ma.
  */
 export function BackIfInternal({ className }: { className: string }) {
     const internal = useSyncExternalStore(

@@ -5,7 +5,7 @@ export function escapeHtml(s: string): string {
     return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-/** Termin w strefie salonu — serwer (Vercel) działa w UTC, więc strefa musi być jawna. */
+/** Termin w strefie salonu – serwer (Vercel) działa w UTC, więc strefa musi być jawna. */
 export function formatWarsawDateTime(d: Date): string {
     return new Intl.DateTimeFormat("pl-PL", {
         timeZone: "Europe/Warsaw",
@@ -61,7 +61,7 @@ export function directMessageEmailHtml(params: { heading: string; body: string; 
     const replyNote = params.threadUrl
         ? `Odpowiedz lub zamknij sprawę w aplikacji: <a href="${escapeHtml(params.threadUrl)}" style="color:#e9c176">Moje zgłoszenia</a>.`
         : salon?.email
-        ? `Masz pytanie? Odpowiedz na tę wiadomość — trafi bezpośrednio do salonu (${escapeHtml(salon.email)})${salon.phone ? ` albo zadzwoń: ${escapeHtml(salon.phone)}` : ""}.`
+        ? `Masz pytanie? Odpowiedz na tę wiadomość – trafi bezpośrednio do salonu (${escapeHtml(salon.email)})${salon.phone ? ` albo zadzwoń: ${escapeHtml(salon.phone)}` : ""}.`
         : "Masz pytanie? Odpowiedz na tę wiadomość albo zadzwoń do salonu.";
     const quote = params.quote
         ? `<blockquote style="margin:20px 0 0;color:#9e9a98;border-left:2px solid #332f2e;padding-left:12px;font-size:13px">${escapeHtml(params.quote).replace(/\n/g, "<br>")}</blockquote>`
@@ -76,7 +76,7 @@ export function directMessageEmailHtml(params: { heading: string; body: string; 
 </table></body></html>`;
 }
 
-/** Prośba o opinię Google po wizycie (marketing, tylko za zgodą e-mail) — z linkiem rezygnacji w stopce. */
+/** Prośba o opinię Google po wizycie (marketing, tylko za zgodą e-mail) – z linkiem rezygnacji w stopce. */
 export function reviewPromptEmailHtml(params: { firstName: string; barberName: string; reviewUrl: string; unsubscribeUrl: string; salon: PublicSalonProfile | null }): string {
     const greeting = params.firstName ? `${escapeHtml(params.firstName)}, dziękujemy` : "Dziękujemy";
     return `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Jak było w Fresh Cut?</title></head>
@@ -90,7 +90,7 @@ export function reviewPromptEmailHtml(params: { firstName: string; barberName: s
 </table></body></html>`;
 }
 
-/** Nazwa salonu w nagłówku e-maila: „Fresh” biały, „Cut” złoty (jak logotyp w aplikacji); inna nazwa — złota. */
+/** Nazwa salonu w nagłówku e-maila: „Fresh” biały, „Cut” złoty (jak logotyp w aplikacji); inna nazwa – złota. */
 export function brandWordmarkHtml(name: string = "Fresh Cut Barbershop"): string {
     const base = "font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:bold";
     const m = /^fresh\s+cut(.*)$/i.exec(name.trim());

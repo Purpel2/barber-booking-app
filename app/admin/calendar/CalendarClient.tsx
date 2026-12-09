@@ -295,13 +295,13 @@ export default function CalendarClient({ initialData, walkInPrefill = null, init
             } else {
                 notify.success(
                     newStatus === "IN_PROGRESS"
-                        ? "Klient na fotelu — wizyta rozpoczęta."
+                        ? "Klient na fotelu – wizyta rozpoczęta."
                         : newStatus === "NO_SHOW"
                             ? "Odnotowano No-Show. Nałożono ostrzeżenie na klienta!"
                             : "refund" in res && res.refund?.status === "REFUNDED"
                                 ? `Wizyta odwołana. Zwrócono ${res.refund.amount.toFixed(2).replace(".", ",")} zł przez Stripe.`
                                 : "refund" in res && res.refund?.status === "FAILED"
-                                    ? "Wizyta odwołana, ale zwrot Stripe się nie powiódł — wykonaj go w Transakcjach."
+                                    ? "Wizyta odwołana, ale zwrot Stripe się nie powiódł – wykonaj go w Transakcjach."
                                     : "Status wizyty zaktualizowany!"
                 );
                 requestNavBadgesRefresh();
@@ -362,7 +362,7 @@ export default function CalendarClient({ initialData, walkInPrefill = null, init
                     : `${barberName}: przesunięto ${shifted.length} wiz. o 15 min (e-mail: ${emailed}).`
             );
             if (overflowAfterWorkEnd.length > 0) {
-                notify.error(`${overflowAfterWorkEnd.length} wiz. kończy się po godzinach pracy — przełóż je ręcznie.`);
+                notify.error(`${overflowAfterWorkEnd.length} wiz. kończy się po godzinach pracy – przełóż je ręcznie.`);
             }
         }
         loadCalendar(currentDate, selectedView, selectedBarberId);
@@ -406,7 +406,7 @@ export default function CalendarClient({ initialData, walkInPrefill = null, init
                         <button
                             type="button"
                             onClick={() => void live.refresh()}
-                            aria-label={`${live.isStale ? "Brak połączenia — dane mogą być nieaktualne" : isInteracting ? "Odświeżanie wstrzymane podczas edycji" : "Na żywo"}. Odśwież teraz`}
+                            aria-label={`${live.isStale ? "Brak połączenia – dane mogą być nieaktualne" : isInteracting ? "Odświeżanie wstrzymane podczas edycji" : "Na żywo"}. Odśwież teraz`}
                             className="min-h-11 px-3 rounded-xl border border-surface-container-high bg-surface-container text-xs font-bold text-on-surface-variant inline-flex items-center gap-2 cursor-pointer hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <span

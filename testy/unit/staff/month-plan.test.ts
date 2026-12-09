@@ -87,7 +87,7 @@ describe("Plan miesiąca: tylko odstępstwa od grafiku stałego", () => {
         expect(normalizeCell({ kind: "SHIFT", startMinute: 540, endMinute: 1080, breaks: weekly.breaks, templateId: null }, weekly)).toEqual({ kind: "DEFAULT" });
         expect(normalizeCell({ kind: "OFF" }, { ...weekly, isWorking: false })).toEqual({ kind: "DEFAULT" });
     });
-    it("diff: zapis zmienionych, usunięcie przywróconych do grafiku stałego, bez zmian — nic", () => {
+    it("diff: zapis zmienionych, usunięcie przywróconych do grafiku stałego, bez zmian – nic", () => {
         const k1 = cellKey("b1", "2026-12-01");
         const k2 = cellKey("b1", "2026-12-02");
         const k3 = cellKey("b1", "2026-12-03");
@@ -171,7 +171,7 @@ describe("saveMonthPlanAction", () => {
         expect(h.db.barberDayOverride.createMany).toHaveBeenCalledWith({ data: [expect.objectContaining({ endMinute: 960 })] });
         expect(h.notify).toHaveBeenCalledWith(expect.objectContaining({ reservationId: "r17", adminId: "u_admin" }));
     });
-    it("grafik zmieniony w międzyczasie (inna suma kontrolna) — konflikt, bez zapisu", async () => {
+    it("grafik zmieniony w międzyczasie (inna suma kontrolna) – konflikt, bez zapisu", async () => {
         setup([{ barberId: "b1", date: "2099-12-05", isWorking: false, startMinute: 0, endMinute: 0, breaks: null, templateId: null }]);
         const res = await saveMonthPlanAction({ month, checksum: monthChecksum([]), plan, resolutions: { r17: "KEEP" } });
         expect(res).toMatchObject({ success: false, code: "CONFLICT" });

@@ -17,7 +17,7 @@ export function slugifyBarberName(name: string): string {
     return s || "barber";
 }
 
-/** Pierwszy wolny wariant: adam, adam-2, adam-3… (`taken` — czy slug jest już zajęty przez innego barbera). */
+/** Pierwszy wolny wariant: adam, adam-2, adam-3… (`taken` – czy slug jest już zajęty przez innego barbera). */
 export async function firstFreeSlug(base: string, taken: (slug: string) => Promise<boolean>): Promise<string> {
     if (!(await taken(base))) return base;
     for (let i = 2; i < 1000; i++) {

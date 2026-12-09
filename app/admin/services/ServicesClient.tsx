@@ -630,7 +630,7 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                                 className="w-full bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-xs rounded-xl px-3 py-2.5 outline-none transition-colors"
                             />
                             <p id="service-buffer-help" className="text-xs text-on-surface-variant mt-1">
-                                Domyślnie 15 min. Czas na sprzątanie stanowiska — blokuje kalendarz po wizycie, klient go nie widzi
+                                Domyślnie 15 min. Czas na sprzątanie stanowiska – blokuje kalendarz po wizycie, klient go nie widzi
                                 i za niego nie płaci. Przy kilku usługach w jednej wizycie liczy się raz (najdłuższy bufor).
                             </p>
                         </div>
@@ -643,12 +643,12 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                             className="rounded-xl border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg"
                         >
                             <p className="font-bold">
-                                Czas + bufor = {gridFit.blockMinutes} min — nie jest wielokrotnością {SLOT_STEP} min.
+                                Czas + bufor = {gridFit.blockMinutes} min – nie jest wielokrotnością {SLOT_STEP} min.
                             </p>
                             <p className="mt-0.5">
                                 Wizyty startują co {SLOT_STEP} min, więc po każdej takiej usłudze {gridFit.idleMinutes} min zostanie niewykorzystane.
                                 {gridFit.suggestions.length > 0 && <> Przy obecnym buforze dopasowane czasy to: {gridFit.suggestions.join(" lub ")} min.</>}
-                                {" "}Zapis jest możliwy — to tylko ostrzeżenie.
+                                {" "}Zapis jest możliwy – to tylko ostrzeżenie.
                             </p>
                         </div>
                     )}
@@ -663,7 +663,7 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                             <span>
                                 <span className="block text-xs font-bold text-on-surface">Dostępne tylko telefonicznie</span>
                                 <span className="block text-xs text-on-surface-variant">
-                                    Klient widzi ją w cenniku, ale nie wybierze jej w rezerwacji online — umawia ją recepcja (telefon, na miejscu)
+                                    Klient widzi ją w cenniku, ale nie wybierze jej w rezerwacji online – umawia ją recepcja (telefon, na miejscu)
                                     w kalendarzu panelu. Dla usług wymagających konsultacji lub dłuższego bloku. Niezależne od „W ofercie”.
                                 </span>
                             </span>
@@ -676,7 +676,7 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                             <span>
                                 <span className="block text-xs font-bold text-on-surface">Usługa dodatkowa</span>
                                 <span className="block text-xs text-on-surface-variant">
-                                    Np. broda, mycie głowy — rezerwowana tylko razem z usługą główną.
+                                    Np. broda, mycie głowy – rezerwowana tylko razem z usługą główną.
                                 </span>
                             </span>
                         </label>

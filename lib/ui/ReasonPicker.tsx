@@ -5,7 +5,7 @@ import { OTHER_REASON, REASON_MAX, REASON_MIN, type ReasonValue } from "@/lib/ui
 
 /**
  * Powód z listy albo „Inne” → pole tekstowe (wymagane, min. 3 znaki).
- * `visibleToClient` — powód trafia do klienta (e-mail / powiadomienie); widoczna informacja przy polu.
+ * `visibleToClient` – powód trafia do klienta (e-mail / powiadomienie); widoczna informacja przy polu.
  */
 export function ReasonPicker({
     id,

@@ -74,7 +74,7 @@ async function ownTicket(id: string) {
     return { me, ticket } as const;
 }
 
-/** Dopisanie wiadomości — także do zamkniętej sprawy (wraca do salonu jako „Nowe”). */
+/** Dopisanie wiadomości – także do zamkniętej sprawy (wraca do salonu jako „Nowe”). */
 export async function replyToMyTicketAction(id: string, text: string): Promise<{ success?: boolean; error?: string }> {
     const own = await ownTicket(id);
     if ("error" in own) return { error: own.error };
@@ -105,7 +105,7 @@ export async function closeMyTicketAction(id: string): Promise<{ success?: boole
     return { success: true };
 }
 
-/** Otwarcie wątku — odpowiedzi salonu przeczytane. */
+/** Otwarcie wątku – odpowiedzi salonu przeczytane. */
 export async function markMyTicketReadAction(id: string): Promise<void> {
     const own = await ownTicket(id);
     if ("error" in own) return;

@@ -13,6 +13,7 @@ import type { OpeningHour } from "@/lib/settings/opening-hours-shared";
 import { getActiveReservationBlockCondition } from "@/lib/reservations/pending-expiration";
 import { parseShiftBreaks, validateShiftBreaks, type ShiftBreak } from "@/lib/staff/shift-breaks";
 import { notifyClientWithChangeOffer } from "@/lib/reservations/notify-change-offer";
+import { notifyBarberScheduleChange } from "@/lib/staff/notify-staff";
 import {
     addDays,
     cellFromOverride,
@@ -167,7 +168,7 @@ export type SaveMonthPlanResult =
     | { success: false; code: "INVALID"; error: string };
 
 /**
- * Zapis planu. `plan` — wyłącznie komórki zmienione w tablicy. `resolutions` — decyzje dla wizyt w kolizji:
+ * Zapis planu. `plan` – wyłącznie komórki zmienione w tablicy. `resolutions` – decyzje dla wizyt w kolizji:
  * KEEP = zmiana wydłużona tak, by wizyta się zmieściła; NOTIFY = klient dostaje link do zmiany terminu / zwrotu.
  */
 export async function saveMonthPlanAction(input: {
@@ -195,6 +196,7 @@ export async function saveMonthPlanAction(input: {
     const opening = await getSalonOpeningHours();
     let toNotify: string[] = [];
     let saved = 0;
+    let changedBarbers: string[] = [];
     let newChecksum = "";
 
     try {
@@ -206,7 +208,7 @@ export async function saveMonthPlanAction(input: {
                 }
                 const m = await loadMonth(input.month, tx);
                 if (m.checksum !== input.checksum) {
-                    return { success: false as const, code: "CONFLICT" as const, error: "Grafik tego miesiąca zmienił się w międzyczasie (wyjątek z innego miejsca). Odśwież tablicę — Twój szkic zostanie zachowany." };
+                    return { success: false as const, code: "CONFLICT" as const, error: "Grafik tego miesiąca zmienił się w międzyczasie (wyjątek z innego miejsca). Odśwież tablicę – Twój szkic zostanie zachowany." };
                 }
 
                 const plan: Record<string, PlanCell> = {};
@@ -234,7 +236,7 @@ export async function saveMonthPlanAction(input: {
                     if (keep.length) plan[key] = extendToFit(day, keep, plan[key].kind === "SHIFT" ? plan[key].templateId : null);
                 }
                 if (collisions.length) {
-                    return { success: false as const, code: "COLLISIONS" as const, error: `${collisions.length} wizyt poza nowym grafikiem — zdecyduj, co z nimi zrobić.`, collisions };
+                    return { success: false as const, code: "COLLISIONS" as const, error: `${collisions.length} wizyt poza nowym grafikiem – zdecyduj, co z nimi zrobić.`, collisions };
                 }
 
                 const diff = diffMonthPlan({ current: m.cells, plan, weeklyFor: m.weeklyFor });
@@ -254,6 +256,7 @@ export async function saveMonthPlanAction(input: {
                     });
                 }
                 saved = diff.writes.length + diff.deletes.length;
+                changedBarbers = [...new Set([...diff.writes, ...diff.deletes].map((c) => c.barberId))];
                 await recordAuditLog({
                     tx,
                     userId: admin.id,
@@ -294,6 +297,10 @@ export async function saveMonthPlanAction(input: {
     revalidatePath("/admin/staff");
     revalidatePath("/admin/calendar");
     revalidatePath("/reservations");
+    const monthLabel = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${input.month}-01T12:00:00Z`));
+    for (const barberId of changedBarbers) {
+        await notifyBarberScheduleChange(barberId, admin.id, "Zmiana w Twoim grafiku", `Salon zaktualizował Twój grafik na ${monthLabel}.`);
+    }
     return { success: true, checksum: newChecksum, saved, notified, notifyErrors };
 }
 

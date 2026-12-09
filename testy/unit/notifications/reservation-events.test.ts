@@ -58,7 +58,7 @@ describe("Powiadomienia o zdarzeniach rezerwacji (notifyEvent)", () => {
         expect(db.notificationDeliveryLog.create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ channel: "EMAIL_EVENT_CANCELLED_BY_SALON", status: "SENT", providerMessageId: "em_9" }) }));
     });
 
-    it("barber nie dostaje powiadomienia o własnej akcji; gość bez konta — brak powiadomień klienta", async () => {
+    it("barber nie dostaje powiadomienia o własnej akcji; gość bez konta – brak powiadomień klienta", async () => {
         db.reservation.findUnique.mockResolvedValue({ ...reservation, user: { ...reservation.user, isGuest: true, email: null } });
         const report = await notifyEvent("RESCHEDULED_BY_SALON", { reservationId: "res1", actorUserId: "barberUser" });
         expect(report.inApp).toBe(0);

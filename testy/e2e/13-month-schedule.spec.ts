@@ -56,7 +56,7 @@ test.describe("Administrator", () => {
 });
 
 test.describe("Publicznie", () => {
-    test("nieprawidłowy link propozycji zmiany — 404, bez opcji zmiany/zwrotu", async ({ page }) => {
+    test("nieprawidłowy link propozycji zmiany – 404, bez opcji zmiany/zwrotu", async ({ page }) => {
         const res = await page.goto("/wizyta/nieprawidlowy-token-1234567890");
         expect(res?.status()).toBe(404);
         await expect(page.getByRole("button", { name: /Odwołaj ze zwrotem|Wybierz nowy termin/ })).toHaveCount(0);

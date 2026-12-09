@@ -239,7 +239,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
                 user.nextVisitAt ? (
                     <span className="text-xs font-medium text-success-fg">{nextFmt.format(new Date(user.nextVisitAt))}</span>
                 ) : (
-                    <span className="text-xs text-on-surface-variant">—</span>
+                    <span className="text-xs text-on-surface-variant">–</span>
                 ),
             csvAccessor: (u) => u.nextVisitAt ?? "",
         },

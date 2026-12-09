@@ -19,7 +19,7 @@ const MAX_AGE_MS = 6 * 3_600_000;
 const BASE_DELAY_MS = 2_000;
 const MAX_DELAY_MS = 60_000;
 
-/** Błąd sieci (brak połączenia / zerwane żądanie) — w odróżnieniu od odpowiedzi serwera. */
+/** Błąd sieci (brak połączenia / zerwane żądanie) – w odróżnieniu od odpowiedzi serwera. */
 export function isNetworkError(err: unknown): boolean {
     if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
     if (err instanceof TypeError) return true;

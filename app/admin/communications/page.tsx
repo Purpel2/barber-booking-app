@@ -8,7 +8,7 @@ export const metadata = {
     description: "Wiadomości od klientów, kampanie i automatyczne przypomnienia.",
 };
 
-/** /admin/communications — jedyna skrzynka wiadomości kontaktowych + kampanie. */
+/** /admin/communications – jedyna skrzynka wiadomości kontaktowych + kampanie. */
 export default async function CommunicationsPage() {
     await requirePagePermission("MANAGE_COMMUNICATIONS", "/admin/communications");
     const [data, inbox] = await Promise.all([getCommunicationsData(), getInboxAction()]);

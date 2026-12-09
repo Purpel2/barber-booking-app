@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Kalendarz: narzędzia — Administrator", () => {
+test.describe("Kalendarz: narzędzia – Administrator", () => {
     useRole("admin");
 
     test("miesiąc bez przełącznika kolorowania", async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe("Kalendarz: narzędzia — Administrator", () => {
         await expectNoHorizontalScroll(page);
     });
 
-    test("szukajka kalendarza: imię, telefon lub e-mail — lista wizyt, klik otwiera kartę z linkiem do profilu", async ({ page }) => {
+    test("szukajka kalendarza: imię, telefon lub e-mail – lista wizyt, klik otwiera kartę z linkiem do profilu", async ({ page }) => {
         await visit(page, "/admin/calendar");
         const input = page.getByTestId("calendar-search-input");
         await input.fill("ab");

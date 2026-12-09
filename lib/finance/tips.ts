@@ -10,7 +10,7 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
 export const EMPTY_SPLIT: RevenueSplit = { service: 0, membership: 0, tip: 0 };
 
 /**
- * Podział jednej transakcji sprzedaży (nie zwrotu) na kategorie. Napiwek zawsze osobno — także ten zawarty
+ * Podział jednej transakcji sprzedaży (nie zwrotu) na kategorie. Napiwek zawsze osobno – także ten zawarty
  * w rachunku wizyty (APPOINTMENT z tipAmount).
  */
 export function splitSaleRevenue(tx: { type: LedgerType; totalAmount: number; tipAmount: number }): RevenueSplit {
@@ -64,7 +64,7 @@ export function tipOf(tx: Pick<TipSource, "type" | "totalAmount" | "tipAmount">)
     return r2(Math.max(0, tx.tipAmount));
 }
 
-/** Część napiwku zapłacona gotówką — proporcjonalnie do udziału gotówki w płatności. */
+/** Część napiwku zapłacona gotówką – proporcjonalnie do udziału gotówki w płatności. */
 export function cashShareOfTip(tx: TipSource): number {
     const tip = tipOf(tx);
     if (tip <= 0 || tx.paymentMethod === "ONLINE" || tx.totalAmount <= 0) return 0;

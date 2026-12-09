@@ -1,6 +1,6 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 
-test.describe("Raporty i dziennik zdarzeń — Administrator", () => {
+test.describe("Raporty i dziennik zdarzeń – Administrator", () => {
     useRole("admin");
 
     test("dziennik zdarzeń pokazuje nazwy obiektów", async ({ page }) => {

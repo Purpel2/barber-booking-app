@@ -10,7 +10,7 @@ export const SLOT_MINUTES = 15;
 /**
  * Oś siatki kalendarza: od najwcześniejszego startu do najpóźniejszego końca spośród
  * grafików barberów (dni z zakresu), nadpisań dziennych, godzin salonu i faktycznych wizyt.
- * Zaokrąglenie do pełnych godzin — wizyty po 17:00/18:00 nigdy nie wypadają poza siatkę.
+ * Zaokrąglenie do pełnych godzin – wizyty po 17:00/18:00 nigdy nie wypadają poza siatkę.
  */
 export function computeCalendarTimeline(input: {
     workingWindows: { startMinute: number; endMinute: number }[];

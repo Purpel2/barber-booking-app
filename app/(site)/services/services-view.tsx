@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Clock, ArrowRight, Phone, Tag } from "lucide-react";
+import { Clock, ArrowRight, Crown, Phone, Tag } from "lucide-react";
+import type { VipBenefitType } from "@/lib/membership/vip-benefit";
 import { motion } from "motion/react";
 
 export type ServiceItem = {
@@ -18,14 +19,24 @@ export type ServiceItem = {
     duration: number;
     imageUrl: string | null;
     onlineBookable?: boolean;
+    vipBenefit?: VipBenefitType | null;
 };
 
-import { formatPLN } from "@/lib/format";
+export type ServicesVipSummary = {
+    planName: string;
+    fullRemaining: number;
+    refreshRemaining: number;
+    refreshTotal: number;
+    until: string;
+};
+
+import { formatDate, formatPLN, pluralPl } from "@/lib/format";
 
 interface ServicesViewProps {
     services: ServiceItem[];
     isLoggedIn: boolean;
     salonPhone?: string | null;
+    vip?: ServicesVipSummary | null;
 }
 
 const CATEGORIES = [
@@ -43,15 +54,25 @@ function formatPrice(amount: number): string {
     });
 }
 
+/** Tekst paska Klubu VIP: pozostałe wizyty i odświeżenia w bieżącym okresie. */
+function vipBalanceText(vip: ServicesVipSummary): string {
+    const until = formatDate(vip.until, "d MMMM");
+    const parts = [`${vip.fullRemaining} ${pluralPl(vip.fullRemaining, "wizyta", "wizyty", "wizyt")}`];
+    if (vip.refreshTotal > 0) parts.push(`${vip.refreshRemaining} ${pluralPl(vip.refreshRemaining, "odświeżenie", "odświeżenia", "odświeżeń")}`);
+    if (vip.fullRemaining === 0 && vip.refreshRemaining === 0) return `Pula na ten okres wykorzystana. Nowa od ${until}.`;
+    return `${pluralPl(vip.fullRemaining, "Została", "Zostały", "Zostało")} Ci ${parts.join(" i ")} do ${until}.`;
+}
+
 /**
  * Cennik w kartach z filtrem kategorii: nazwa, cena, czas trwania, opis i przycisk rezerwacji
  * (niezalogowanego klienta kieruje na logowanie). Na końcu karta Klubu VIP.
  * @param services - Usługi do wyświetlenia.
  * @param isLoggedIn - Czy klient jest zalogowany.
  * @param salonPhone - Telefon salonu do kontaktu albo null.
+ * @param vip - Saldo pakietu VIP zalogowanego klienta albo null.
  * @returns Widok cennika.
  */
-export default function ServicesView({ services, isLoggedIn, salonPhone = null }: ServicesViewProps) {
+export default function ServicesView({ services, isLoggedIn, salonPhone = null, vip = null }: ServicesViewProps) {
     const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
 
     const filteredServices = selectedCategory === "ALL"
@@ -60,6 +81,19 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
 
     return (
         <div>
+            {vip && (
+                <div className="mb-8 flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4" data-testid="services-vip-balance">
+                    <span className="shrink-0 rounded-xl bg-primary p-2 text-on-primary" aria-hidden>
+                        <Crown className="w-4 h-4" />
+                    </span>
+                    <div className="min-w-0">
+                        <p className="text-sm font-bold text-on-surface">
+                            Klub VIP · {vip.planName}: <span className="font-semibold">{vipBalanceText(vip)}</span>
+                        </p>
+                        <p className="text-xs text-on-surface-variant mt-0.5">Z pakietu: jedna usługa główna na wizytę.</p>
+                    </div>
+                </div>
+            )}
             <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-12 border-b border-outline-variant/10 pb-6 relative">
                 {CATEGORIES.map((tab) => {
                     const isActive = selectedCategory === tab.id;
@@ -122,7 +156,13 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                                             className="object-cover grayscale-65 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500 transform-gpu"
                                         />
                                     </div>
-                                    {service.promoBadge && (
+                                    {service.vipBenefit && (
+                                        <div className="absolute top-3.5 right-3.5 z-20 px-3 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/30 flex items-center gap-1.5" data-testid="vip-badge">
+                                            <Crown className="w-3.5 h-3.5" aria-hidden />
+                                            <span>{service.vipBenefit === "REFRESH_SERVICE" ? "VIP · odświeżenie" : "VIP"}</span>
+                                        </div>
+                                    )}
+                                    {service.promoBadge && !service.vipBenefit && (
                                         <div className="absolute top-3.5 left-3.5 z-20 px-3 py-1.5 rounded-xl bg-danger-solid text-on-danger text-xs font-black uppercase tracking-wider shadow-lg shadow-danger/30 flex items-center gap-1.5" data-testid="promo-badge">
                                             <Tag className="w-3.5 h-3.5" aria-hidden />
                                             <span>Promocja {service.promoBadge}</span>
@@ -143,7 +183,17 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                                             </Link>
                                         </h2>
                                         <div className="flex flex-col items-end shrink-0">
-                                            {service.discountedPrice !== undefined ? (
+                                            {service.vipBenefit ? (
+                                                <>
+                                                    <span className="font-label text-xs text-on-surface-variant/70 line-through">
+                                                        {formatPrice(service.price)}
+                                                    </span>
+                                                    <span className="font-headline text-xl text-primary font-black whitespace-nowrap transition-transform duration-300 group-hover:scale-105">
+                                                        {formatPrice(0)}
+                                                    </span>
+                                                    <span className="sr-only">w ramach pakietu VIP</span>
+                                                </>
+                                            ) : service.discountedPrice !== undefined ? (
                                                 <>
                                                     <span className="font-label text-xs text-on-surface-variant/70 line-through">
                                                         {formatPrice(service.price)}
@@ -163,7 +213,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null }
                                     <p className="font-body text-on-surface-variant text-sm leading-relaxed mb-6 grow">
                                         {service.description}
                                     </p>
-                                    {service.offPeakOffers && service.offPeakOffers.length > 0 && (
+                                    {!service.vipBenefit && service.offPeakOffers && service.offPeakOffers.length > 0 && (
                                         <p className="mb-4 -mt-2 inline-flex items-center gap-1.5 self-start rounded-xl border border-outline-variant/30 bg-surface-container-high px-2.5 py-1 text-xs font-semibold text-on-surface">
                                             <Tag className="w-3.5 h-3.5 text-primary" aria-hidden />
                                             Taniej: {service.offPeakOffers.join(" · ")}

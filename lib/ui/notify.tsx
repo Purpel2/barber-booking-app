@@ -82,7 +82,7 @@ export const notify = {
   error: (message: React.ReactNode, opts?: NotifyOptions) => show("error", message, opts),
   warning: (message: React.ReactNode, opts?: NotifyOptions) => show("warning", message, opts),
   info: (message: React.ReactNode, opts?: NotifyOptions) => show("info", message, opts),
-  /** Ładowanie — zawsze z limitem; preferuj `notify.promise`, który zamyka toast niezależnie od wyniku. */
+  /** Ładowanie – zawsze z limitem; preferuj `notify.promise`, który zamyka toast niezależnie od wyniku. */
   loading: (message: React.ReactNode, opts?: NotifyOptions) => show("loading", message, opts),
 
   /** loading → success / error w jednym toaście; toast nigdy nie zostaje otwarty (także przy wyjątku / przekierowaniu). */

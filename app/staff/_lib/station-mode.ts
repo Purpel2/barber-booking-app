@@ -45,7 +45,7 @@ export function useStationMode(): { enabled: boolean; setEnabled: (v: boolean) =
     return { enabled, setEnabled: setStationMode, toggle: () => setStationMode(!enabled), isDeviceChoice: choice === "1" || choice === "0" };
 }
 
-/** Usuwa wybór urządzenia — wraca domyślny tryb z Ustawień. */
+/** Usuwa wybór urządzenia – wraca domyślny tryb z Ustawień. */
 export function resetStationModeChoice(): void {
     try {
         window.localStorage.removeItem(STORAGE_KEY);
@@ -56,7 +56,7 @@ export function resetStationModeChoice(): void {
 
 /**
  * Screen Wake Lock: ekran tabletu nie gaśnie, gdy tryb jest aktywny. Przeglądarka zwalnia blokadę po ukryciu
- * karty — odnawiamy ją przy powrocie (visibilitychange). Brak wsparcia API = cichy brak efektu.
+ * karty – odnawiamy ją przy powrocie (visibilitychange). Brak wsparcia API = cichy brak efektu.
  */
 export function useScreenWakeLock(active: boolean): { held: boolean } {
     const [held, setHeld] = useState(false);

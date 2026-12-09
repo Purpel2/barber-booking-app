@@ -26,7 +26,7 @@ const monthLabel = (k: string) => {
 const visitsWord = (n: number) => (n === 1 ? "wizyta" : n > 1 && n < 5 ? "wizyty" : "wizyt");
 const WEEKDAYS = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Nd"];
 
-/** Grafik wielu dni — porcjami po tygodniu (3 zapytania na dzień), żeby nie wyczerpać puli połączeń. */
+/** Grafik wielu dni – porcjami po tygodniu (3 zapytania na dzień), żeby nie wyczerpać puli połączeń. */
 async function loadSchedules(barberId: string, days: string[]): Promise<BarberDailyScheduleResult[]> {
     const out: BarberDailyScheduleResult[] = [];
     for (const part of chunk(days, 7)) out.push(...(await Promise.all(part.map((d) => getBarberDailySchedule(barberId, d)))));

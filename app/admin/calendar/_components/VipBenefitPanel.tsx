@@ -101,14 +101,14 @@ export function VipBenefitPanel({ reservationId, onChanged }: { reservationId: s
                             }}
                         >
                             <p className="text-xs text-warning-fg">
-                                {VIP_BENEFIT_LABEL[status.overLimit.type]} ponad limit: <strong>{status.overLimit.serviceName}</strong> (zamiast {formatPLN(status.overLimit.amount)} — 0 zł).
+                                {VIP_BENEFIT_LABEL[status.overLimit.type]} ponad limit: <strong>{status.overLimit.serviceName}</strong> (zamiast {formatPLN(status.overLimit.amount)} – 0 zł).
                             </p>
                             <p className="text-xs font-bold text-warning-fg tabular-nums" data-testid="vip-over-limit-counter">
                                 Stan po rozliczeniu:{" "}
                                 {status.overLimit.type === "REFRESH_SERVICE"
                                     ? `Odświeżenia ${status.refreshUsed + 1}/${status.refreshTotal}`
                                     : `Wizyty ${status.fullUsed + 1}/${status.fullTotal}`}{" "}
-                                — ponad limit pakietu, zapis w dzienniku zdarzeń.
+                                – ponad limit pakietu, zapis w dzienniku zdarzeń.
                             </p>
                             <label className="block text-xs font-bold text-on-surface">
                                 Powód (zapisywany w dzienniku zdarzeń)
@@ -134,7 +134,7 @@ export function VipBenefitPanel({ reservationId, onChanged }: { reservationId: s
             ) : status.proposal ? (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-on-surface">
-                        {VIP_BENEFIT_LABEL[status.proposal.type]}: <strong>{status.proposal.serviceName}</strong> (zamiast {formatPLN(status.proposal.amount)} — 0 zł)
+                        {VIP_BENEFIT_LABEL[status.proposal.type]}: <strong>{status.proposal.serviceName}</strong> (zamiast {formatPLN(status.proposal.amount)} – 0 zł)
                         {status.proposal.fallbackToFull && <span className="text-on-surface-variant"> · brak odświeżeń, zdejmie pełną wizytę</span>}
                     </p>
                     <button

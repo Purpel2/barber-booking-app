@@ -18,7 +18,7 @@ const FILTERS: { id: QueueFilter; label: string; match: (s: ChairDayAppointment[
     { id: "DONE", label: "Gotowe", match: (s) => s === "COMPLETED" || s === "NO_SHOW" || s === "CANCELLED" },
 ];
 
-/** Wizyty widoczne przy danym filtrze — ta sama lista dla kolejki i skrótów J/K. */
+/** Wizyty widoczne przy danym filtrze – ta sama lista dla kolejki i skrótów J/K. */
 export function filterQueue(appointments: ChairDayAppointment[], filter: QueueFilter): ChairDayAppointment[] {
     const active = FILTERS.find((f) => f.id === filter) ?? FILTERS[0];
     return appointments.filter((a) => active.match(a.status));
@@ -92,7 +92,7 @@ export function ChairQueue({ appointments, selectedId, onSelect, filter, onFilte
                                         <Avatar seed={a.client.id} src={a.client.avatarUrl} name={a.client.fullName} size="md" />
                                         <span className="min-w-0 flex-1">
                                             <span className="block text-sm font-semibold truncate">{a.client.fullName}</span>
-                                            <span className="block text-xs text-on-surface-variant truncate">{a.services.map((s) => s.name).join(", ") || "—"}</span>
+                                            <span className="block text-xs text-on-surface-variant truncate">{a.services.map((s) => s.name).join(", ") || "–"}</span>
                                         </span>
                                         <StatusBadge tone={badge.tone} pulse={"pulse" in badge ? badge.pulse : false} className="shrink-0" title={badge.label}>
                                             <span className="md:max-lg:sr-only xl:sr-only">{badge.label}</span>

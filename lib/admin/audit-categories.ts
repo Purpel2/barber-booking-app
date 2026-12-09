@@ -43,7 +43,7 @@ export function isAuditCategoryId(v: unknown): v is AuditCategoryId {
 type ActionCond = { action: string } | { action: { startsWith: string } };
 const condsOf = (c: AuditCategoryDef): ActionCond[] => [...c.exact.map((a) => ({ action: a })), ...c.prefixes.map((p) => ({ action: { startsWith: p } }))];
 
-/** Warunek Prisma (AuditLogWhereInput) dla kategorii — spójny z `auditCategoryOf`. */
+/** Warunek Prisma (AuditLogWhereInput) dla kategorii – spójny z `auditCategoryOf`. */
 export function auditCategoryWhere(id: AuditCategoryId): { AND: ({ OR: ActionCond[] } | { NOT: { OR: ActionCond[] } })[] } {
     const idx = AUDIT_CATEGORIES.findIndex((c) => c.id === id);
     const earlier = idx === -1 ? AUDIT_CATEGORIES : AUDIT_CATEGORIES.slice(0, idx);

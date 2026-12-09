@@ -11,7 +11,7 @@ export function canPreviewOtherChairs(user: CurrentUserWithStaff): boolean {
 
 /**
  * Barber do podglądu dla konta bez własnego fotela: wybór zapamiętany na urządzeniu (ciasteczko),
- * a bez niego (albo gdy barber jest już nieaktywny) — pierwszy aktywny alfabetycznie.
+ * a bez niego (albo gdy barber jest już nieaktywny) – pierwszy aktywny alfabetycznie.
  */
 export async function resolvePreviewBarber(): Promise<{ id: string; name: string } | null> {
     const jar = await cookies();

@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Klient — potwierdzenia i portal płatności", () => {
+test.describe("Klient – potwierdzenia i portal płatności", () => {
     useRole("client");
 
     test("lista potwierdzeń: linki prowadzą wyłącznie do domen Stripe", async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe("Klient — potwierdzenia i portal płatności", () => {
     });
 });
 
-test.describe("Administrator — rejestr i zwroty", () => {
+test.describe("Administrator – rejestr i zwroty", () => {
     useRole("admin");
 
     test("rejestr transakcji renderuje się; zwroty są osobnymi wpisami (append-only)", async ({ page }) => {

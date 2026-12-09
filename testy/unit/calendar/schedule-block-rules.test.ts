@@ -42,7 +42,7 @@ import { getRangeAvailability, freeSlots } from "@/lib/booking/range-availabilit
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("Grafik i blokady — czyste reguły wspólne dla dnia i zakresu", () => {
+describe("Grafik i blokady – czyste reguły wspólne dla dnia i zakresu", () => {
     const barber = { id: "b1", name: "Kuba", isActive: true, breakStartMinute: null, breakEndMinute: null };
     it("nadpisanie dnia ma pierwszeństwo przed grafikiem tygodniowym", () => {
         const r = resolveDailySchedule({

@@ -1,6 +1,6 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 
-test.describe("Klienci i rejestr rezerwacji w panelu — Administrator", () => {
+test.describe("Klienci i rejestr rezerwacji w panelu – Administrator", () => {
     useRole("admin");
 
     test("baza klientów mieści się bez przewijania w poziomie", async ({ page }) => {
@@ -39,7 +39,7 @@ test.describe("Klienci i rejestr rezerwacji w panelu — Administrator", () => {
         await expect(page.getByRole("dialog", { name: /szczegóły wizyty/i })).toBeVisible({ timeout: 15_000 });
     });
 
-    test("„Umów ponownie” — 14 dni, „Dowolny barber”, kolejne dni", async ({ page }) => {
+    test("„Umów ponownie” – 14 dni, „Dowolny barber”, kolejne dni", async ({ page }) => {
         await visit(page, "/admin/users");
         const rebook = page.getByRole("button", { name: /umów ponownie/i }).filter({ visible: true });
         test.skip((await rebook.count()) === 0, "Brak klientów z zakończoną wizytą.");
@@ -78,7 +78,7 @@ test.describe("Klienci i rejestr rezerwacji w panelu — Administrator", () => {
         test.skip(true, "Żadna wiadomość nie pasuje do konta klienta.");
     });
 
-    test("rejestr rezerwacji — ikony kategorii, link do profilu w szczegółach", async ({ page }) => {
+    test("rejestr rezerwacji – ikony kategorii, link do profilu w szczegółach", async ({ page }) => {
         await visit(page, "/admin/reservations");
         const row = page.locator("tbody tr, [role='row']").filter({ visible: true }).nth(1);
         test.skip((await row.count()) === 0, "Brak rezerwacji.");

@@ -21,7 +21,7 @@ export interface EnvReport {
 
 const isSet = (env: Record<string, string | undefined>, key: string) => Boolean(env[key]?.trim());
 
-/** Czysta funkcja raportu — testowalna bez modyfikowania process.env. */
+/** Czysta funkcja raportu – testowalna bez modyfikowania process.env. */
 export function checkEnvironment(env: Record<string, string | undefined> = process.env): EnvReport {
     const production = env.NODE_ENV === "production";
     const missingRequired = production ? REQUIRED_IN_PRODUCTION.filter((k) => !isSet(env, k)) : [];
@@ -29,7 +29,7 @@ export function checkEnvironment(env: Record<string, string | undefined> = proce
         .filter(([k]) => !isSet(env, k))
         .map(([k, effect]) => `${k} nie jest ustawiony: ${effect}.`);
     if (production && isSet(env, "NEXT_PUBLIC_APP_URL") && !/^https:\/\//.test(env.NEXT_PUBLIC_APP_URL!)) {
-        warnings.push("NEXT_PUBLIC_APP_URL nie zaczyna się od https:// — linki w e-mailach i powrót ze Stripe mogą nie działać.");
+        warnings.push("NEXT_PUBLIC_APP_URL nie zaczyna się od https:// – linki w e-mailach i powrót ze Stripe mogą nie działać.");
     }
     return { missingRequired, warnings };
 }

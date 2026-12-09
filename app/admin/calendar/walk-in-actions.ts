@@ -56,7 +56,7 @@ export async function getWalkInServicesAction(): Promise<WalkInServiceOption[]> 
 
 /**
  * "Next available barber": dla każdego aktywnego barbera wykonującego wybrane usługi wyznacza
- * najwcześniejszy dzisiejszy slot (od teraz), w którym zmieści się cała wizyta — tym samym silnikiem
+ * najwcześniejszy dzisiejszy slot (od teraz), w którym zmieści się cała wizyta – tym samym silnikiem
  * dostępności co kalendarz (grafik, przerwy, urlopy, blokady, kolizje). Wynik posortowany po czasie oczekiwania.
  */
 export async function findNextAvailableBarbersAction(serviceIds: string[]): Promise<{ data?: WalkInAvailability; error?: string }> {
@@ -185,7 +185,7 @@ export async function findNextAvailableBarbersAction(serviceIds: string[]): Prom
 /**
  * Zapisuje walk-in na wskazany slot. Zapis przechodzi przez createManualAppointment
  * (kanoniczna blokada barber-day + pełna walidacja kolizji), więc dwa równoległe walk-iny
- * nie trafią na ten sam slot — przegrany dostaje błąd i odświeża listę.
+ * nie trafią na ten sam slot – przegrany dostaje błąd i odświeża listę.
  */
 export async function createWalkInAction(input: {
     barberId: string;

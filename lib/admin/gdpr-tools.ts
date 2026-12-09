@@ -140,8 +140,8 @@ export async function fetchClientGdprDataPackage(userId: string): Promise<Client
         exportMetadata: {
             generatedAt: new Date().toISOString(),
             salonName: salon?.name ?? "Fresh Cut Barbershop",
-            salonAddress: salon ? `${salon.addressStreet}, ${salon.addressPostalCode} ${salon.addressCity}` : "—",
-            dpoContact: salon?.email ?? "—",
+            salonAddress: salon ? `${salon.addressStreet}, ${salon.addressPostalCode} ${salon.addressCity}` : "–",
+            dpoContact: salon?.email ?? "–",
             legalBasis: "Art. 15 i 20 Rozporządzenia Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO)",
             statement:
                 "Poniższe zestawienie stanowi oficjalną kopię danych osobowych przetwarzanych w systemie rezerwacji salonu Fresh Cut.",
@@ -324,7 +324,7 @@ export function generatePrintableGdprHtml(data: ClientGdprDataPackage): string {
     <h3>Formuła strzyżenia (zapisywana przez barberów)</h3>
     ${
         data.cutProfile
-            ? `<table>${CUT_FORMULA_FIELDS.map((f) => `<tr><th>${CUT_FORMULA_LABELS[f]}</th><td>${escHtml(data.cutProfile?.[f] ?? "—")}</td></tr>`).join("")}<tr><th>Ostatnia zmiana</th><td>${new Date(data.cutProfile.updatedAt).toLocaleString("pl-PL")}${data.cutProfile.updatedByName ? ` · ${escHtml(data.cutProfile.updatedByName)}` : ""}</td></tr></table>`
+            ? `<table>${CUT_FORMULA_FIELDS.map((f) => `<tr><th>${CUT_FORMULA_LABELS[f]}</th><td>${escHtml(data.cutProfile?.[f] ?? "–")}</td></tr>`).join("")}<tr><th>Ostatnia zmiana</th><td>${new Date(data.cutProfile.updatedAt).toLocaleString("pl-PL")}${data.cutProfile.updatedByName ? ` · ${escHtml(data.cutProfile.updatedByName)}` : ""}</td></tr></table>`
             : "<p>Brak zapisanej formuły.</p>"
     }
 

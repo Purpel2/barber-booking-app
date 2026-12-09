@@ -435,7 +435,7 @@ export default async function ProfilePage() {
                                 Status Członkowski
                             </span>
                             <h2 className="font-headline font-black text-base text-on-surface">
-                                {isVipMember ? `Klub VIP — Plan ${activeSubscription?.plan.name}` : "Karnety Członkowskie VIP"}
+                                {isVipMember ? `Klub VIP – Plan ${activeSubscription?.plan.name}` : "Karnety Członkowskie VIP"}
                             </h2>
                             {isVipMember && activeSubscription ? (
                                 <div className="mt-2 space-y-2">

@@ -103,10 +103,10 @@ export function AuditLogClient({
                   content: (
                       <div className="space-y-4 text-xs">
                           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-surface-container-high bg-surface-container-low p-3">
-                              <div><dt className="text-on-surface-variant">Kto</dt><dd className="text-on-surface font-semibold">{selected.user ? `${selected.user.fullName} (${selected.user.email ?? "—"})` : "System"}</dd></div>
+                              <div><dt className="text-on-surface-variant">Kto</dt><dd className="text-on-surface font-semibold">{selected.user ? `${selected.user.fullName} (${selected.user.email ?? "–"})` : "System"}</dd></div>
                               <div><dt className="text-on-surface-variant">Obiekt</dt><dd><EntityLink entity={selected.entity} entityId={selected.entityId} entityLabel={selected.entityLabel} />{selected.entityId && <span className="block tabular-nums text-on-surface-variant">ID: {selected.entityId}</span>}</dd></div>
                               <div><dt className="text-on-surface-variant">Kod akcji</dt><dd className="font-mono ui-allow-mono text-on-surface">{selected.action}</dd></div>
-                              <div><dt className="text-on-surface-variant">Adres IP</dt><dd className="tabular-nums text-on-surface">{selected.ipAddress || "—"}</dd></div>
+                              <div><dt className="text-on-surface-variant">Adres IP</dt><dd className="tabular-nums text-on-surface">{selected.ipAddress || "–"}</dd></div>
                               {selected.reason && <div className="sm:col-span-2"><dt className="text-on-surface-variant">Powód</dt><dd className="text-on-surface">{selected.reason}</dd></div>}
                           </dl>
                           {selected.oldValues != null && (

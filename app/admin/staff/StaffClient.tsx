@@ -187,7 +187,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
             setScheduleCollisions(null);
             notify.success(
                 res.collisionsAccepted
-                    ? `Grafik zapisany. ${res.collisionsAccepted} wizyt poza nowymi godzinami — przenieś je w kalendarzu.`
+                    ? `Grafik zapisany. ${res.collisionsAccepted} wizyt poza nowymi godzinami – przenieś je w kalendarzu.`
                     : "Grafik stały zapisany."
             );
             setScheduleBarber(null);
@@ -200,7 +200,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
             const res = await copyWeekExceptionsAction(member.barberId, today);
             if (res.error) return void notify.error(res.error);
             notify.success(
-                res.copied ? `Skopiowano ${res.copied} wyjątk. z tego tygodnia na następny.` : "W tym tygodniu brak wyjątków do skopiowania — grafik stały obowiązuje co tydzień."
+                res.copied ? `Skopiowano ${res.copied} wyjątk. z tego tygodnia na następny.` : "W tym tygodniu brak wyjątków do skopiowania – grafik stały obowiązuje co tydzień."
             );
             refresh();
         });
@@ -558,8 +558,8 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                     scheduleCollisions
                         ? `${scheduleCollisions
                               .slice(0, 5)
-                              .map((c) => `${c.date} ${c.time} — ${c.clientName}: ${c.reason}`)
-                              .join("; ")}${scheduleCollisions.length > 5 ? `; i ${scheduleCollisions.length - 5} więcej` : ""}. Wizyty zostaną w kalendarzu — trzeba je przenieść lub odwołać ręcznie.`
+                              .map((c) => `${c.date} ${c.time} – ${c.clientName}: ${c.reason}`)
+                              .join("; ")}${scheduleCollisions.length > 5 ? `; i ${scheduleCollisions.length - 5} więcej` : ""}. Wizyty zostaną w kalendarzu – trzeba je przenieść lub odwołać ręcznie.`
                         : ""
                 }
                 confirmButtonText="Zapisz mimo to"
@@ -570,7 +570,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                 onClose={() => setToDelete(null)}
                 onConfirm={confirmDelete}
                 title="Usuń wyjątek w grafiku"
-                description={toDelete ? `${KIND_META[toDelete.kind].label} (${toDelete.barberName}, ${describeException(toDelete)}) zostanie usunięty — terminy wrócą do grafiku stałego.` : ""}
+                description={toDelete ? `${KIND_META[toDelete.kind].label} (${toDelete.barberName}, ${describeException(toDelete)}) zostanie usunięty – terminy wrócą do grafiku stałego.` : ""}
                 confirmButtonText="Usuń"
                 isDestructive
             />

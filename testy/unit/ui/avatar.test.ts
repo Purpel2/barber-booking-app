@@ -7,7 +7,7 @@ import {
 } from "@/lib/storage/avatar-images";
 
 describe("Awatar: inicjały, kolory i wgrywanie zdjęcia", () => {
-    describe("1. Obliczanie inicjałów (getInitials) — wyłącznie pierwsza litera imienia", () => {
+    describe("1. Obliczanie inicjałów (getInitials) – wyłącznie pierwsza litera imienia", () => {
         it("zwraca jedną wielką literę imienia dla imienia i nazwiska", () => {
             expect(getInitials("Jan Kowalski")).toBe("J");
             expect(getInitials("Adam Nowak")).toBe("A");
@@ -82,7 +82,7 @@ describe("Awatar: inicjały, kolory i wgrywanie zdjęcia", () => {
             }
         });
 
-        it("stała jasność i nasycenie — różni się tylko odcień", () => {
+        it("stała jasność i nasycenie – różni się tylko odcień", () => {
             const c = getAvatarColors("abc")!;
             expect(c.background).toMatch(/^oklch\(0\.32 0\.06 [\d.]+\)$/);
             expect(c.color).toMatch(/^oklch\(0\.87 0\.09 [\d.]+\)$/);

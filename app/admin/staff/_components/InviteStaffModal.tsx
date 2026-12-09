@@ -46,7 +46,7 @@ export function InviteStaffModal({ roles, invitations, onClose, onChanged }: Inv
             setCopied(true);
             notify.success("Link skopiowany.");
         } catch {
-            notify.error("Nie udało się skopiować — zaznacz link ręcznie.");
+            notify.error("Nie udało się skopiować – zaznacz link ręcznie.");
         }
     };
 
@@ -100,7 +100,7 @@ export function InviteStaffModal({ roles, invitations, onClose, onChanged }: Inv
                                 ? "E-mail z linkiem został wysłany."
                                 : emailStatus?.status === "FAILED"
                                   ? `E-mail nie został wysłany (${emailStatus.error}). Skopiuj link i przekaż go pracownikowi.`
-                                  : "Wysyłka e-mail nie jest skonfigurowana — skopiuj link i przekaż go pracownikowi."}
+                                  : "Wysyłka e-mail nie jest skonfigurowana – skopiuj link i przekaż go pracownikowi."}
                         </p>
                         <div className="flex items-center gap-2">
                             <input readOnly value={created.inviteLink} onFocus={(e) => e.currentTarget.select()} className={`${field} tabular-nums min-w-0 flex-1`} aria-label="Link zaproszenia" />

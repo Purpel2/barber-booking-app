@@ -254,7 +254,7 @@ export default function ContactClient({
                                 </div>
                                 {weekendSpecialOpenings.map((ws, idx) => (
                                     <div key={idx} className="text-xs text-on-surface">
-                                        • <strong>{new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${ws.date}T12:00:00Z`))}</strong> ({ws.hours}) — {ws.barberName}
+                                        • <strong>{new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${ws.date}T12:00:00Z`))}</strong> ({ws.hours}) – {ws.barberName}
                                     </div>
                                 ))}
                             </div>
@@ -313,7 +313,7 @@ export default function ContactClient({
                     >
                         {showMap && maps?.embedUrl ? (
                             <iframe
-                                title={`Lokalizacja ${salon?.name ?? "salonu"} — ${fullAddress}`}
+                                title={`Lokalizacja ${salon?.name ?? "salonu"} – ${fullAddress}`}
                                 src={maps.embedUrl}
                                 className="w-full h-full min-h-70 sm:min-h-80 lg:min-h-85 border-0 block"
                                 loading="lazy"
@@ -343,7 +343,7 @@ export default function ContactClient({
                         )}
                         <div className="absolute top-3 left-3 bg-background/95 backdrop-blur-md px-3 py-1.5 rounded-lg border border-outline-variant/30 text-xs font-semibold flex items-center gap-1.5 shadow-md pointer-events-none">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                            <span>{salon ? `${salon.name} — ${salon.addressStreet}` : "Fresh Cut"}</span>
+                            <span>{salon ? `${salon.name} – ${salon.addressStreet}` : "Fresh Cut"}</span>
                         </div>
                     </MotionFade>
 

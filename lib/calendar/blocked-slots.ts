@@ -49,7 +49,7 @@ export interface BlockRow extends BlockLike {
     scope: BlockScope;
 }
 
-/** Czysta reguła blokad dnia — wspólna dla pojedynczego dnia i dla zakresów (range-availability). */
+/** Czysta reguła blokad dnia – wspólna dla pojedynczego dnia i dla zakresów (range-availability). */
 export function resolveBlockedRanges(input: {
     holidays: { date: string; name: string }[];
     blocks: BlockRow[];

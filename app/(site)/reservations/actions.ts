@@ -3,6 +3,7 @@
 import { getBarberDailySchedule } from "@/lib/staff/schedules";
 import { getBlockedRangesForTarget } from "@/lib/calendar/blocked-slots";
 import { findBookingConflict } from "@/lib/booking/booking-guard";
+import { orderAnyBarbers } from "@/lib/booking/default-barber";
 import { countBarberDayLoad, getBarberDayAvailability, getClientBookingLeadMinutes, mergeAnyBarberDays, type DayAvailability } from "@/lib/booking/availability";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/utils/supabase/server";
@@ -28,6 +29,7 @@ import { validatePhone } from "@/lib/validation/phone";
 import { timed } from "@/lib/perf/timing";
 import { getRangeAvailability } from "@/lib/booking/range-availability";
 import { SLOT_STEP } from "@/lib/booking/slot-grid";
+import { notifyIfVipPoolExhausted } from "@/lib/membership/vip-notifications";
 
 /**
  * Funkcja getWarsawMinuteOfDay zwraca liczbę minut od północy w strefie czasowej Warszawy.
@@ -52,7 +54,7 @@ function getWarsawMinuteOfDay(date: Date): number {
  * oraz indywidualnej historii ostrzeżeń No-Show klienta.
  */
 
-/** „1 godz.”, „2 godz.”, „30 min” — do komunikatu o minimalnym wyprzedzeniu. */
+/** „1 godz.”, „2 godz.”, „30 min” – do komunikatu o minimalnym wyprzedzeniu. */
 function formatLead(minutes: number): string {
     return minutes % 60 === 0 ? `${minutes / 60} godz.` : `${minutes} min`;
 }
@@ -393,8 +395,8 @@ async function anyBarberCandidates(serviceIds: string[], dateStr: string, time: 
 }
 
 /**
- * Kolejność przydziału przy „Dowolny barber”: wolni o wybranej godzinie, bez reguły wykluczenia klienta,
- * od najmniej obłożonego w tym dniu (remis: mniej wizyt, potem kolejność id).
+ * Kolejność przydziału przy „Dowolny barber”: wolni o wybranej godzinie, bez reguły wykluczenia klienta;
+ * najpierw ulubiony barber, potem najmniej zajętych minut w tym dniu, przy remisie losowo.
  */
 async function rankAnyBarberCandidates(userId: string, serviceIds: string[], dateStr: string, time: string): Promise<string[]> {
     const candidates = await anyBarberCandidates(serviceIds, dateStr, time);
@@ -405,8 +407,11 @@ async function rankAnyBarberCandidates(userId: string, serviceIds: string[], dat
         const restriction = await checkClientBarberRestriction(userId, c.barberId);
         if (!restriction.isRestricted) free.push(c.barberId);
     }
-    const load = await countBarberDayLoad(free, dateStr);
-    return free.sort((a, b) => (load.get(a) ?? 0) - (load.get(b) ?? 0) || a.localeCompare(b));
+    const [busyMinutes, client] = await Promise.all([
+        countBarberDayLoad(free, dateStr),
+        prisma.user.findUnique({ where: { id: userId }, select: { favoriteBarberId: true } }),
+    ]);
+    return orderAnyBarbers(free, { favoriteBarberId: client?.favoriteBarberId, busyMinutes });
 }
 
 /**
@@ -974,6 +979,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
                 entityId: reservation.id,
                 newValues: { subscriptionId: activeSubscriptionId, benefitType: vipBenefitType, source: "ONLINE" },
             }).catch(() => undefined);
+            await notifyIfVipPoolExhausted(dbUser.id);
         }
 
         if (discount) {
@@ -992,7 +998,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
                 success: true,
                 message: isVipFreeVisit
                     ? "Wizyta została zarezerwowana bezpłatnie w ramach Twojego pakietu VIP!"
-                    : "Wizyta została zarezerwowana — kod rabatowy pokrył całą kwotę.",
+                    : "Wizyta została zarezerwowana – kod rabatowy pokrył całą kwotę.",
                 reservationId: reservation.id,
                 isVipFreeVisit,
                 checkoutUrl: null,
@@ -1051,7 +1057,7 @@ async function createReservationForBarber(data: CreateReservationInput) {
             revalidatePath("/reservations");
             return {
                 success: false,
-                message: `${checkoutError} Termin nie został zarezerwowany — spróbuj ponownie albo wybierz płatność w salonie.`,
+                message: `${checkoutError} Termin nie został zarezerwowany – spróbuj ponownie albo wybierz płatność w salonie.`,
                 error: "CHECKOUT_UNAVAILABLE",
             };
         }
@@ -1145,8 +1151,8 @@ export async function addToWaitlistAction(data: {
 }
 
 /**
- * „Nie pasuje mi” — oferta tego terminu znika, klient zostaje w kolejce na inne terminy tego dnia.
- * (Rezerwacja z oferty to zwykły zapis wizyty z linku — „kto pierwszy, ten lepszy”.)
+ * „Nie pasuje mi” – oferta tego terminu znika, klient zostaje w kolejce na inne terminy tego dnia.
+ * (Rezerwacja z oferty to zwykły zapis wizyty z linku – „kto pierwszy, ten lepszy”.)
  */
 export async function skipWaitlistOfferAction(waitlistId: string) {
     const supabase = await createClient();

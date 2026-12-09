@@ -12,7 +12,7 @@ import {
 } from "@/lib/admin/nav-badges";
 
 /**
- * Liczniki nawigacji panelu — jedno wywołanie, jedna paczka zapytań (`$transaction` z listą zapytań).
+ * Liczniki nawigacji panelu – jedno wywołanie, jedna paczka zapytań (`$transaction` z listą zapytań).
  * Każdy licznik liczony tylko wtedy, gdy użytkownik widzi odpowiadający mu widok.
  */
 export async function getNavBadgesAction(): Promise<NavBadges> {
@@ -111,7 +111,7 @@ export async function getNavBadgesAction(): Promise<NavBadges> {
             if (cashSinceOpen > 0) {
                 badges.cashShiftStale = {
                     kind: "dot",
-                    title: `Zmiana kasowa otwarta od ${Math.floor(openHours)} h — zamknij kasę`,
+                    title: `Zmiana kasowa otwarta od ${Math.floor(openHours)} h – zamknij kasę`,
                 };
             }
         }

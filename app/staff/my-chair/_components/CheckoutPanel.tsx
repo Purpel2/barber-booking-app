@@ -33,7 +33,7 @@ const chip = (on: boolean) =>
     }`;
 
 /**
- * Kasa przy fotelu w prawej kolumnie (zamiast karty klienta) — kolejka po lewej pozostaje widoczna.
+ * Kasa przy fotelu w prawej kolumnie (zamiast karty klienta) – kolejka po lewej pozostaje widoczna.
  * Zakres: zarezerwowane usługi, napiwek, forma płatności. Rabaty nalicza recepcja.
  */
 export function CheckoutPanel({ appointment: a, onCancel, onDone }: CheckoutPanelProps) {
@@ -95,7 +95,7 @@ export function CheckoutPanel({ appointment: a, onCancel, onDone }: CheckoutPane
                                 <p className="text-xs text-on-surface-variant">
                                     {c.details.servicesDue > 0
                                         ? `Opłacono online ${formatPLN(c.details.prepaidOnlineAmount)}. Po zmianie usług pobierasz dopłatę ${formatPLN(c.details.servicesDue)} i napiwek.`
-                                        : "Usługi są już opłacone — pobierasz tylko napiwek."}
+                                        : "Usługi są już opłacone – pobierasz tylko napiwek."}
                                 </p>
                             )}
                         </div>

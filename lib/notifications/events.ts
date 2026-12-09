@@ -48,18 +48,18 @@ function copyFor(type: ReservationEventType, ctx: { when: string; previous: stri
                 emailHeading: "Potwierdzenie rezerwacji",
                 emailIntro: `Cześć ${ctx.client}, Twoja wizyta jest potwierdzona.`,
                 barberTitle: "Nowa rezerwacja",
-                barberMessage: `${ctx.client} — ${ctx.when}.`,
+                barberMessage: `${ctx.client} – ${ctx.when}.`,
                 type: "APPOINTMENT",
                 notifyBarber: true,
             };
         case "PAID":
             return {
-                clientTitle: "Płatność przyjęta — wizyta potwierdzona",
+                clientTitle: "Płatność przyjęta – wizyta potwierdzona",
                 clientMessage: `${ctx.when} u ${ctx.barber}. Potwierdzenie płatności wysłaliśmy e-mailem.`,
                 emailHeading: "Płatność przyjęta",
-                emailIntro: `Cześć ${ctx.client}, otrzymaliśmy płatność online — Twoja wizyta jest potwierdzona.`,
+                emailIntro: `Cześć ${ctx.client}, otrzymaliśmy płatność online – Twoja wizyta jest potwierdzona.`,
                 barberTitle: "Nowa opłacona rezerwacja",
-                barberMessage: `${ctx.client} — ${ctx.when} (opłacona online).`,
+                barberMessage: `${ctx.client} – ${ctx.when} (opłacona online).`,
                 type: "PAYMENT",
                 notifyBarber: true,
             };
@@ -79,7 +79,7 @@ function copyFor(type: ReservationEventType, ctx: { when: string; previous: stri
                 clientTitle: "Salon odwołał Twoją wizytę",
                 clientMessage: `Wizyta ${ctx.when} u ${ctx.barber} została odwołana.${why} Wybierz nowy termin.`,
                 emailHeading: "Wizyta odwołana przez salon",
-                emailIntro: `Cześć ${ctx.client}, przepraszamy — musieliśmy odwołać Twoją wizytę.${why}`,
+                emailIntro: `Cześć ${ctx.client}, przepraszamy – musieliśmy odwołać Twoją wizytę.${why}`,
                 barberTitle: "Wizyta odwołana",
                 barberMessage: `Odwołano wizytę ${ctx.client} ${ctx.when}.`,
                 type: "CANCELLATION",
@@ -137,9 +137,9 @@ export async function notifyEvent(type: ReservationEventType, payload: Reservati
         const copy = copyFor(type, { when, previous, barber: r.barber.name, client: r.user.fullName, reason: payload.reason?.trim() || null });
         const refundLine =
             payload.refund?.status === "REFUNDED"
-                ? ` Zwrot ${payload.refund.amount?.toFixed(2).replace(".", ",")} zł został zlecony — środki wrócą w ciągu 5–10 dni roboczych.`
+                ? ` Zwrot ${payload.refund.amount?.toFixed(2).replace(".", ",")} zł został zlecony – środki wrócą w ciągu 5–10 dni roboczych.`
                 : payload.refund?.status === "FAILED"
-                  ? " Zwrot płatności online realizujemy ręcznie — skontaktujemy się w razie pytań."
+                  ? " Zwrot płatności online realizujemy ręcznie – skontaktujemy się w razie pytań."
                   : "";
         if (refundLine) {
             copy.clientMessage += refundLine;
@@ -188,7 +188,7 @@ export async function notifyEvent(type: ReservationEventType, payload: Reservati
                         ["Termin", when],
                         ...(previous ? ([["Poprzedni termin", previous]] as [string, string][]) : []),
                         ["Barber", r.barber.name],
-                        ["Usługi", r.services.map((s) => s.service.name).join(", ") || "—"],
+                        ["Usługi", r.services.map((s) => s.service.name).join(", ") || "–"],
                         ["Kwota", `${Number(r.totalPrice).toFixed(2)} zł`],
                         ...(payload.refund?.status === "REFUNDED" ? ([["Zwrot", `${payload.refund.amount?.toFixed(2)} zł (Stripe)`]] as [string, string][]) : []),
                     ],
@@ -218,7 +218,7 @@ export async function notifyEvent(type: ReservationEventType, payload: Reservati
             await log(`EMAIL_STAFF_${type}`, barberEmail, res);
         }
     } catch (err) {
-        console.error(`[notifyEvent] ${type} dla ${payload.reservationId} — powiadomienia nie zostały wysłane:`, err);
+        console.error(`[notifyEvent] ${type} dla ${payload.reservationId} – powiadomienia nie zostały wysłane:`, err);
     }
     return report;
 }

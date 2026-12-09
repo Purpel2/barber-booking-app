@@ -1,6 +1,6 @@
 import { Spinner } from "@/lib/ui/Spinner";
 
-/** Ładowanie stanowiska — szkielet w układzie kolejka | klient | dzień. */
+/** Ładowanie stanowiska – szkielet w układzie kolejka | klient | dzień. */
 export default function MyChairLoading() {
     return (
         <div className="max-w-400 mx-auto px-4 md:px-6 py-4 grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(300px,360px)_minmax(0,720px)_minmax(280px,320px)] 2xl:grid-cols-[400px_minmax(0,800px)_360px] xl:justify-center" aria-busy="true" aria-label="Ładowanie stanowiska">

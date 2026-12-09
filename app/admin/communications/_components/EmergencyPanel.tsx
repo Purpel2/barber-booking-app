@@ -7,7 +7,7 @@ import { formatTime } from "@/lib/format";
 import { notify } from "@/lib/ui/notify";
 import { findAffectedAppointments, sendEmergencyAbsenceAlert, type AffectedAppointment, type CommunicationsData } from "../actions";
 
-/** Awaryjna nieobecność barbera — powiadomienie klientów. */
+/** Awaryjna nieobecność barbera – powiadomienie klientów. */
 export function EmergencyPanel({ data }: { data: Pick<CommunicationsData, "barbers"> }) {
     const [emergencyBarberId, setEmergencyBarberId] = useState(data.barbers[0]?.id || "");
     const [emergencyDate, setEmergencyDate] = useState(() => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" }).format(new Date()));

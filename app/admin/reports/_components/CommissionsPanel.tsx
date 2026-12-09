@@ -26,7 +26,7 @@ function statementHtml(s: PayoutStatement): string {
         )
         .join("");
     const t = s.totals;
-    return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Zestawienie wypłaty — ${esc(s.barber.name)}</title>
+    return `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Zestawienie wypłaty – ${esc(s.barber.name)}</title>
 <style>body{font:12px system-ui,sans-serif;color:#111;margin:24px}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}.r{text-align:right}tfoot td{font-weight:700}.sum{margin-top:16px;width:320px;margin-left:auto}.sum td{border:0}</style></head>
 <body><h1>Zestawienie wypłaty: ${esc(s.barber.name)}</h1><div>Okres: ${s.period.fromKey} – ${s.period.toKey} · wygenerowano ${esc(dt.format(new Date(s.generatedAt)))}</div>
 <table><thead><tr><th>Data</th><th>Dokument</th><th>Typ</th><th class="r">Usługi</th><th class="r">%</th><th class="r">Napiwek</th><th class="r">Prowizja</th></tr></thead><tbody>${rows}</tbody></table>
@@ -118,7 +118,7 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
                             {[
                                 ["Usługi", formatPLN(c.serviceRevenue)],
                                 ["Napiwki", formatPLN(c.tipsTotal)],
-                                ["Zwroty", c.refundsDeducted > 0 ? `−${formatPLN(c.refundsDeducted)}` : "—"],
+                                ["Zwroty", c.refundsDeducted > 0 ? `−${formatPLN(c.refundsDeducted)}` : "–"],
                             ].map(([k, v]) => (
                                 <div key={k} className="rounded-xl bg-surface-container-low border border-surface-container-high p-2">
                                     <dt className="text-on-surface-variant">{k}</dt>

@@ -84,7 +84,7 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
             return res.success ? { ok: true } : { ok: false, error: res.error || "Serwer odrzucił notatkę." };
         },
         onFlushed: (n) => {
-            notify.success(`Połączenie wróciło — zapisano ${n} ${n === 1 ? "zmianę" : "zmiany"}.`);
+            notify.success(`Połączenie wróciło – zapisano ${n} ${n === 1 ? "zmianę" : "zmiany"}.`);
             void live.refresh();
         },
         onRejected: (action, error) => {
@@ -208,7 +208,7 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
                 return false;
             }
             if (res.state === "queued") {
-                notify.success("Brak sieci — notatka zapisze się automatycznie po powrocie połączenia.");
+                notify.success("Brak sieci – notatka zapisze się automatycznie po powrocie połączenia.");
                 return true;
             }
             notify.success("Notatka zapisana.");
@@ -227,9 +227,9 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
         const detail = ns?.alreadyRecorded
             ? "Wizyta była już oznaczona."
             : ns?.isBypassed
-                ? "Klient zaufany — bez ostrzeżenia."
+                ? "Klient zaufany – bez ostrzeżenia."
                 : ns?.newCount != null && ns.maxStrikes != null
-                    ? `Ostrzeżenie ${ns.newCount}/${ns.maxStrikes}${ns.willBlock ? " — konto zablokowane." : "."}`
+                    ? `Ostrzeżenie ${ns.newCount}/${ns.maxStrikes}${ns.willBlock ? " – konto zablokowane." : "."}`
                     : "";
         notify.undo(`Oznaczono nieobecność. ${detail}`.trim(), async () => {
             const undo = await undoNoShowAction(target.id);

@@ -53,10 +53,10 @@ function ConsentCard({ profile, setProfile }: { profile: UserProfile360Data; set
             <h2 id="consent-h" className="text-sm font-bold text-on-surface flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-primary" aria-hidden />Zgody marketingowe</h2>
             <p className="text-xs text-on-surface-variant">
                 {m.optOutAt
-                    ? `Klient zrezygnował ${fmtDate(m.optOutAt)} — kampanie e-mail są wyłączone.`
+                    ? `Klient zrezygnował ${fmtDate(m.optOutAt)} – kampanie e-mail są wyłączone.`
                     : m.consentAt
                     ? `Ostatnia zgoda ${fmtDateTime(m.consentAt)}${m.source ? ` (${SOURCE_LABEL[m.source] ?? m.source})` : ""}.`
-                    : "Brak zarejestrowanej zgody — klient nie dostaje kampanii ani próśb o opinię."}
+                    : "Brak zarejestrowanej zgody – klient nie dostaje kampanii ani próśb o opinię."}
             </p>
             <label className="min-h-11 flex items-center gap-2 text-xs text-on-surface cursor-pointer">
                 <Checkbox bare checked={email} onChange={(e) => setEmail(e.target.checked)} /> E-mail marketingowy (promocje, prośby o opinię)

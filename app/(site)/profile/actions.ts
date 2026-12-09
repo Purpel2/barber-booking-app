@@ -238,7 +238,7 @@ export async function cancelReservation(reservationId: string, cancellationReaso
             return policy;
         });
         if (!cancelled) {
-            return { success: false, message: "Tej wizyty nie można już odwołać online — skontaktuj się z salonem." };
+            return { success: false, message: "Tej wizyty nie można już odwołać online – skontaktuj się z salonem." };
         }
 
         try {
@@ -310,7 +310,7 @@ export async function cancelReservation(reservationId: string, cancellationReaso
                 (refund.status === "REFUNDED"
                     ? `Rezerwacja anulowana. Zwrot ${refund.amount.toFixed(2).replace(".", ",")} zł wróci na Twoje konto w ciągu 5–10 dni roboczych.`
                     : refund.status === "FAILED"
-                      ? "Rezerwacja anulowana. Zwrot płatności online zrealizujemy ręcznie — salon został powiadomiony."
+                      ? "Rezerwacja anulowana. Zwrot płatności online zrealizujemy ręcznie – salon został powiadomiony."
                       : "Rezerwacja została pomyślnie anulowana.") + strikeNote,
         };
     } catch (err: unknown) {
@@ -379,7 +379,7 @@ export async function requestRefundForConflictAction(reservationId: string) {
         const cancelled = await prisma.$transaction(async (tx) => {
             const res = await tx.reservation.updateMany({
                 where: { id: reservation.id, status: { in: ["CONFIRMED", "PENDING_PAYMENT"] } },
-                data: { status: "CANCELLED", cancellationReason: "Konflikt grafiku (nieobecność barbera) — odwołanie przez klienta" },
+                data: { status: "CANCELLED", cancellationReason: "Konflikt grafiku (nieobecność barbera) – odwołanie przez klienta" },
             });
             if (res.count === 0) return false;
             await recordAuditLog({
@@ -394,7 +394,7 @@ export async function requestRefundForConflictAction(reservationId: string) {
             });
             return true;
         });
-        if (!cancelled) return { success: false, message: "Status wizyty zmienił się w międzyczasie — odśwież stronę." };
+        if (!cancelled) return { success: false, message: "Status wizyty zmienił się w międzyczasie – odśwież stronę." };
 
         await revertSubscriptionUsage(reservation.id).catch(() => undefined);
         const refund = await refundOnlineCancellation({ reservationId: reservation.id, reason: "Konflikt grafiku po stronie salonu", actorUserId: null });
@@ -411,7 +411,7 @@ export async function requestRefundForConflictAction(reservationId: string) {
                     ? `Wizyta odwołana. Zwrot ${refund.amount.toFixed(2).replace(".", ",")} zł został zlecony (5–10 dni roboczych).`
                     : refund.status === "NONE"
                       ? "Wizyta odwołana. Nie było płatności online do zwrotu."
-                      : "Wizyta odwołana, ale zwrot nie powiódł się automatycznie — salon zrealizuje go ręcznie.",
+                      : "Wizyta odwołana, ale zwrot nie powiódł się automatycznie – salon zrealizuje go ręcznie.",
         };
     } catch (err) {
         console.error("Błąd requestRefundForConflictAction:", err);
@@ -480,7 +480,7 @@ export async function rescheduleReservationAction(data: {
             getClientBookingLeadMinutes(),
         ]);
         if (newStart.getTime() < Date.now() + leadMinutes * 60_000) {
-            return { success: false, message: "Wybrany termin jest za blisko — wybierz późniejszą godzinę." };
+            return { success: false, message: "Wybrany termin jest za blisko – wybierz późniejszą godzinę." };
         }
         const horizonDays = settings?.bookingHorizonDays ?? 30;
         if (newStart.getTime() > Date.now() + horizonDays * 86_400_000) {
@@ -876,7 +876,7 @@ export async function removeMyAvatarAction(): Promise<{ success: boolean; messag
     }
 }
 
-/** Zdjęcie z bucketu avatarów Supabase albo lokalnego fallbacku — w obu przypadkach w katalogu tego użytkownika. */
+/** Zdjęcie z bucketu avatarów Supabase albo lokalnego fallbacku – w obu przypadkach w katalogu tego użytkownika. */
 function isOwnAvatarUrl(url: string, userId: string): boolean {
     if (url.length > 2048) return false;
     const safeId = userId.replace(/[^a-zA-Z0-9-]/g, "");

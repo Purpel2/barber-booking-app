@@ -32,7 +32,7 @@ export async function saveStaffSettingsAction(input: StaffSettings): Promise<{ s
     return { success: true, settings };
 }
 
-/** Zdjęcie profilowe z poziomu stanowiska — ten sam zapis co w profilu klienta (User.avatarUrl). */
+/** Zdjęcie profilowe z poziomu stanowiska – ten sam zapis co w profilu klienta (User.avatarUrl). */
 export async function uploadStaffAvatarAction(formData: FormData): Promise<UploadImageResult> {
     await assertStaffOrAdmin();
     const file = formData.get("file");

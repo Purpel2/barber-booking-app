@@ -14,7 +14,7 @@ export function normalizeInquiryStatus(s: string): InquiryStatus {
 }
 
 /**
- * Przejścia: nowa wiadomość klienta zawsze wraca do salonu (także po zamknięciu — „dopisz coś jeszcze”),
+ * Przejścia: nowa wiadomość klienta zawsze wraca do salonu (także po zamknięciu – „dopisz coś jeszcze”),
  * odpowiedź salonu czeka na klienta, zamknąć może każda strona. Przywrócenie z archiwum: wg tego, kto mówił ostatni.
  */
 export function nextInquiryStatus(current: InquiryStatus, event: InquiryEvent, lastAuthor: "CLIENT" | "SALON" | null = null): InquiryStatus {

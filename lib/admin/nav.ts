@@ -213,7 +213,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
         group: "ZESPÓŁ",
         requiredPermission: "MANAGE_COMMUNICATIONS",
         badgeKey: "pendingPortfolio",
-        description: "Zdjęcia prac barberów — publikacja na stronie",
+        description: "Zdjęcia prac barberów – publikacja na stronie",
     },
 
     {

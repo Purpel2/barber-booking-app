@@ -2,7 +2,7 @@ import { BrandName } from "@/lib/ui/BrandMark";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-/** Wspólna rama ekranów uwierzytelniania (logowanie / odzyskiwanie hasła) — ten sam układ co /login. */
+/** Wspólna rama ekranów uwierzytelniania (logowanie / odzyskiwanie hasła) – ten sam układ co /login. */
 export function AuthCardShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
     return (
         <div className="bg-background text-on-background font-body relative flex-1 flex flex-col justify-center items-center w-full overflow-hidden">

@@ -14,7 +14,7 @@ export function isValidCodeFormat(code: string): boolean {
     return CODE_PATTERN.test(code);
 }
 
-/** Losowy kod, np. „FC-7KQ2-M9XP”. `prefix` (opcjonalny) — litery/cyfry z panelu, np. ROCZNICA. */
+/** Losowy kod, np. „FC-7KQ2-M9XP”. `prefix` (opcjonalny) – litery/cyfry z panelu, np. ROCZNICA. */
 export function generateDiscountCode(prefix = "", length = 8, random: (n: number) => Uint32Array = randomValues): string {
     const values = random(length);
     let body = "";
@@ -45,7 +45,7 @@ export interface DiscountCodeRule {
 export const CODE_NOT_FOUND = "Nieprawidłowy kod rabatowy.";
 
 /**
- * Czy klient może użyć kodu teraz. `usedTotal` / `usedByUser` — użycia w nieanulowanych wizytach.
+ * Czy klient może użyć kodu teraz. `usedTotal` / `usedByUser` – użycia w nieanulowanych wizytach.
  */
 export function evaluateDiscountCode(
     rule: DiscountCodeRule | null,

@@ -77,7 +77,7 @@ function shortClientName(fullName: string | null | undefined): string {
 
 /**
  * Tablica operacyjna "Dziś" dla /admin.
- * Zakres KPI ograniczony do "Dziś" / "Ten tydzień" — długie okresy i rankingi są w /admin/reports (zakładka Analityka).
+ * Zakres KPI ograniczony do "Dziś" / "Ten tydzień" – długie okresy i rankingi są w /admin/reports (zakładka Analityka).
  *
  * Kolejność zapytań (istotna dla testów): 1–5 `computeSalonAnalytics`, 6. dzisiejsze rezerwacje,
  * 7. aktywni barberzy z grafikiem/nadpisaniem/urlopem na dziś, 8. historia no-show.
@@ -214,7 +214,7 @@ export async function getAdminDashboardData(filter: { range: DashboardTimeRange 
             targets: unsettled.slice(0, MAX_ATTENTION_TARGETS).map((r) => ({
                 reservationId: r.id,
                 label: `${minutesToTimeString(r.startMinute)} · ${shortClientName(r.clientName)} · ${
-                    barberNameById.get(r.barberId) ?? "—"
+                    barberNameById.get(r.barberId) ?? "–"
                 }`,
             })),
         });

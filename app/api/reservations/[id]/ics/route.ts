@@ -5,7 +5,7 @@ import { buildIcs } from "@/lib/calendar/ics";
 import { reservationToEvent } from "@/lib/calendar/reservation-event";
 import { getPublicSalonProfile } from "@/lib/settings/public-settings";
 
-/** Plik .ics wizyty — tylko dla właściciela rezerwacji (strona potwierdzenia, „Moje wizyty”). */
+/** Plik .ics wizyty – tylko dla właściciela rezerwacji (strona potwierdzenia, „Moje wizyty”). */
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
     const { id } = await ctx.params;
     const supabase = await createClient();

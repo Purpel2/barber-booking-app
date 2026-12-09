@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Administrator — wiadomości do klientów", () => {
+test.describe("Administrator – wiadomości do klientów", () => {
     useRole("admin");
 
     test("skrzynka zapytań ma kompozytor odpowiedzi e-mail, bez czatu", async ({ page }) => {
@@ -24,14 +24,14 @@ test.describe("Administrator — wiadomości do klientów", () => {
         test.skip((await compose.count()) === 0, "Brak kompozytora wiadomości na karcie klienta.");
         await compose.click();
         const dialog = page.getByRole("dialog");
-        await dialog.getByLabel(/tytuł/i).fill("E2E — wiadomość testowa");
+        await dialog.getByLabel(/tytuł/i).fill("E2E – wiadomość testowa");
         await dialog.getByLabel(/treść|wiadomość/i).fill("Treść wiadomości testowej E2E.");
         await dialog.getByRole("button", { name: "Wyślij" }).click();
         await expect(dialog).toBeHidden({ timeout: 20_000 });
     });
 });
 
-test.describe("Klient — centrum powiadomień", () => {
+test.describe("Klient – centrum powiadomień", () => {
     useRole("client");
 
     test("powiadomienia renderują się i nie mają pola odpowiedzi w aplikacji", async ({ page }) => {
@@ -41,7 +41,7 @@ test.describe("Klient — centrum powiadomień", () => {
     });
 });
 
-test.describe("Barber — powiadomienia stanowiska", () => {
+test.describe("Barber – powiadomienia stanowiska", () => {
     useRole("barber");
 
     test("powiadomienia o wnioskach urlopowych linkują do grafiku", async ({ page }) => {

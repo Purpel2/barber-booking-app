@@ -15,6 +15,7 @@ import { getBlockedRangesForTarget } from "@/lib/calendar/blocked-slots";
 import { isoDayOfWeekFromKey } from "@/lib/settings/opening-hours";
 import { getMinutesFromDate, minutesToTimeString } from "@/lib/time-utils";
 import { planServiceChange, type ServiceChangePlan } from "@/lib/reservations/service-change";
+import { notifyUser } from "@/lib/notifications/notify-user";
 
 export interface ServiceChangePreview {
     services: { id: string; name: string; duration: number; price: number }[];
@@ -61,7 +62,7 @@ async function load(db: Prisma.TransactionClient | typeof prisma, reservationId:
     if (reservation.transaction && reservation.transaction.paymentMethod !== "ONLINE") {
         return { error: "Wizyta jest już rozliczona w kasie. Zmianę skoryguj zwrotem w Transakcjach." };
     }
-    if ((reservation.transaction?._count.refunds ?? 0) > 0) return { error: "Do płatności tej wizyty wystawiono zwrot — zmiana usług jest zablokowana." };
+    if ((reservation.transaction?._count.refunds ?? 0) > 0) return { error: "Do płatności tej wizyty wystawiono zwrot – zmiana usług jest zablokowana." };
 
     const ids = [...new Set(serviceIds)].filter((id) => typeof id === "string" && id.length > 0).slice(0, 11);
     const services = await db.service.findMany({
@@ -217,6 +218,16 @@ export async function changeReservationServicesAction(
     if (result.success) {
         revalidatePath("/admin/calendar");
         revalidatePath("/staff/my-chair");
+        revalidatePath("/profile/appointments");
+        const r = await prisma.reservation.findUnique({ where: { id: reservationId }, select: { userId: true, totalPrice: true } });
+        if (r && result.preview) {
+            await notifyUser(r.userId, {
+                title: "Zmieniono usługi w wizycie",
+                message: `Usługi: ${result.preview.services.map((s) => s.name).join(", ")}. Kwota wizyty: ${Number(r.totalPrice).toFixed(2).replace(".", ",")} zł.`,
+                type: "APPOINTMENT",
+                linkUrl: "/profile/appointments",
+            });
+        }
     }
     return result;
 }

@@ -53,7 +53,7 @@ export async function lockDiscountCode(tx: Prisma.TransactionClient, codeId: str
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`discount_code:${codeId}`}))`;
 }
 
-/** Liczba użyć (nieanulowane wizyty) dla listy kodów — panel. */
+/** Liczba użyć (nieanulowane wizyty) dla listy kodów – panel. */
 export async function countActiveRedemptions(codeIds: string[]): Promise<Map<string, number>> {
     if (codeIds.length === 0) return new Map();
     const rows = await prisma.discountCodeRedemption.groupBy({

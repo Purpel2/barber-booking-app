@@ -70,7 +70,7 @@ export function StaffNotificationsList({ items: initial }: { items: Item[] }) {
                                     {body}
                                 </Link>
                             ) : (
-                                <button type="button" onClick={() => !n.isRead && markOne(n.id)} className={cls} aria-label={n.isRead ? n.title : `${n.title} — oznacz jako przeczytane`}>
+                                <button type="button" onClick={() => !n.isRead && markOne(n.id)} className={cls} aria-label={n.isRead ? n.title : `${n.title} – oznacz jako przeczytane`}>
                                     {body}
                                 </button>
                             )}

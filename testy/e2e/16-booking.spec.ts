@@ -8,7 +8,7 @@ const warsawDayKey = (offsetDays: number) => {
     return d.toISOString().slice(0, 10);
 };
 
-test.describe("Rezerwacja online — Publicznie", () => {
+test.describe("Rezerwacja online – Publicznie", () => {
     test("karta usługi to jeden link do rezerwacji z wybraną usługą", async ({ page }) => {
         await visit(page, "/services");
         const card = page.locator("article").first();
@@ -22,7 +22,7 @@ test.describe("Rezerwacja online — Publicznie", () => {
     });
 });
 
-test.describe("Rezerwacja online — Klient", () => {
+test.describe("Rezerwacja online – Klient", () => {
     useRole("client");
 
     test("kreator wybiera domyślnego barbera, siatka barberów bez łamania 2+1", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("Rezerwacja online — Klient", () => {
     });
 });
 
-test.describe("Rezerwacja online — Administrator", () => {
+test.describe("Rezerwacja online – Administrator", () => {
     useRole("admin");
 
     test("„Inne godziny” u barbera zmieniają kafelki w /reservations", async ({ page, browser }, info) => {

@@ -45,7 +45,7 @@ interface ClientCutProfileEditSheetProps {
 }
 
 /**
- * Edycja formuły strzyżenia przy fotelu: gotowe wartości jako duże chipy (fade — jeden wybór),
+ * Edycja formuły strzyżenia przy fotelu: gotowe wartości jako duże chipy (fade – jeden wybór),
  * pod nimi pole tekstowe do doprecyzowania. Dolny arkusz na telefonie, okno na tablecie / desktopie.
  */
 export function ClientCutProfileEditSheet({ isOpen, clientName, profile, retryDraft, onClose, onSave }: ClientCutProfileEditSheetProps) {
@@ -107,7 +107,7 @@ function EditorBody({ initial, onClose, onSave }: { initial: CutFormulaDraft; on
                                 })}
                             </div>
                             <label htmlFor={inputId} className="sr-only">
-                                {CUT_FORMULA_LABELS[f]} — własny opis
+                                {CUT_FORMULA_LABELS[f]} – własny opis
                             </label>
                             <input
                                 id={inputId}

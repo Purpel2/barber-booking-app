@@ -13,7 +13,7 @@ type Choice = CollisionResolution | "MOVE";
 const dateFmt = (d: string) => new Intl.DateTimeFormat("pl-PL", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
 
 /**
- * Wizyty poza nowym grafikiem: Zostaw (zmiana wydłużona), Powiadom klienta (link: nowy termin / zwrot —
+ * Wizyty poza nowym grafikiem: Zostaw (zmiana wydłużona), Powiadom klienta (link: nowy termin / zwrot –
  * wygasa, gdy recepcja sama przepisze wizytę), Przenieś do innego barbera (od razu, ta sama godzina).
  */
 export function PlanCollisionsModal({

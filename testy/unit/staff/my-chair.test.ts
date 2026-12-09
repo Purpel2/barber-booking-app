@@ -245,7 +245,7 @@ describe("Mój fotel (/staff/my-chair)", () => {
             expect(tx.timeSlotBlock.create).not.toHaveBeenCalled();
         });
 
-        it("pracownik nie może przesuwać cudzego fotela; własny — przez wspólną logikę kalendarza", async () => {
+        it("pracownik nie może przesuwać cudzego fotela; własny – przez wspólną logikę kalendarza", async () => {
             vi.spyOn(permissions, "assertStaffOrAdmin").mockResolvedValueOnce({
                 id: "staff-1",
                 role: "STAFF",
@@ -347,7 +347,7 @@ describe("Mój fotel (/staff/my-chair)", () => {
         });
     });
 
-    describe("5. No-Show — uprawnienia i cofnięcie", () => {
+    describe("5. No-Show – uprawnienia i cofnięcie", () => {
         beforeEach(() => {
             vi.spyOn(permissions, "assertStaffOrAdmin").mockReset();
             vi.mocked(prisma.reservation.findUnique).mockReset();

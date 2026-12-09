@@ -61,7 +61,7 @@ type PlanInput = {
 
 /**
  * Plan przesunięcia (czysta funkcja): wspólna dla podglądu („Przesunie 3 wizyty, powiadomi 2 klientów”)
- * i dla zapisu — podgląd i wykonanie liczą dokładnie to samo.
+ * i dla zapisu – podgląd i wykonanie liczą dokładnie to samo.
  */
 export function computeRunningLatePlan(input: PlanInput): RunningLatePlan {
     const { minutes, today, inProgress, upcoming, schedules } = input;
@@ -99,7 +99,7 @@ function assertAllowedMinutes(minutes: number) {
     }
 }
 
-/** Zapytania wejściowe planu — te same dla podglądu (bez blokady) i zapisu (pod blokadą barber-day). */
+/** Zapytania wejściowe planu – te same dla podglądu (bez blokady) i zapisu (pod blokadą barber-day). */
 async function loadPlanInput(client: Prisma.TransactionClient | typeof prisma, barberId: string, now: Date) {
     const today = toWarsawDayKey(now);
     const dayEnd = new Date(parseWarsawTimeToUTC(today, "23:59").getTime() + 60_000);

@@ -17,7 +17,7 @@ export function buildWalkInPrefillHref(p: WalkInPrefill): string {
     return `/admin/calendar?${q.toString()}`;
 }
 
-/** Walidacja parametrów (adres może być dowolnie zmieniony) — null, gdy to nie jest przejście z walk-in. */
+/** Walidacja parametrów (adres może być dowolnie zmieniony) – null, gdy to nie jest przejście z walk-in. */
 export function parseWalkInPrefill(sp: { prefill?: string; date?: string; name?: string; phone?: string; services?: string }): WalkInPrefill | null {
     if (sp.prefill !== "walkin" || !sp.date || !DAY_RE.test(sp.date)) return null;
     return {

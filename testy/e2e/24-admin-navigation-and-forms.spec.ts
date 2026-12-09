@@ -1,6 +1,6 @@
 import { test, expect, visit, useRole } from "./support/fixtures";
 
-test.describe("Nawigacja panelu, role i okna — Administrator", () => {
+test.describe("Nawigacja panelu, role i okna – Administrator", () => {
     useRole("admin");
 
     test("opisowe etykiety grafiku", async ({ page }) => {

@@ -93,7 +93,7 @@ const ruleNames = Object.keys(RULES);
 /** Wartość wyrównana do prawej na szerokość kolumny tabeli. */
 const pad = (v, n) => String(v).padStart(n);
 
-console.log("Fresh Cut — audyt UI (tokeny, typografia, toasty)");
+console.log("Fresh Cut – audyt UI (tokeny, typografia, toasty)");
 console.log(`Plików: ${files.length}`);
 console.log(`${"strefa".padEnd(11)} ${ruleNames.map((r) => pad(r, Math.max(6, r.length))).join(" ")}  RAZEM`);
 const regressions = [];
@@ -109,13 +109,13 @@ for (const z of zones) {
 
 if (args.has("--check")) {
     if (!baseline) {
-        console.error("Brak testy/ui-baseline.json — uruchom --update-baseline.");
+        console.error("Brak testy/ui-baseline.json – uruchom --update-baseline.");
         process.exit(1);
     }
     if (regressions.length) {
         console.error("\nRegresja UI (nowe naruszenia ponad baseline):");
         for (const r of regressions) console.error(`  - ${r}`);
-        console.error("Popraw naruszenia albo — po świadomym sprzątaniu — zaktualizuj baseline.");
+        console.error("Popraw naruszenia albo – po świadomym sprzątaniu – zaktualizuj baseline.");
         process.exit(1);
     }
     console.log("\nOK: brak regresji względem baseline.");

@@ -16,7 +16,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 
-import { ANY_BARBER_ID, resolveDefaultBarber } from "@/lib/booking/default-barber";
+import { ANY_BARBER_ID, orderAnyBarbers, resolveDefaultBarber } from "@/lib/booking/default-barber";
 
 const barbers = [{ id: "b1" }, { id: "b2" }, { id: "b3" }];
 
@@ -33,5 +33,23 @@ describe("Domyślny barber w rezerwacji", () => {
     });
     it("ulubiony nieaktywny (spoza listy) → Dowolny barber bez komunikatu", () => {
         expect(resolveDefaultBarber({ barbers, favoriteBarberId: "gone", selectedServices: [] })).toEqual({ barberId: ANY_BARBER_ID, notice: null });
+    });
+});
+
+describe("„Dowolny barber”: kolejność przydziału", () => {
+    const busyMinutes = new Map([["bA", 120], ["bB", 30], ["bC", 30]]);
+
+    it("ulubiony barber jest pierwszy, nawet przy większym obłożeniu", () => {
+        expect(orderAnyBarbers(["bA", "bB", "bC"], { favoriteBarberId: "bA", busyMinutes, random: () => 0 })[0]).toBe("bA");
+    });
+    it("bez ulubionego: najmniej zajętych minut, przy remisie losowo", () => {
+        const first = orderAnyBarbers(["bA", "bB", "bC"], { busyMinutes, random: () => 0 });
+        const second = orderAnyBarbers(["bA", "bB", "bC"], { busyMinutes, random: () => 0.5 });
+        expect(first.at(-1)).toBe("bA");
+        expect(second.at(-1)).toBe("bA");
+        expect(new Set([first[0], second[0]])).toEqual(new Set(["bB", "bC"]));
+    });
+    it("ulubiony niedostępny o tej godzinie: przydział wg obłożenia", () => {
+        expect(orderAnyBarbers(["bB", "bA"], { favoriteBarberId: "bX", busyMinutes, random: () => 0 })).toEqual(["bB", "bA"]);
     });
 });

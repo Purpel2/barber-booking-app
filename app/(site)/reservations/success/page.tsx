@@ -207,7 +207,7 @@ export default async function ReservationSuccessPage(props: PageProps) {
                             {isExpired
                                 ? "Nie odnotowaliśmy płatności w wymaganym czasie, więc termin został zwolniony."
                                 : isPendingPayment
-                                  ? "Rezerwacja czeka na zaksięgowanie płatności online — zwykle trwa to kilka sekund."
+                                  ? "Rezerwacja czeka na zaksięgowanie płatności online – zwykle trwa to kilka sekund."
                                   : "Potwierdzenie wysłaliśmy e-mailem. Do zobaczenia w salonie!"}
                         </p>
                     </div>
@@ -217,7 +217,7 @@ export default async function ReservationSuccessPage(props: PageProps) {
                     <div role="alert" className="p-4 bg-warning-bg border border-warning-border rounded-2xl text-warning-fg text-sm">
                         {paymentNotice === "LATE_REFUNDED"
                             ? "Płatność wpłynęła po wygaśnięciu rezerwacji, więc termin nie został potwierdzony. Zwróciliśmy pieniądze automatycznie (zwykle 5–10 dni roboczych)."
-                            : "Płatność wpłynęła po wygaśnięciu rezerwacji. Salon zwróci pieniądze ręcznie — skontaktujemy się z Tobą."}
+                            : "Płatność wpłynęła po wygaśnięciu rezerwacji. Salon zwróci pieniądze ręcznie – skontaktujemy się z Tobą."}
                     </div>
                 )}
 
@@ -285,7 +285,7 @@ export default async function ReservationSuccessPage(props: PageProps) {
 
                 {isConfirmed && settings && (
                     <p className="text-xs text-on-surface-variant">
-                        Zmiana terminu lub bezpłatne odwołanie do {settings.minCancelHours} h przed wizytą — w zakładce „Moje wizyty”. Płatność online zwracamy w całości.
+                        Zmiana terminu lub bezpłatne odwołanie do {settings.minCancelHours} h przed wizytą – w zakładce „Moje wizyty”. Płatność online zwracamy w całości.
                     </p>
                 )}
 

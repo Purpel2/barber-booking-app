@@ -41,7 +41,7 @@ export function useChairCheckout(reservationId: string): ChairCheckoutState {
                     if (prev.paymentType === "CASH" || prev.paymentType === "CARD" || prev.paymentType === "BLIK") setMethod(prev.paymentType);
                 }
             })
-            .catch(() => alive && setLoaded({ id: reservationId, details: null, error: "Brak połączenia — spróbuj ponownie." }));
+            .catch(() => alive && setLoaded({ id: reservationId, details: null, error: "Brak połączenia – spróbuj ponownie." }));
         return () => {
             alive = false;
         };
@@ -75,7 +75,7 @@ export function useChairCheckout(reservationId: string): ChairCheckoutState {
             if (res.error || !res.success) return { ok: false, error: res.error || "Nie udało się rozliczyć wizyty." };
             return { ok: true, transactionNumber: res.transactionNumber, total: res.totalAmount ?? totals.total };
         } catch {
-            return { ok: false, error: "Brak połączenia — rozliczenie nie zostało zapisane." };
+            return { ok: false, error: "Brak połączenia – rozliczenie nie zostało zapisane." };
         } finally {
             inFlight.current = false;
             setSubmitting(false);

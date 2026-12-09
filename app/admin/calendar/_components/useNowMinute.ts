@@ -19,7 +19,7 @@ export function useNowMinute(serverTime?: string | number): number {
     return getMinutesFromDate(new Date(ts));
 }
 
-/** Bieżąca chwila (ms) z tego samego zegara minutowego — np. „nierozliczona” na kaflu wizyty. */
+/** Bieżąca chwila (ms) z tego samego zegara minutowego – np. „nierozliczona” na kaflu wizyty. */
 export function useNowMs(serverTime?: string | number): number {
     const [fallback] = useState(() => Date.now());
     return useSyncExternalStore(

@@ -11,6 +11,14 @@ import { checkRateLimits, clientIp } from "@/lib/security/rate-limit";
 import { supabaseAuthMessage } from "@/lib/auth/supabase-errors";
 import { uniqueBarberSlug } from "@/lib/barbers/slug-server";
 import { revalidateBarberPages } from "@/lib/barbers/page-texts";
+import { notifyUser, type UserNotice } from "@/lib/notifications/notify-user";
+
+const WELCOME_NOTICE: UserNotice = {
+    title: "Witaj we Fresh Cut!",
+    message: "Konto jest gotowe. Zarezerwuj pierwszą wizytę albo sprawdź, co daje Klub VIP.",
+    type: "ANNOUNCEMENT",
+    linkUrl: "/reservations",
+};
 
 const MIN = 60_000;
 
@@ -74,9 +82,11 @@ export async function registerUser(formData: FormData) {
         }
         const authUserId = authData.user.id;
 
+        let joinedAsStaff = false;
         try {
             await prisma.$transaction(async (tx) => {
                 const matchedInvite = await consumeStaffInvitation(email, inviteToken, tx);
+                joinedAsStaff = Boolean(matchedInvite);
                 const staffRoleId = matchedInvite ? matchedInvite.roleId : null;
 
                 const newUser = await tx.user.create({
@@ -112,7 +122,7 @@ export async function registerUser(formData: FormData) {
                 }
             });
         } catch (dbError) {
-            console.error("[auth] Zapis profilu po rejestracji nieudany — wycofuję konto Supabase:", dbError);
+            console.error("[auth] Zapis profilu po rejestracji nieudany – wycofuję konto Supabase:", dbError);
             await supabase.auth.signOut().catch(() => undefined);
             const { error: delError } = await createAdminClient().auth.admin.deleteUser(authUserId).catch((e: unknown) => ({ error: e as Error }));
             if (delError) console.error("[auth] Nie udało się usunąć konta Supabase po błędzie rejestracji:", delError);
@@ -122,6 +132,12 @@ export async function registerUser(formData: FormData) {
 
         await restoreAbuseHistory(authUserId, phone.phonePrefix, phone.phoneBody);
         if (inviteToken) revalidateBarberPages();
+        await notifyUser(
+            authUserId,
+            joinedAsStaff
+                ? { title: "Konto pracownika gotowe", message: "Masz dostęp do stanowiska barbera: grafik, wizyty i rozliczenia przy fotelu.", type: "ANNOUNCEMENT", linkUrl: "/staff" }
+                : WELCOME_NOTICE
+        );
 
         return { success: true };
     } catch (error) {
@@ -197,6 +213,7 @@ export async function loginUser(formData: FormData) {
                     role: "USER",
                 },
             });
+            await notifyUser(data.user.id, WELCOME_NOTICE);
             if (!phone.ok) return { success: true, redirectTo: "/profile/settings?uzupelnij=telefon" };
             await restoreAbuseHistory(data.user.id, phone.phonePrefix, phone.phoneBody);
         } else if (!existingProfile.phoneBody || existingProfile.phoneBody === "000000000") {

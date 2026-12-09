@@ -7,7 +7,7 @@ export interface RebookSlot {
 }
 
 /**
- * Wolne godziny dnia: przy jednym barberze jego sloty, przy „Dowolnym” — każda godzina raz, u barbera,
+ * Wolne godziny dnia: przy jednym barberze jego sloty, przy „Dowolnym” – każda godzina raz, u barbera,
  * który ma ją wolną i jest pierwszy na liście (lista w kolejności preferencji: ostatni barber klienta najpierw).
  */
 export function pickRebookSlots(perBarber: { barberId: string; barberName: string; free: string[] }[], limit = 24): RebookSlot[] {

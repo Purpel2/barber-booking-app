@@ -37,7 +37,7 @@ describe("Promocje: procent jak wpisany, cena w pełnych złotych", () => {
     it("67% z 50 zł → 16 zł, a podsumowanie pokazuje −67%", () => {
         const item = { pricingMode: "PERCENT_OFF" as const, value: 67 };
         expect(priceForPromoItem(item, 50)).toBe(16);
-        expect(validatePromoItem(item, 50)).toEqual({ price: 16, percentOff: 67, warning: "Rabat 67% — upewnij się, że to zamierzone." });
+        expect(validatePromoItem(item, 50)).toEqual({ price: 16, percentOff: 67, warning: "Rabat 67% – upewnij się, że to zamierzone." });
     });
     it("odznaka w cenniku dla ceny promocyjnej % to wpisany procent", () => {
         const promo = { id: "p", name: "Zima", discountType: "PERCENTAGE" as const, discountValue: 0, targetType: "ITEMS" as any, items: [{ serviceId: "s1", pricingMode: "PERCENT_OFF" as const, value: 67 }] };
@@ -45,7 +45,7 @@ describe("Promocje: procent jak wpisany, cena w pełnych złotych", () => {
         expect(r.discountedPrice).toBe(16);
         expect(r.promoBadge).toBe("-67%");
     });
-    it("kwota rabatu — procent liczony z ceny", () => {
+    it("kwota rabatu – procent liczony z ceny", () => {
         expect(validatePromoItem({ pricingMode: "AMOUNT_OFF", value: 25 }, 100)).toMatchObject({ price: 75, percentOff: 25 });
     });
 });

@@ -164,8 +164,8 @@ export async function sendCampaignTestAction(input: Pick<CampaignInput, "title" 
         const res = await sendEmail({
             to: me.email,
             subject: `[TEST] ${title}`,
-            text: `${message}\n\n—\nTo jest test kampanii. Klienci dostaną link rezygnacji.`,
-            html: `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p><hr><p style="font-size:12px;color:#888">To jest test kampanii — klienci dostaną tu link „Wypisz się”.</p>`,
+            text: `${message}\n\n–\nTo jest test kampanii. Klienci dostaną link rezygnacji.`,
+            html: `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p><hr><p style="font-size:12px;color:#888">To jest test kampanii – klienci dostaną tu link „Wypisz się”.</p>`,
         });
         if (!res.success) return { error: `Powiadomienie w aplikacji zapisane, ale e-mail nie wyszedł: ${res.error ?? "błąd dostawcy"}.` };
         email = me.email;

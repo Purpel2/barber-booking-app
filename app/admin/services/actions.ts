@@ -413,7 +413,7 @@ export async function setBarberPerformsServiceAction(input: { serviceId: string;
                 : current;
             next = base.filter((id) => id !== input.barberId);
             if (next.length === 0) {
-                return { error: "Usługę musi wykonywać co najmniej jedna osoba — ukryj ją w ofercie, jeśli nikt jej nie wykonuje." };
+                return { error: "Usługę musi wykonywać co najmniej jedna osoba – ukryj ją w ofercie, jeśli nikt jej nie wykonuje." };
             }
         }
 

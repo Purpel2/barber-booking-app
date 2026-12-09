@@ -10,7 +10,7 @@ describe("Etykiety zgłoszeń i płatności, zgoda na prośbę o opinię", () =>
         expect(ticketLabel(42)).toBe("#0042");
         expect(ticketLabel(12345)).toBe("#12345");
     });
-    it("płatność w salonie: „Do zapłaty” vs „Opłacono” — ten sam kształt etykiety", () => {
+    it("płatność w salonie: „Do zapłaty” vs „Opłacono” – ten sam kształt etykiety", () => {
         expect(paymentBadgeFor("ON_SITE", "PENDING").label).toBe("Do zapłaty w salonie");
         expect(paymentBadgeFor("ON_SITE", "PAID").label).toBe("Opłacono w salonie");
     });

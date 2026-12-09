@@ -54,7 +54,7 @@ export function CashDrawerModal({ isOpen, onClose }: CashDrawerModalProps) {
             if (res.difference !== undefined) {
                 const diff = res.difference;
                 const label = diff === 0 ? "kasa się zgadza" : diff > 0 ? `nadwyżka ${formatPLN(diff)}` : `manko ${formatPLN(Math.abs(diff))}`;
-                notify.success(`Zmiana zamknięta — ${label}.`);
+                notify.success(`Zmiana zamknięta – ${label}.`);
             } else {
                 notify.success("Zmiana zamknięta. Raport rozliczenia trafił do managera.");
             }

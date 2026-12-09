@@ -15,7 +15,7 @@ export function appOrigin(): string {
 
 /** Link rezygnacji widoczny w treści (strona /u/[token]). */
 export const unsubscribePageUrl = (token: string) => `${appOrigin()}/u/${token}`;
-/** Adres one-click (RFC 8058) dla nagłówka List-Unsubscribe — przyjmuje POST bez interakcji. */
+/** Adres one-click (RFC 8058) dla nagłówka List-Unsubscribe – przyjmuje POST bez interakcji. */
 export const unsubscribeOneClickUrl = (token: string) => `${appOrigin()}/api/unsubscribe/${token}`;
 
 /** Nagłówki listy mailingowej (Gmail / Yahoo wymagają ich dla wysyłek marketingowych od 2024 r.). */
@@ -135,7 +135,7 @@ export async function processCampaignQueue(options: { limit?: number; now?: Date
                 const res = await sendEmail({
                     to: row.recipient,
                     subject: title,
-                    text: `${message}\n\n—\nNie chcesz otrzymywać wiadomości? ${link}`,
+                    text: `${message}\n\n–\nNie chcesz otrzymywać wiadomości? ${link}`,
                     html: `<p>${escapeHtml(message).replace(/\n/g, "<br>")}</p><hr><p style="font-size:12px;color:#888">Nie chcesz otrzymywać wiadomości od Fresh Cut? <a href="${link}">Wypisz się</a>.</p>`,
                     headers: marketingEmailHeaders(token),
                 });

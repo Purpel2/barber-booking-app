@@ -74,7 +74,7 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
     });
 
     describe("1. getAppointmentCheckoutDetails", () => {
-        it("zwraca szczegóły wizyty, usługi i status VIP — bez listy kosmetyków", async () => {
+        it("zwraca szczegóły wizyty, usługi i status VIP – bez listy kosmetyków", async () => {
             vi.mocked(prisma.reservation.findUnique).mockResolvedValue({
                 id: "res-101",
                 startTime: new Date("2026-10-28T10:00:00.000Z"),
@@ -575,7 +575,7 @@ describe("Rachunek wizyty: usługi, rabat ręczny, napiwki i transakcja", () => 
             );
         });
 
-        it("kasa przy fotelu: wizyta opłacona online — pobierany tylko napiwek", async () => {
+        it("kasa przy fotelu: wizyta opłacona online – pobierany tylko napiwek", async () => {
             vi.spyOn(permissions, "assertPermission").mockResolvedValue(barberActor("barber-1") as never);
             vi.mocked(prisma.reservation.findUnique).mockResolvedValue(
                 reservation("barber-1", { id: "stripe-tx", number: "TRX-STRIPE", paymentMethod: "ONLINE", totalAmount: 80, createdAt: new Date(), items: [], refunds: [] })

@@ -6,7 +6,7 @@ const futureDay = (offset: number) => {
     return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 };
 
-test.describe("Barber — wniosek urlopowy", () => {
+test.describe("Barber – wniosek urlopowy", () => {
     useRole("barber");
 
     test("grafik pokazuje formularz wniosku i historię", async ({ page }) => {
@@ -23,16 +23,16 @@ test.describe("Barber — wniosek urlopowy", () => {
         const start = futureDay(300 + Math.floor(Math.random() * 40));
         await page.getByLabel("Od").fill(start);
         await page.getByLabel("Do", { exact: true }).fill(start);
-        await page.getByLabel(/powód/i).fill("E2E — test wniosku");
+        await page.getByLabel(/powód/i).fill("E2E – test wniosku");
         await page.getByRole("button", { name: "Wyślij wniosek" }).click();
-        const row = page.getByRole("listitem").filter({ hasText: "E2E — test wniosku" }).first();
+        const row = page.getByRole("listitem").filter({ hasText: "E2E – test wniosku" }).first();
         await expect(row.getByText("Oczekuje")).toBeVisible({ timeout: 20_000 });
         await row.getByRole("button", { name: /wycofaj/i }).click();
         await expect(row.getByText("Wycofany")).toBeVisible({ timeout: 20_000 });
     });
 });
 
-test.describe("Administrator — akceptacja urlopów", () => {
+test.describe("Administrator – akceptacja urlopów", () => {
     useRole("admin");
 
     test("zakładka „Wnioski urlopowe” otwiera się z linku powiadomienia", async ({ page }) => {

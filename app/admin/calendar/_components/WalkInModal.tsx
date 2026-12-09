@@ -160,7 +160,7 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
         <Modal guardUnsavedChanges
             isOpen={isOpen}
             onClose={onClose}
-            title="Walk-in — najbliższy wolny barber"
+            title="Walk-in – najbliższy wolny barber"
             subtitle={availability ? `Dziś, teraz ${availability.nowTime}` : "Wybierz usługi"}
             icon={<Footprints className="w-5 h-5 text-primary" />}
             size="md"
@@ -227,7 +227,7 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
                                         type="button"
                                         onClick={() => pick(c)}
                                         disabled={isPending}
-                                        aria-label={c.overtimeMinutes > 0 ? `${c.barberName}, ${c.startTime}: przekracza czas pracy o ${c.overtimeMinutes} min — wymaga potwierdzenia` : undefined}
+                                        aria-label={c.overtimeMinutes > 0 ? `${c.barberName}, ${c.startTime}: przekracza czas pracy o ${c.overtimeMinutes} min – wymaga potwierdzenia` : undefined}
                                         data-testid={c.overtimeMinutes > 0 ? "walkin-overtime-candidate" : undefined}
                                         className={`w-full min-h-14 p-3 rounded-2xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${c.overtimeMinutes > 0
                                                 ? "bg-danger-bg/40 border-danger/60 hover:border-danger"
@@ -278,7 +278,7 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
                             Usługa przekracza czas pracy {overtimeTarget.barberName} o {overtimeTarget.overtimeMinutes} min
                         </p>
                         <p className="text-xs text-on-surface">
-                            Zmiana kończy się o {overtimeTarget.shiftEnd}. Po zapisie zostanie wydłużona do {overtimeTarget.extendedShiftEnd} (koniec wizyty) — wpis trafi do dziennika zdarzeń.
+                            Zmiana kończy się o {overtimeTarget.shiftEnd}. Po zapisie zostanie wydłużona do {overtimeTarget.extendedShiftEnd} (koniec wizyty) – wpis trafi do dziennika zdarzeń.
                         </p>
                         <div className="flex flex-wrap justify-end gap-2">
                             <button

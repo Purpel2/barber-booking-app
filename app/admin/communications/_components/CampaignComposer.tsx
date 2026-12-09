@@ -265,7 +265,7 @@ export function CampaignComposer({ barbers }: { barbers: { id: string; name: str
                         {lastResult.scheduled ? `Zaplanowano ${lastResult.total} wiadomości.` : `Wysłano ${lastResult.total - lastResult.remaining} z ${lastResult.total} wiadomości.`}
                     </p>
                     <p className="text-on-surface-variant">
-                        W aplikacji: {lastResult.inApp} · e-mail: {lastResult.email}. Kampania trafia wyłącznie do klientów — w Twoich powiadomieniach jej nie zobaczysz (użyj „Wyślij test do mnie”).
+                        W aplikacji: {lastResult.inApp} · e-mail: {lastResult.email}. Kampania trafia wyłącznie do klientów – w Twoich powiadomieniach jej nie zobaczysz (użyj „Wyślij test do mnie”).
                         Postęp i błędy dostarczenia: historia kampanii poniżej oraz zakładka „Dziennik doręczeń”.
                     </p>
                 </div>

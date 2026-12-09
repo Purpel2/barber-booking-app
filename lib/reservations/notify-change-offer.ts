@@ -21,7 +21,7 @@ export async function notifyClientWithChangeOffer(params: { reservationId: strin
         },
     });
     if (!r) return { error: "Nie znaleziono wizyty." };
-    if (!r.user.email && r.user.isGuest) return { error: "Gość bez adresu e-mail — skontaktuj się telefonicznie lub przenieś wizytę." };
+    if (!r.user.email && r.user.isGuest) return { error: "Gość bez adresu e-mail – skontaktuj się telefonicznie lub przenieś wizytę." };
 
     const date = toWarsawDayKey(r.startTime).split("-").reverse().join(".");
     const time = minutesToTimeString(getMinutesFromDate(r.startTime));
@@ -29,7 +29,7 @@ export async function notifyClientWithChangeOffer(params: { reservationId: strin
     const offer = await createChangeOffer({ reservationId: r.id, reason: reasonText, createdById: params.adminId });
     if (!offer) return { error: "Nie znaleziono wizyty." };
     const url = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}${offer.path}`;
-    const message = `${reasonText}. Wybierz nowy termin albo odwołaj wizytę ze zwrotem — bez opłat i ostrzeżeń.`;
+    const message = `${reasonText}. Wybierz nowy termin albo odwołaj wizytę ze zwrotem – bez opłat i ostrzeżeń.`;
 
     let channel: "EMAIL" | "APP" = "APP";
     if (r.user.email) {
@@ -67,7 +67,7 @@ export async function notifyClientWithChangeOffer(params: { reservationId: strin
             },
         });
     } else if (channel !== "EMAIL") {
-        return { error: "Nie udało się wysłać e-maila do gościa — skontaktuj się telefonicznie." };
+        return { error: "Nie udało się wysłać e-maila do gościa – skontaktuj się telefonicznie." };
     }
 
     await recordAuditLog({

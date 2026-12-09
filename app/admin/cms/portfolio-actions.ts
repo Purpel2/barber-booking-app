@@ -62,7 +62,7 @@ export async function setPortfolioStatusAction(id: string, status: "DRAFT" | "PU
     return { success: true };
 }
 
-/** Usunięcie zdjęcia (np. odrzucenie szkicu) — z opcjonalnym powodem wysłanym barberowi. */
+/** Usunięcie zdjęcia (np. odrzucenie szkicu) – z opcjonalnym powodem wysłanym barberowi. */
 export async function deletePortfolioItemAction(id: string, reason?: string): Promise<{ success?: boolean; error?: string }> {
     const admin = await assertPermission("MANAGE_COMMUNICATIONS");
     const item = await prisma.portfolioItem.findUnique({ where: { id }, select: { status: true, imageUrl: true, barber: { select: { userId: true } } } });

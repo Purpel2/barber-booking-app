@@ -53,7 +53,7 @@ export default function Newsletter() {
                             Załóż konto i dołącz
                         </Link>
                         <Link href="/login?redirect=/" className="min-h-12 inline-flex items-center px-4 text-sm font-semibold text-on-surface-variant hover:text-primary rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                            Mam konto — zaloguj
+                            Mam konto – zaloguj
                         </Link>
                     </>
                 ) : state.consent.email ? (

@@ -9,6 +9,7 @@ import { resolvePlanQuota } from "@/lib/membership/plan-quota";
 import { usagePeriodStart } from "@/lib/membership/billing";
 import { setCancelAtPeriodEnd, setSubscriptionPaused } from "@/lib/membership/subscription-ops";
 import { vipModeOf, type VipServiceMode } from "@/lib/membership/vip-benefit";
+import { notifyVipBonusVisit } from "@/lib/membership/vip-notifications";
 import type { ServiceCategory } from "@prisma/client";
 
 export interface AdminMembershipPlanItem {
@@ -17,7 +18,6 @@ export interface AdminMembershipPlanItem {
     price: number;
     interval: string;
     features: string[];
-    isPopular: boolean;
     isActive: boolean;
     stripePriceId: string | null;
     activeSubscriptionsCount: number;
@@ -31,7 +31,6 @@ export interface PlanInput {
     name: string;
     price: number;
     features: string[];
-    isPopular: boolean;
     stripePriceId?: string | null;
     fullServicesCount?: number;
     refreshServicesCount?: number;
@@ -71,7 +70,7 @@ async function quotaFor(plan: Parameters<typeof resolvePlanQuota>[0]) {
     return resolvePlanQuota(plan);
 }
 
-/** Pakiety z liczbą subskrypcji (aktywnych i łącznie — od tego zależy możliwość usunięcia). */
+/** Pakiety z liczbą subskrypcji (aktywnych i łącznie – od tego zależy możliwość usunięcia). */
 export async function getAdminMembershipPlans(): Promise<AdminMembershipPlanItem[]> {
     await guard();
     const now = new Date();
@@ -92,7 +91,6 @@ export async function getAdminMembershipPlans(): Promise<AdminMembershipPlanItem
                 price: p.price,
                 interval: p.interval,
                 features: p.features,
-                isPopular: p.isPopular,
                 isActive: p.isActive,
                 stripePriceId: p.stripePriceId,
                 activeSubscriptionsCount: p.subscriptions.length,
@@ -109,7 +107,7 @@ function validatePlan(data: PlanInput): string | null {
     if (!data.name.trim()) return "Nazwa pakietu jest wymagana.";
     if (!(data.price >= 1)) return "Cena musi wynosić co najmniej 1 zł.";
     if (data.stripePriceId && !PRICE_ID_RE.test(data.stripePriceId.trim())) {
-        return "ID ceny Stripe zaczyna się od „price_” — skopiuj je z ceny cyklicznej produktu w Stripe.";
+        return "ID ceny Stripe zaczyna się od „price_” – skopiuj je z ceny cyklicznej produktu w Stripe.";
     }
     return null;
 }
@@ -140,7 +138,6 @@ export async function createMembershipPlan(data: PlanInput) {
             price: Math.round(data.price),
             interval: "msc",
             features: data.features.map((f) => f.trim()).filter(Boolean),
-            isPopular: Boolean(data.isPopular),
             isActive: true,
             stripePriceId: data.stripePriceId?.trim() || null,
         },
@@ -151,7 +148,7 @@ export async function createMembershipPlan(data: PlanInput) {
     return { success: true, planId: plan.id };
 }
 
-/** Edycja pakietu. Zmiana ceny dotyczy tylko kwoty prezentowanej — kwotę pobiera cena Stripe. */
+/** Edycja pakietu. Zmiana ceny dotyczy tylko kwoty prezentowanej – kwotę pobiera cena Stripe. */
 export async function updateMembershipPlan(id: string, data: PlanInput) {
     const admin = await guard();
     const invalid = validatePlan(data);
@@ -162,7 +159,6 @@ export async function updateMembershipPlan(id: string, data: PlanInput) {
             name: data.name.trim(),
             price: Math.round(data.price),
             features: data.features.map((f) => f.trim()).filter(Boolean),
-            isPopular: Boolean(data.isPopular),
             stripePriceId: data.stripePriceId?.trim() || null,
         },
     });
@@ -183,10 +179,10 @@ export async function toggleMembershipPlanStatus(id: string) {
     return { success: true, isActive: !plan.isActive };
 }
 
-/** Trwałe usunięcie tylko pakietu, który NIGDY nie miał subskrybentów. W pozostałych przypadkach — archiwizacja. */
+/** Trwałe usunięcie tylko pakietu, który NIGDY nie miał subskrybentów. W pozostałych przypadkach – archiwizacja. */
 export async function deleteMembershipPlan(id: string) {
     const admin = await guard();
-    const count = await prisma.userSubscription.count({ where: { planId: id } });
+    const count = await prisma.userSubscription.count({ where: { OR: [{ planId: id }, { pendingPlanId: id }] } });
     if (count > 0) {
         return { error: `Pakiet ma ${count} subskrypcji (aktywnych lub historycznych). Możesz go tylko zarchiwizować.` };
     }
@@ -269,6 +265,7 @@ export async function addBonusVisitAction(subscriptionId: string) {
             where: { id: subscriptionId, status: "ACTIVE" },
             data: { bonusVisits: { increment: 1 } },
         });
+        if (res.count > 0) await notifyVipBonusVisit(subscriptionId);
         return res.count > 0
             ? { ok: true, message: "Dodano darmową wizytę w bieżącym okresie." }
             : { ok: false, message: "Darmową wizytę można dodać tylko do aktywnej subskrypcji." };
@@ -319,5 +316,32 @@ export async function setServiceVipModeAction(serviceId: string, mode: VipServic
     revalidatePath("/admin/membership");
     revalidatePath("/admin/services");
     revalidatePath("/reservations");
+    return { success: true };
+}
+
+/** Próg aktywnych subskrypcji dla etykiety „Najczęściej wybierany” (null = wyłączona). */
+export async function getVipPopularThresholdAction(): Promise<number | null> {
+    await assertPermission("MANAGE_SERVICES");
+    const s = await prisma.salonSettings.findUnique({ where: { id: "default" }, select: { vipPopularMinSubscribers: true } });
+    return s?.vipPopularMinSubscribers ?? null;
+}
+
+/**
+ * Włącza etykietę „Najczęściej wybierany” od podanej liczby aktywnych subskrypcji albo ją wyłącza.
+ * @param minSubscribers - Próg 1–1000 albo null (wyłączona).
+ */
+export async function setVipPopularThresholdAction(minSubscribers: number | null): Promise<{ success?: true; error?: string }> {
+    const admin = await guard();
+    if (minSubscribers !== null && !(Number.isInteger(minSubscribers) && minSubscribers >= 1 && minSubscribers <= 1000)) {
+        return { error: "Podaj liczbę od 1 do 1000." };
+    }
+    await prisma.salonSettings.upsert({
+        where: { id: "default" },
+        update: { vipPopularMinSubscribers: minSubscribers },
+        create: { id: "default", vipPopularMinSubscribers: minSubscribers },
+    });
+    await recordAuditLog({ userId: admin.id, action: "VIP_POPULAR_BADGE_UPDATED", entity: "SalonSettings", entityId: "default", newValues: { vipPopularMinSubscribers: minSubscribers } });
+    revalidateMembership();
+    revalidatePath("/profile/billing");
     return { success: true };
 }

@@ -13,7 +13,7 @@ const warsawDayFormatter = new Intl.DateTimeFormat("en-CA", {
 
 /**
  * Normalizuje dzień do formatu YYYY-MM-DD w strefie Europe/Warsaw.
- * Przyjmuje gotowy klucz dnia ("2026-11-21") albo instancję Date (UTC) — np. startTime rezerwacji.
+ * Przyjmuje gotowy klucz dnia ("2026-11-21") albo instancję Date (UTC) – np. startTime rezerwacji.
  */
 export function toWarsawDayKey(day: string | Date): string {
   if (day instanceof Date) {
@@ -33,7 +33,7 @@ export function toWarsawDayKey(day: string | Date): string {
  * JEDYNY kanoniczny klucz blokady dla grafiku barbera w danym dniu.
  * Każda ścieżka zapisu, która tworzy lub przesuwa wizytę na oś czasu barbera
  * (rezerwacja online, walk-in / telefon z panelu, reschedule, zmiana barbera, akceptacja oferty waitlist)
- * MUSI używać tego klucza — inaczej blokady się nie wykluczają i powstaje double-booking.
+ * MUSI używać tego klucza – inaczej blokady się nie wykluczają i powstaje double-booking.
  *
  * Barber = Fotel (1:1), więc blokada barbera obejmuje również stanowisko.
  */
@@ -61,7 +61,7 @@ export async function acquireBarberDayLock(
  * Wykonuje operację biznesową wewnątrz transakcji PostgreSQL z wykorzystaniem
  * blokady doradczej (pg_advisory_xact_lock). Blokada zwalnia się przy commit/rollback.
  *
- * Do operacji na grafiku barbera używaj `withBarberDayLock` — nie buduj kluczy ręcznie.
+ * Do operacji na grafiku barbera używaj `withBarberDayLock` – nie buduj kluczy ręcznie.
  *
  * @param lockKey - Klucz tekstowy zasobu
  * @param callback - Funkcja wykonawcza otrzymująca klienta transakcji Prisma

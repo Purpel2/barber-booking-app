@@ -12,7 +12,7 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
     return (
         <RouteErrorCard
             title="Nie udało się wczytać strony"
-            description="Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę — Twoje rezerwacje są bezpieczne."
+            description="Coś poszło nie tak po naszej stronie. Spróbuj ponownie za chwilę – Twoje rezerwacje są bezpieczne."
             digest={error.digest}
             onRetry={reset}
             homeHref="/"

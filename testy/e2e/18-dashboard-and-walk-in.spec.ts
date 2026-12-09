@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Pulpit i walk-in — Administrator", () => {
+test.describe("Pulpit i walk-in – Administrator", () => {
     useRole("admin");
 
     test("pulpit z „Wolni teraz”, bez wykresu godzinowego", async ({ page }) => {

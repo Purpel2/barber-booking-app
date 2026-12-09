@@ -19,7 +19,7 @@ export async function sendEmail(params: SendEmailParams): Promise<EmailDispatchR
         if (mockAllowed()) {
             return { success: true, provider: "MOCK", messageId: `mock-email-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` };
         }
-        console.error("[EmailDispatcher] RESEND_API_KEY nie jest ustawiony — e-mail nie został wysłany.");
+        console.error("[EmailDispatcher] RESEND_API_KEY nie jest ustawiony – e-mail nie został wysłany.");
         return { success: false, provider: "NONE", messageId: null, error: NOT_CONFIGURED };
     }
 

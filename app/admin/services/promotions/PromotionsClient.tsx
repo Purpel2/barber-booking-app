@@ -56,7 +56,7 @@ const TARGET_LABELS: Record<PromoTarget, string> = {
     CATEGORY: "Kategoria usług",
     SPECIFIC_SERVICE: "Wybrana usługa",
     ITEMS: "Wybrane usługi z cenami",
-    MEMBERSHIP: "Klub VIP — pierwszy miesiąc",
+    MEMBERSHIP: "Klub VIP – pierwszy miesiąc",
 };
 
 const SERVICE_TARGETS: PromoTarget[] = ["ALL_SERVICES", "CATEGORY", "SPECIFIC_SERVICE"];

@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 /**
- * /admin — tablica "Dziś". Kasetka ładowana tylko dla osób z MANAGE_APPOINTMENTS (recepcja / admin).
+ * /admin – tablica "Dziś". Kasetka ładowana tylko dla osób z MANAGE_APPOINTMENTS (recepcja / admin).
  */
 export default async function AdminDashboardPage() {
     const initialData = await getAdminDashboardData({ range: "today" });

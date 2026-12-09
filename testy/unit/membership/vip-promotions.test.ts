@@ -14,7 +14,7 @@ const item = (planId: string, discountValue: number, over: Partial<MembershipPro
 });
 const promo = (id: string, plans: MembershipPromoPlan[]): MembershipPromo => ({ id, name: id, endDate: "2026-12-31T22:59:59.999Z", plans });
 
-describe("promocja Klubu VIP — pierwszy miesiąc, rabat per plan", () => {
+describe("promocja Klubu VIP – pierwszy miesiąc, rabat per plan", () => {
     it("cena 1. miesiąca w pełnych złotych, zaokrąglona w dół; kupon = różnica co do grosza", () => {
         expect(firstMonthPrice(199, { discountType: "PERCENTAGE", discountValue: 30 })).toBe(139);
         expect(firstMonthPrice(149, { discountType: "PERCENTAGE", discountValue: 15 })).toBe(126);

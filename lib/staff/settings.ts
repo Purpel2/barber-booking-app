@@ -1,7 +1,8 @@
 export const STAFF_NOTIFICATION_CATEGORIES = [
     { id: "BOOKINGS", label: "Nowe rezerwacje", description: "Klient zarezerwował lub opłacił wizytę u Ciebie." },
-    { id: "CHANGES", label: "Odwołania i zmiany terminu", description: "Klient lub salon odwołał albo przeniósł wizytę." },
-    { id: "SCHEDULE", label: "Grafik i urlopy", description: "Decyzje w sprawie wniosków urlopowych." },
+    { id: "CHANGES", label: "Odwołania i zmiany terminu", description: "Klient lub salon odwołał albo przeniósł wizytę, albo klient nie przyszedł." },
+    { id: "SCHEDULE", label: "Grafik i urlopy", description: "Zmiany w Twoim grafiku i decyzje w sprawie wniosków urlopowych." },
+    { id: "REVIEWS", label: "Opinie klientów", description: "Nowa opinia o wizycie u Ciebie." },
     { id: "PORTFOLIO", label: "Portfolio", description: "Publikacja albo odrzucenie Twoich zdjęć." },
 ] as const;
 
@@ -32,6 +33,7 @@ export function defaultStaffSettings(): StaffSettings {
             CHANGES: { inApp: true, email: true },
             SCHEDULE: { inApp: true, email: false },
             PORTFOLIO: { inApp: true, email: false },
+            REVIEWS: { inApp: true, email: false },
         },
         stationModeDefault: false,
         privacyDefault: "AUTO",
@@ -71,7 +73,7 @@ export function staffCategoryForReservationEvent(type: string): StaffNotificatio
 
 /**
  * Maskowanie kwot: stan początkowy i czy odsłonięcie wraca do maski po czasie.
- * AUTO — jak dotąd (maska tylko w trybie stanowiska), ALWAYS_MASKED — maska wszędzie, VISIBLE — bez maski.
+ * AUTO – jak dotąd (maska tylko w trybie stanowiska), ALWAYS_MASKED – maska wszędzie, VISIBLE – bez maski.
  */
 export function privacyBehaviour(mode: PrivacyDefault, stationEnabled: boolean): { initiallyMasked: boolean; autoRemask: boolean } {
     if (mode === "ALWAYS_MASKED") return { initiallyMasked: true, autoRemask: true };

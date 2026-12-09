@@ -232,7 +232,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
         const top = el.getBoundingClientRect().top;
         if (top < 64 || top > window.innerHeight * 0.6) el.scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    /** Następny krok po wyborze barbera: usługi, a gdy są już wybrane — kalendarz. */
+    /** Następny krok po wyborze barbera: usługi, a gdy są już wybrane – kalendarz. */
     const nextStepAfterBarber = (hasServices: boolean) =>
         requestAnimationFrame(() => scrollToStep(hasServices ? calendarSectionRef.current : servicesSectionRef.current));
 
@@ -661,7 +661,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                             </span>
                             <span>
                                 <span className={`block font-bold text-base ${isAnyBarber ? "text-primary" : "text-on-surface"}`}>Dowolny barber</span>
-                                <span className="block text-xs text-on-surface-variant/70">Najwięcej wolnych terminów — przydzielimy barbera</span>
+                                <span className="block text-xs text-on-surface-variant/70">Najwięcej wolnych terminów – przydzielimy barbera</span>
                             </span>
                         </button>
                     )}
@@ -1125,7 +1125,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         <h3 className="text-lg font-bold text-on-surface leading-snug break-words">{selectedServices.map((s) => s.name).join(" + ")}</h3>
                                         <p className="text-sm text-secondary mt-1 font-medium">
                                             Barber: <strong className="text-on-surface">{currentBarber?.name}</strong>
-                                            {isAnyBarber && <span className="block text-xs text-on-surface-variant">Przydzielimy wolnego barbera — zobaczysz go w potwierdzeniu.</span>}
+                                            {isAnyBarber && <span className="block text-xs text-on-surface-variant">Przydzielimy wolnego barbera – zobaczysz go w potwierdzeniu.</span>}
                                         </p>
                                         <p className="text-sm text-secondary font-medium">{selectedDate ? format(selectedDate, "dd MMMM yyyy", { locale: pl }) : ""}, godzina {selectedTime}</p>
                                         <p className="text-xs text-on-surface-variant/60 mt-0.5">Czas trwania: {totalDuration} min</p>
@@ -1164,7 +1164,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                             </p>
                                         )}
                                         {serverQuote && serverQuote.promotionNames.length > 0 && <p>Uwzględnione promocje: {serverQuote.promotionNames.join(", ")}.</p>}
-                                        {priceRange && <p>Cena zależy od przydzielonego barbera — dokładną kwotę zobaczysz w potwierdzeniu rezerwacji.</p>}
+                                        {priceRange && <p>Cena zależy od przydzielonego barbera – dokładną kwotę zobaczysz w potwierdzeniu rezerwacji.</p>}
                                     </div>
                                 )}
 
@@ -1179,7 +1179,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                         <strong className="text-success-fg tabular-nums">−{formatZl(serverQuote.codeSavings)}</strong>
                                                         {serverQuote.replacedPromotionNames.length > 0 && (
                                                             <span className="block text-xs text-on-surface-variant">
-                                                                Promocje nie łączą się z kodem — kod zastąpił „{serverQuote.replacedPromotionNames.join("”, „")}”, bo jest korzystniejszy.
+                                                                Promocje nie łączą się z kodem – kod zastąpił „{serverQuote.replacedPromotionNames.join("”, „")}”, bo jest korzystniejszy.
                                                             </span>
                                                         )}
                                                     </span>
@@ -1229,7 +1229,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                     </button>
                                                 </div>
                                                 <p id="discount-code-hint" className={`text-xs ${submittedCode && serverQuote?.codeError ? "text-error" : "text-on-surface-variant"}`} aria-live="polite">
-                                                    {submittedCode && serverQuote?.codeError ? serverQuote.codeError : "Kod nie łączy się z promocją na tę samą usługę — liczymy korzystniejszy rabat. Jeden kod na wizytę."}
+                                                    {submittedCode && serverQuote?.codeError ? serverQuote.codeError : "Kod nie łączy się z promocją na tę samą usługę – liczymy korzystniejszy rabat. Jeden kod na wizytę."}
                                                 </p>
                                             </form>
                                         )}
@@ -1246,7 +1246,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         </div>
                                         <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                                             <div><dt className="text-xs text-on-surface-variant">Imię i nazwisko</dt><dd className="font-semibold text-on-surface wrap-break-word">{account.fullName}</dd></div>
-                                            <div><dt className="text-xs text-on-surface-variant">E-mail</dt><dd className="font-semibold text-on-surface break-all">{account.email ?? "—"}</dd></div>
+                                            <div><dt className="text-xs text-on-surface-variant">E-mail</dt><dd className="font-semibold text-on-surface break-all">{account.email ?? "–"}</dd></div>
                                             <div><dt className="text-xs text-on-surface-variant">Telefon</dt><dd className={`font-semibold ${account.phoneValid ? "text-on-surface" : "text-error"}`}>{account.phone ?? "Brak poprawnego numeru"}</dd></div>
                                         </dl>
                                         <p className="text-on-surface-variant">
@@ -1255,14 +1255,14 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         </p>
                                         {needsPhone && (
                                             <p role="alert" className="text-error font-semibold">
-                                                Uzupełnij numer telefonu (+48 i 9 cyfr) w profilu — bez niego salon nie przyjmie rezerwacji.
+                                                Uzupełnij numer telefonu (+48 i 9 cyfr) w profilu – bez niego salon nie przyjmie rezerwacji.
                                             </p>
                                         )}
                                     </div>
                                 )}
                                 {needsAccount && (
                                     <div role="alert" className="mb-5 p-4 rounded-xl border border-primary/40 bg-primary/10 text-sm text-on-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                                        <span>Rezerwacja online wymaga konta — dzięki temu wyślemy potwierdzenie i przypomnienie.</span>
+                                        <span>Rezerwacja online wymaga konta – dzięki temu wyślemy potwierdzenie i przypomnienie.</span>
                                         <span className="flex gap-2 shrink-0">
                                             <Link href="/login?redirect=/reservations" className="min-h-11 inline-flex items-center px-4 rounded-xl bg-primary text-on-primary font-bold text-xs">Zaloguj się</Link>
                                             <Link href="/register" className="min-h-11 inline-flex items-center px-4 rounded-xl border border-primary/40 text-primary font-bold text-xs">Załóż konto</Link>
@@ -1301,7 +1301,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                             : "Rozliczymy jako wizytę z pakietu (usługa główna). Dodatki płatne wg cennika."
                                                         : vipMain.length === 0
                                                             ? "Wybrane usługi nie są objęte pakietem VIP."
-                                                            : "Pula wizyt w tym okresie wykorzystana — z pakietu możesz teraz zarezerwować tylko „Szybkie odświeżenie”."}
+                                                            : "Pula wizyt w tym okresie wykorzystana – z pakietu możesz teraz zarezerwować tylko „Szybkie odświeżenie”."}
                                                 </span>
                                             </span>
                                         </span>
@@ -1318,19 +1318,19 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                 <span className="text-xl">👑</span>
                                                 <div>
                                                     <div className="text-xs font-bold text-success-fg uppercase tracking-wide">
-                                                        {vipActive ? "W ramach pakietu VIP — bez płatności" : "Kod rabatowy pokrywa całą wizytę"}
+                                                        {vipActive ? "W ramach pakietu VIP – bez płatności" : "Kod rabatowy pokrywa całą wizytę"}
                                                     </div>
                                                     <div className="text-xs text-on-surface-variant/90 mt-0.5">
                                                         {vipActive
                                                             ? "Wizyta rozliczona z Twojego pakietu. Nie płacisz przy rezerwacji ani w salonie."
-                                                            : "Do zapłaty 0 zł — nie płacisz przy rezerwacji ani w salonie."}
+                                                            : "Do zapłaty 0 zł – nie płacisz przy rezerwacji ani w salonie."}
                                                     </div>
                                                 </div>
                                             </div>
                                         ) : (
                                             <>
                                                 <label className="text-xs uppercase tracking-wider text-on-surface-variant/80 block mb-2 font-medium">
-                                                    {vipActive && serverQuote ? `Dopłata za dodatki: ${formatZl(serverQuote.totalPrice)} — forma płatności` : "Wybierz formę płatności"}
+                                                    {vipActive && serverQuote ? `Dopłata za dodatki: ${formatZl(serverQuote.totalPrice)} – forma płatności` : "Wybierz formę płatności"}
                                                 </label>
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                     {bookingConfig.allowOnlinePayment && (
@@ -1398,7 +1398,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                 : vipCoversAll
                                                     ? vipActive
                                                         ? "Zarezerwuj w ramach pakietu VIP"
-                                                        : "Zarezerwuj — kod pokrywa całość"
+                                                        : "Zarezerwuj – kod pokrywa całość"
                                                     : needsAccount
                                                         ? "Zaloguj się, aby zarezerwować"
                                                         : needsPhone
@@ -1519,7 +1519,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                             </div>
 
                             <div className="text-xs text-on-surface-variant/90 bg-primary/10 border border-primary/25 p-3 rounded-xl leading-relaxed">
-                                Gdy ktoś odwoła wizytę w wybranym dniu, wyślemy e-mail i powiadomienie do wszystkich osób z kolejki naraz. Rezerwuje ten, kto pierwszy potwierdzi termin — nie trzymamy go dla nikogo.
+                                Gdy ktoś odwoła wizytę w wybranym dniu, wyślemy e-mail i powiadomienie do wszystkich osób z kolejki naraz. Rezerwuje ten, kto pierwszy potwierdzi termin – nie trzymamy go dla nikogo.
                             </div>
                         </div>
 

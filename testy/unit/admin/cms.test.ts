@@ -9,6 +9,7 @@ import { recordAuditLog } from "@/lib/admin/audit-logger";
 vi.mock("@/lib/prisma", () => {
     const mockPrisma: any = {
         review: {
+            findUnique: vi.fn().mockResolvedValue(null),
             findMany: vi.fn(),
             aggregate: vi.fn(),
             update: vi.fn(),
@@ -70,10 +71,12 @@ describe("CMS: moderacja opinii, FAQ i uprawnienia", () => {
 
             expect(res.success).toBe(true);
             expect(res.isApproved).toBe(true);
-            expect(prisma.review.update).toHaveBeenCalledWith({
-                where: { id: "rev-1" },
-                data: { isApproved: true },
-            });
+            expect(prisma.review.update).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    where: { id: "rev-1" },
+                    data: { isApproved: true },
+                })
+            );
             expect(recordAuditLog).toHaveBeenCalledWith(
                 expect.objectContaining({
                     action: "REVIEW_APPROVED",
@@ -259,7 +262,7 @@ describe("CMS: moderacja opinii, FAQ i uprawnienia", () => {
             expect(prisma.contactInquiry.update).not.toHaveBeenCalled();
         });
 
-        it("replyToInquiryAction: zgłoszenie z konta — wiadomość w wątku i powiadomienie w aplikacji nawet bez e-maila", async () => {
+        it("replyToInquiryAction: zgłoszenie z konta – wiadomość w wątku i powiadomienie w aplikacji nawet bez e-maila", async () => {
             (prisma.contactInquiry.findUnique as any).mockResolvedValue({ ...inquiry, userId: "u-client", status: "NEW" });
             (sendEmail as any).mockResolvedValueOnce({ success: false, error: "SMTP down" });
 

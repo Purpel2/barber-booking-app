@@ -1,6 +1,6 @@
 import { describeDiscount, type DiscountCodeType } from "@/lib/discount-codes/core";
 
-/** Treść e-maila z kodem dedykowanym (czysta funkcja — testowalna, escapowanie robi szablon). */
+/** Treść e-maila z kodem dedykowanym (czysta funkcja – testowalna, escapowanie robi szablon). */
 export function discountCodeEmailContent(input: {
     firstName: string;
     code: string;

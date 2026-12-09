@@ -18,6 +18,7 @@ import {
 } from "@/lib/finance/ledger";
 import { isInClosedShift } from "@/lib/finance/cash-drawer";
 import { servicesDueAtCheckout } from "@/lib/reservations/service-change";
+import { notifyUser } from "@/lib/notifications/notify-user";
 
 export interface CheckoutServiceItem {
     id: string;
@@ -210,9 +211,9 @@ export async function getAppointmentCheckoutDetails(
 }
 
 /**
- * Finalizuje rachunek wizyty — księga append-only. Rozliczane są wyłącznie zarezerwowane usługi i napiwek:
+ * Finalizuje rachunek wizyty – księga append-only. Rozliczane są wyłącznie zarezerwowane usługi i napiwek:
  * - liczy rabat ręczny (recepcja), napiwek i kwotę do zapłaty,
- * - przyjmuje płatność dzieloną (gotówka + karta + BLIK) — suma linii == kwota,
+ * - przyjmuje płatność dzieloną (gotówka + karta + BLIK) – suma linii == kwota,
  * - wizyty opłacone online: transakcja Stripe pozostaje nietknięta, napiwek trafia do osobnej
  *   transakcji typu TIP (sam napiwek) albo APPOINTMENT (dopłata za zmianę usług + napiwek),
  * - nie modyfikuje transakcji z zamkniętej zmiany kasowej.
@@ -227,6 +228,7 @@ export async function finalizeAppointmentCheckoutAction(
     }
 
     let checkout: FinalizeCheckoutResult;
+    let receipt: { userId: string; barberName: string; number: string; total: number; tip: number } | null = null;
 
     try {
         checkout = await withAdvisoryLock(`appointment_checkout:${input.reservationId}`, async (tx) => {
@@ -428,6 +430,7 @@ export async function finalizeAppointmentCheckoutAction(
                 reason: "Finalizacja rachunku wizyty",
             });
 
+            receipt = { userId: reservation.userId, barberName: reservation.barber.name, number: transactionNumber, total: finalTotalAmount, tip: tipAmount };
             return {
                 success: true,
                 transactionNumber,
@@ -446,5 +449,15 @@ export async function finalizeAppointmentCheckoutAction(
     revalidatePath("/profile/appointments");
     revalidatePath("/staff/my-chair");
 
+    const done = receipt as { userId: string; barberName: string; number: string; total: number; tip: number } | null;
+    if (done) {
+        const amount = (n: number) => `${n.toFixed(2).replace(".", ",")} zł`;
+        await notifyUser(done.userId, {
+            title: "Dziękujemy za wizytę!",
+            message: `Wizyta u ${done.barberName} rozliczona. Rachunek ${done.number}: ${amount(done.total)}${done.tip > 0 ? `, w tym napiwek ${amount(done.tip)}` : ""}.`,
+            type: "PAYMENT",
+            linkUrl: "/profile/appointments",
+        });
+    }
     return checkout;
 }

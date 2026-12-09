@@ -10,7 +10,7 @@ export const metadata = {
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? null;
 
-/** /admin/transactions — paginacja i zakres dat po stronie serwera (parametry w URL). */
+/** /admin/transactions – paginacja i zakres dat po stronie serwera (parametry w URL). */
 export default async function AdminTransactionsPage({ searchParams }: { searchParams: SP }) {
     await requirePagePermission("VIEW_FINANCES", "/admin/transactions");
     const sp = await searchParams;

@@ -53,7 +53,7 @@ export interface AvatarColors {
     color: string;
 }
 
-/** FNV-1a 32-bit — szybki, równomierny hash tekstu. */
+/** FNV-1a 32-bit – szybki, równomierny hash tekstu. */
 function hashString(value: string): number {
     let h = 0x811c9dc5;
     for (let i = 0; i < value.length; i++) {
@@ -152,7 +152,7 @@ const STATUS_COLOR_CONFIG: Record<AvatarStatus, string> = {
 
 /**
  * KANONICZNY komponent awatara osoby (klient, fryzjer, administrator) dla całej aplikacji.
- * Nie renderuj awatarów ręcznie (<Image> + inicjały) — zawsze używaj tego komponentu.
+ * Nie renderuj awatarów ręcznie (<Image> + inicjały) – zawsze używaj tego komponentu.
  *
  * Uniwersalny komponent awatara osoby (klienta, fryzjera, administratora).
  * Obsługuje wgrywane zdjęcia, fallbacki inicjałów z deterministycznym kolorem

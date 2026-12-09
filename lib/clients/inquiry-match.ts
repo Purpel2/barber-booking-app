@@ -33,7 +33,7 @@ export const emailKey = (raw: string | null | undefined): string | null => {
 /**
  * Zwraca mapę inquiryId → klient. E-mail wygrywa z telefonem; przy telefonie
  * konto pełne wygrywa z gościem, a niejednoznaczne dopasowanie (dwa konta pełne
- * z tym samym numerem) nie jest linkowane — lepiej brak linku niż zły profil.
+ * z tym samym numerem) nie jest linkowane – lepiej brak linku niż zły profil.
  */
 export function matchInquiriesToClients(inquiries: InquiryMatchInput[], candidates: InquiryMatchCandidate[]): Map<string, MatchedClient> {
     const byEmail = new Map<string, InquiryMatchCandidate>();

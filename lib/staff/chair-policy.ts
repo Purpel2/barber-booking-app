@@ -19,7 +19,7 @@ export function chairAccessFor(user: Actor, reservationBarberId: string): ChairA
 
 /**
  * Rozliczenie wizyty (kasa). Barber rozlicza wyłącznie własne wizyty, w zakresie „przy fotelu”
- * (zarezerwowane usługi + napiwek + forma płatności). Rabaty ręczne — recepcja/administrator.
+ * (zarezerwowane usługi + napiwek + forma płatności). Rabaty ręczne – recepcja/administrator.
  */
 export function checkoutAccessFor(user: Actor, reservationBarberId: string): ChairAccess {
     if (!hasPermission(user as CurrentUserWithStaff, "MANAGE_APPOINTMENTS")) {

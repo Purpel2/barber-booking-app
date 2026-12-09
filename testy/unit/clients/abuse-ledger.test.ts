@@ -56,7 +56,7 @@ describe("Ostrzeżenia zostają po usunięciu konta", () => {
         expect(arg.create).toMatchObject({ noShowCount: 3, lateCancelCount: 1, isBlocked: true });
         expect(JSON.stringify(arg)).not.toContain("600100200");
     });
-    it("bez sekretu albo bez ostrzeżeń — nic nie zapisujemy", async () => {
+    it("bez sekretu albo bez ostrzeżeń – nic nie zapisujemy", async () => {
         expect(await rememberAbuseHistory(h.db, { phonePrefix: "+48", phoneBody: "600100200", noShowCount: 0, lastNoShowAt: null, lateCancelCount: 0, isBlocked: false }, now)).toBe(false);
         vi.stubEnv("ABUSE_LEDGER_SECRET", "");
         expect(await rememberAbuseHistory(h.db, { phonePrefix: "+48", phoneBody: "600100200", noShowCount: 3, lastNoShowAt: now, lateCancelCount: 0, isBlocked: true }, now)).toBe(false);

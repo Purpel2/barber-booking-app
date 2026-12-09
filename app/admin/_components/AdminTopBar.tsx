@@ -74,7 +74,7 @@ export default function AdminTopBar({ user }: AdminTopBarProps) {
                 <div className="flex items-center gap-2 min-w-0">
                     <Link
                         href="/admin"
-                        aria-label="Fresh Cut — pulpit panelu"
+                        aria-label="Fresh Cut – pulpit panelu"
                         className="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl text-primary hover:bg-surface-container-high transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                         <BrandMarkIcon className="w-6 h-6" />

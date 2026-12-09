@@ -42,7 +42,7 @@ function warsawNow(now: Date) {
     return { dayKey: toWarsawDayKey(now), minute: getMinutesFromDate(now) };
 }
 
-/** Czysta funkcja siatki slotów — testowalna bez bazy. */
+/** Czysta funkcja siatki slotów – testowalna bez bazy. */
 export function buildDayGrid(input: {
     dateStr: string;
     workHours: { startMinute: number; endMinute: number };
@@ -167,20 +167,23 @@ export function mergeAnyBarberDays(days: DayAvailability[]): DayAvailability {
     };
 }
 
-/** Liczba aktywnych wizyt barbera w dniu — kryterium „najmniej obłożony”. */
+/** Zajęte minuty barbera w dniu (suma długości aktywnych wizyt) – kryterium „najmniej obłożony”. */
 export async function countBarberDayLoad(barberIds: string[], dateStr: string): Promise<Map<string, number>> {
     const { start, end } = warsawDayBounds(dateStr);
-    const rows = await prisma.reservation.groupBy({
-        by: ["barberId"],
+    const rows = await prisma.reservation.findMany({
         where: { barberId: { in: barberIds }, ...getActiveReservationBlockCondition(), startTime: { gte: start, lt: end } },
-        _count: { _all: true },
+        select: { barberId: true, startTime: true, endTime: true },
     });
-    return new Map(barberIds.map((id) => [id, rows.find((r) => r.barberId === id)?._count._all ?? 0]));
+    const minutes = new Map(barberIds.map((id) => [id, 0]));
+    for (const r of rows) {
+        minutes.set(r.barberId, (minutes.get(r.barberId) ?? 0) + Math.max(0, Math.round((r.endTime.getTime() - r.startTime.getTime()) / 60_000)));
+    }
+    return minutes;
 }
 
 /**
  * Minimalne wyprzedzenie rezerwacji klienta w minutach (ustawienie salonu `minBookingHoursAhead`).
- * Dotyczy tylko ścieżek klienta — recepcja może wpisać wizytę na zaraz.
+ * Dotyczy tylko ścieżek klienta – recepcja może wpisać wizytę na zaraz.
  */
 export async function getClientBookingLeadMinutes(): Promise<number> {
     const s = await prisma.salonSettings.findUnique({ where: { id: "default" }, select: { minBookingHoursAhead: true } });

@@ -41,7 +41,7 @@ describe("Kategorie usług", () => {
     it("wyszukiwanie bez polskich znaków", () => {
         expect(groupByCategory(s, "strzyz").flatMap((g) => g.items.map((i) => i.id))).toEqual(["1"]);
     });
-    it("distinctCategories — unikalne, w kolejności kanonicznej", () => {
+    it("distinctCategories – unikalne, w kolejności kanonicznej", () => {
         expect(distinctCategories(["CARE", "HAIR", "CARE"])).toEqual(["HAIR", "CARE"]);
     });
 });

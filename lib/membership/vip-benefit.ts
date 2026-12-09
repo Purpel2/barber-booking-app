@@ -43,7 +43,7 @@ export type VipCoverage =
 
 /**
  * Pierwsza pozycja do pokrycia: usługa główna → pełna wizyta; samo odświeżenie → odświeżenie (bez odświeżeń: pełna wizyta).
- * `allowOverLimit` (personel z uprawnieniem, z powodem w audycie): po wyczerpaniu limitu rozlicza mimo to — typ wg usługi.
+ * `allowOverLimit` (personel z uprawnieniem, z powodem w audycie): po wyczerpaniu limitu rozlicza mimo to – typ wg usługi.
  */
 export function pickVipCoverage(lines: VipLine[], balance: VipBalanceLite, options: { allowOverLimit?: boolean } = {}): VipCoverage {
     if (lines.length === 0) return { ok: false, error: "Wizyta nie ma usług.", reason: "EMPTY" };
@@ -70,3 +70,21 @@ export function validateOverLimitReason(raw: string | null | undefined): { reaso
 }
 
 export const VIP_BENEFIT_LABEL: Record<VipBenefitType, string> = { FULL_SERVICE: "Darmowa wizyta", REFRESH_SERVICE: "Odświeżenie" };
+
+/**
+ * Czy usługa jest teraz do wykorzystania z pakietu klienta i z której puli (podgląd w cenniku).
+ * Dodatki i usługi nieobjęte pakietem zwracają null; odświeżenie bez puli odświeżeń spada na pulę wizyt.
+ * @param service - Flagi usługi.
+ * @param balance - Pozostałe wizyty i odświeżenia.
+ */
+export function vipCoverageForService(
+    service: { isAddon: boolean; isVipRefresh: boolean; vipExcluded: boolean },
+    balance: VipBalanceLite
+): VipBenefitType | null {
+    if (service.isAddon || service.vipExcluded) return null;
+    if (service.isVipRefresh) {
+        if (balance.refreshServicesRemaining > 0) return "REFRESH_SERVICE";
+        return balance.fullServicesRemaining > 0 ? "FULL_SERVICE" : null;
+    }
+    return balance.fullServicesRemaining > 0 ? "FULL_SERVICE" : null;
+}

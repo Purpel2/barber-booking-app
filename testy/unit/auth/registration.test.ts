@@ -69,7 +69,7 @@ describe("Rejestracja konta (zapis atomowy)", () => {
         expect(h.adminAuth.deleteUser).toHaveBeenCalledWith("auth_2");
     });
 
-    it("istniejący e-mail (Supabase zwraca użytkownika bez tożsamości) — bez tworzenia profilu", async () => {
+    it("istniejący e-mail (Supabase zwraca użytkownika bez tożsamości) – bez tworzenia profilu", async () => {
         h.supabase.auth.signUp.mockResolvedValue({ data: { user: { id: "fake", identities: [] } }, error: null });
         expect(await registerUser(form(validReg))).toEqual({ error: expect.stringContaining("już zarejestrowany") });
         expect(h.db.user.create).not.toHaveBeenCalled();

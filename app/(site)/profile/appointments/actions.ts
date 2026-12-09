@@ -3,6 +3,8 @@
 import { createClient } from "@/utils/supabase/server";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { notifyStaffUser } from "@/lib/staff/notify-staff";
+import { notifyAdmins } from "@/lib/finance/staff-alerts";
 
 /**
  * Funkcja submitReviewAction obsługuje proces wystawiania opinii przez użytkownika dla zakończonej wizyty (rezerwacji).
@@ -82,7 +84,7 @@ export async function submitReviewAction({
             return { success: false, error: "Wizyta została już oceniona." };
         }
 
-        await prisma.review.create({
+        const review = await prisma.review.create({
             data: {
                 reservationId: reservation.id,
                 userId: authUser.id,
@@ -90,7 +92,17 @@ export async function submitReviewAction({
                 rating,
                 comment: comment?.trim() || null,
             },
+            select: { comment: true, user: { select: { fullName: true } }, barber: { select: { name: true, userId: true } } },
         });
+        const quote = review.comment ? `„${review.comment.length > 160 ? `${review.comment.slice(0, 160)}…` : review.comment}”` : "Bez komentarza.";
+        if (review.barber.userId) {
+            await notifyStaffUser({ userId: review.barber.userId, category: "REVIEWS", title: `Nowa opinia: ${rating}/5`, message: quote, linkUrl: "/staff" });
+        }
+        await notifyAdmins(prisma, {
+            title: `Nowa opinia: ${rating}/5`,
+            message: `${review.user.fullName} o wizycie u ${review.barber.name}. ${quote}`,
+            linkUrl: "/admin/cms",
+        }).catch((err: unknown) => console.error("[Opinie] Powiadomienie administratorów:", err));
 
         revalidatePath("/profile");
         revalidatePath("/profile/appointments");

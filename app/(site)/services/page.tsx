@@ -4,6 +4,8 @@ import Newsletter from "@/app/components/newsletter";
 import ServicesView, { ServiceItem } from "./services-view";
 import { calculateServicePrice, getActiveServicePromotions } from "@/lib/promotions";
 import { getPublicSalonProfile } from "@/lib/settings/public-settings";
+import { getSubscriptionBenefitBalance } from "@/lib/membership/subscription-benefits";
+import { vipCoverageForService } from "@/lib/membership/vip-benefit";
 
 export const metadata = { title: "Cennik", description: "Ceny i czas trwania strzyżenia, brody, golenia i pakietów." };
 
@@ -11,14 +13,14 @@ export const metadata = { title: "Cennik", description: "Ceny i czas trwania str
 export const revalidate = 3600;
 
 /**
- * Cennik usług: pobiera usługi i telefon salonu i przekazuje je do ServicesView.
+ * Cennik usług: pobiera usługi, telefon salonu i saldo pakietu VIP zalogowanego klienta i przekazuje je do ServicesView.
  */
 export default async function ServicesPage() {
     const supabase = await createClient();
     const { data: { user: authUser } } = await supabase.auth.getUser();
     const isLoggedIn = Boolean(authUser);
 
-    const [rawServices, activePromos, salon] = await Promise.all([
+    const [rawServices, activePromos, salon, balance] = await Promise.all([
         prisma.service.findMany({
             where: { isActive: true },
             orderBy: [
@@ -28,7 +30,18 @@ export default async function ServicesPage() {
         }),
         getActiveServicePromotions(),
         getPublicSalonProfile().catch(() => null),
+        authUser ? getSubscriptionBenefitBalance(authUser.id).catch(() => null) : Promise.resolve(null),
     ]);
+    const vip =
+        balance?.hasActiveSubscription && balance.planName && balance.expiresAt
+            ? {
+                  planName: balance.planName,
+                  fullRemaining: balance.fullServicesRemaining,
+                  refreshRemaining: balance.refreshServicesRemaining,
+                  refreshTotal: balance.refreshServicesTotal,
+                  until: balance.expiresAt.toISOString(),
+              }
+            : null;
 
     const services: ServiceItem[] = rawServices.map((service) => {
         const basePrice = Number(service.price);
@@ -49,6 +62,9 @@ export default async function ServicesPage() {
             duration: service.duration,
             imageUrl: service.imageUrl,
             onlineBookable: service.isOnlineBookable,
+            vipBenefit: vip && balance
+                ? vipCoverageForService(service, { fullServicesRemaining: balance.fullServicesRemaining, refreshServicesRemaining: balance.refreshServicesRemaining })
+                : null,
         };
     });
 
@@ -71,7 +87,7 @@ export default async function ServicesPage() {
                     </div>
                 </header>
 
-                <ServicesView services={services} isLoggedIn={isLoggedIn} salonPhone={salon?.phone ?? null} />
+                <ServicesView services={services} isLoggedIn={isLoggedIn} salonPhone={salon?.phone ?? null} vip={vip} />
             </div>
 
             <Newsletter />

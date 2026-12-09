@@ -100,7 +100,7 @@ const CLIP_3 = [
 ];
 
 /**
- * Miniatura usługi — jedno zdjęcie albo kolaż pakietu (cięcie po przekątnej).
+ * Miniatura usługi – jedno zdjęcie albo kolaż pakietu (cięcie po przekątnej).
  * Wspólna dla strony, profilu klienta i panelu.
  */
 export function ServiceThumbnail({ services, catalog, size = "md", className, alt }: ServiceThumbnailProps) {

@@ -13,7 +13,7 @@ export function CopyCodeButton({ code, label = false }: { code: string; label?: 
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1500);
         } catch {
-            notify.error("Nie udało się skopiować — zaznacz kod ręcznie.");
+            notify.error("Nie udało się skopiować – zaznacz kod ręcznie.");
         }
     };
     return (

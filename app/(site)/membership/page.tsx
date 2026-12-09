@@ -5,6 +5,7 @@ import Newsletter from '@/app/components/newsletter';
 import Image from 'next/image';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { getPopularPlanId } from '@/lib/membership/popular-plan-data';
 import MembershipPlans from './MembershipPlans';
 import { blocksNewCheckout, getCurrentVipMembership, vipStatusText } from "@/lib/membership/current";
 import Link from "next/link";
@@ -25,13 +26,14 @@ export default async function MembershipPage() {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
-    const [plans, promos, membership] = await Promise.all([
+    const [plans, promos, membership, popularPlanId] = await Promise.all([
         prisma.membershipPlan.findMany({
             where: { isActive: true },
             orderBy: { price: 'asc' }
         }),
         getActiveMembershipPromos(),
         user ? getCurrentVipMembership(user.id) : Promise.resolve(null),
+        getPopularPlanId().catch(() => null),
     ]);
 
     const current = membership
@@ -86,7 +88,7 @@ export default async function MembershipPage() {
                         name: p.name,
                         price: p.price,
                         interval: p.interval,
-                        isPopular: p.isPopular,
+                        isPopular: p.id === popularPlanId,
                         features: p.features,
                         checkoutAvailable: Boolean(p.stripePriceId),
                         promo: (() => {

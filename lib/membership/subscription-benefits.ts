@@ -112,7 +112,7 @@ export async function revertSubscriptionUsage(reservationId: string): Promise<bo
                 action: "VIP_BENEFIT_REVERTED",
                 entity: "Reservation",
                 entityId: reservationId,
-                reason: "Odwołanie wizyty — przywrócono limit darmowej wizyty w pakiecie VIP",
+                reason: "Odwołanie wizyty – przywrócono limit darmowej wizyty w pakiecie VIP",
             });
         }
 

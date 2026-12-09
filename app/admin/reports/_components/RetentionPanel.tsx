@@ -2,7 +2,7 @@
 
 import type { RetentionReportRow } from "../actions";
 
-const fmt = (v: number | null) => (v === null ? "—" : `${v.toFixed(1).replace(".", ",")}%`);
+const fmt = (v: number | null) => (v === null ? "–" : `${v.toFixed(1).replace(".", ",")}%`);
 
 /** Retencja per barber: rebook, powrót w ciągu 6 tyg., nieobecności. */
 export function RetentionPanel({ rows }: { rows: RetentionReportRow[] }) {

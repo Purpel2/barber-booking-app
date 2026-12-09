@@ -57,7 +57,7 @@ async function createPlanCoupon(args: { promotionId: string; promoName: string; 
     const price = await stripe.prices.retrieve(args.plan.stripePriceId);
     const product = typeof price.product === "string" ? price.product : price.product.id;
     const coupon = await stripe.coupons.create({
-        name: `${args.promoName} — ${args.plan.name}`.slice(0, 40),
+        name: `${args.promoName} – ${args.plan.name}`.slice(0, 40),
         duration: "once",
         amount_off: couponAmountOff(args.plan.price, args),
         currency: "pln",
@@ -142,7 +142,7 @@ export async function createMembershipPromotionAction(input: MembershipPromotion
     if (plans.length !== input.plans.length) return { error: "Wybrany plan nie jest już dostępny." };
     for (const it of input.plans) {
         const plan = plans.find((p) => p.id === it.planId)!;
-        if (!plan.stripePriceId) return { error: `Plan „${plan.name}” nie ma ceny w Stripe — uzupełnij ją w Klubie VIP.` };
+        if (!plan.stripePriceId) return { error: `Plan „${plan.name}” nie ma ceny w Stripe – uzupełnij ją w Klubie VIP.` };
         const err = validatePlanDiscount(plan.name, plan.price, { discountType: it.discountType, discountValue: Number(it.discountValue) });
         if (err) return { error: err };
     }
@@ -185,7 +185,7 @@ export async function toggleMembershipPromotionAction(id: string): Promise<{ err
             prisma.promotion.update({ where: { id }, data: { isActive: false } }),
         ]);
     } else {
-        if (p.endDate.getTime() < Date.now()) return { error: "Promocja już się zakończyła — utwórz nową." };
+        if (p.endDate.getTime() < Date.now()) return { error: "Promocja już się zakończyła – utwórz nową." };
         try {
             await attachCoupons(id, p.name, p.endDate);
             await prisma.promotion.update({ where: { id }, data: { isActive: true } });

@@ -37,7 +37,7 @@ export function notificationHref(n: Pick<InboxNotification, "linkUrl">): string 
 }
 
 /**
- * Wiersz skrzynki: nieprzeczytane — złoty pasek z lewej i pogrubiony tytuł; typ powiadomienia oznacza ikona.
+ * Wiersz skrzynki: nieprzeczytane – złoty pasek z lewej i pogrubiony tytuł; typ powiadomienia oznacza ikona.
  * `compact` = lista pod dzwonkiem (bez akcji usuwania).
  */
 export function NotificationRow({

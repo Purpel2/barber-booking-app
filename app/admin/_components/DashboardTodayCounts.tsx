@@ -8,7 +8,7 @@ interface DashboardTodayCountsProps {
     occupancyPercent: number;
 }
 
-/** Liczniki dnia — wyłącznie stan "dziś", niezależnie od przełącznika okresu KPI. */
+/** Liczniki dnia – wyłącznie stan "dziś", niezależnie od przełącznika okresu KPI. */
 export function DashboardTodayCounts({ counts, occupancyPercent }: DashboardTodayCountsProps) {
     const tiles = [
         { label: "Wizyty dziś", value: counts.appointments, icon: CalendarCheck, tone: "text-on-surface" },

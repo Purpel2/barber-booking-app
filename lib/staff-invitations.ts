@@ -81,7 +81,7 @@ export async function createStaffInvitation({
 }
 
 /**
- * Konsumuje zaproszenie przy rejestracji. Wymaga tokenu z linku — sam adres e-mail nie wystarcza
+ * Konsumuje zaproszenie przy rejestracji. Wymaga tokenu z linku – sam adres e-mail nie wystarcza
  * (inaczej każdy rejestrujący się na zaproszony adres dostawałby rolę bez linku).
  */
 export async function consumeStaffInvitation(

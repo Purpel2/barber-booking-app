@@ -18,7 +18,7 @@ type MockBarber = {
     schedules?: { dayOfWeek: number; startMinute: number; endMinute: number; isWorking: boolean }[];
 };
 
-/** Grafik dnia z zamockowanego barbera — ta sama reguła (resolveDailySchedule) co w produkcji, bez ograniczeń godzin otwarcia. */
+/** Grafik dnia z zamockowanego barbera – ta sama reguła (resolveDailySchedule) co w produkcji, bez ograniczeń godzin otwarcia. */
 async function dailyFromMockedBarber(barberId: string, dateStr: string) {
     const b = (await prisma.barber.findUnique({ where: { id: barberId } })) as unknown as MockBarber | null;
     const dow = isoDayOfWeekFromKey(dateStr);
@@ -607,7 +607,7 @@ describe("Wizyty walk-in, telefoniczne i gości bez konta", () => {
             });
         });
 
-        it("po zamknięciu salonu — twarda granica mimo potwierdzenia", async () => {
+        it("po zamknięciu salonu – twarda granica mimo potwierdzenia", async () => {
             arrange(1085);
             const res = await createManualAppointment({ ...input, extendShiftToFit: true });
             expect(res.error).toContain("po zamknięciu salonu");
@@ -659,7 +659,7 @@ describe("Wizyty walk-in, telefoniczne i gości bez konta", () => {
             expect(data.internalNotes).toBe("Kod rabatowy LATO2027: −20.00 zł");
         });
 
-        it("limit na klienta wyczerpany — bez zapisu wizyty, kod błędu dla formularza", async () => {
+        it("limit na klienta wyczerpany – bez zapisu wizyty, kod błędu dla formularza", async () => {
             arrange();
             vi.mocked(prisma.discountCodeRedemption.count).mockResolvedValueOnce(1).mockResolvedValueOnce(1);
             const res = await createManualAppointment(input);

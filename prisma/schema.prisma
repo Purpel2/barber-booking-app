@@ -71,9 +71,9 @@ model User {
   staffSettings     Json?
   /// Ostatnia wysłana prośba o opinię Google; kolejna najwcześniej po 180 dniach
   lastReviewPromptAt DateTime?
-  /// Zgody marketingowe (RODO / Prawo telekomunikacyjne) — domyślnie brak zgody
+  /// Zgody marketingowe (RODO / Prawo telekomunikacyjne) – domyślnie brak zgody
   marketingEmailConsent Boolean   @default(false)
-  /// Osobna zgoda: prośba o opinię po wizycie (oferty i nowości — marketingEmailConsent)
+  /// Osobna zgoda: prośba o opinię po wizycie (oferty i nowości – marketingEmailConsent)
   reviewEmailConsent    Boolean   @default(false)
   marketingConsentAt    DateTime?
   /// Skąd zgoda: REGISTER, PROFILE, SALON (ustna/pisemna w salonie), IMPORT
@@ -173,7 +173,7 @@ model Barber {
   userId                  String?                   @unique
   user                    User?                     @relation("UserToBarber", fields: [userId], references: [id], onDelete: SetNull)
   name                    String
-  /// Czytelny identyfikator w publicznych linkach (/portfolio?barber=adam). Stały — nie zmienia się przy zmianie imienia.
+  /// Czytelny identyfikator w publicznych linkach (/portfolio?barber=adam). Stały – nie zmienia się przy zmianie imienia.
   slug                    String                    @unique
   isActive                Boolean                   @default(true)
   /// Data archiwizacji: profil ukryty w panelu i na stronie, historia wizyt i transakcji zostaje
@@ -256,7 +256,7 @@ model Service {
   isActive    Boolean         @default(true)
   /// false = usługa w ofercie, ale rezerwowana wyłącznie telefonicznie/przez recepcję (niewidoczna w rezerwacji online)
   isOnlineBookable Boolean    @default(true)
-  /// Usługa dodatkowa (np. broda, mycie głowy) — rezerwowana tylko razem z jedną z usług głównych z `addonFor`
+  /// Usługa dodatkowa (np. broda, mycie głowy) – rezerwowana tylko razem z jedną z usług głównych z `addonFor`
   isAddon     Boolean         @default(false)
   /// Pakiet VIP: usługa rozliczana z puli „odświeżeń” (np. „Szybkie odświeżenie”), nie z pełnych wizyt
   isVipRefresh Boolean        @default(false)
@@ -367,7 +367,7 @@ model BarberDayOverride {
   startMinute Int
   endMinute   Int
   isWorking   Boolean  @default(true)
-  /// Przerwy tego dnia [{startMinute,endMinute,name}] — kopia z szablonu w chwili zapisu. NULL = przerwy z grafiku stałego
+  /// Przerwy tego dnia [{startMinute,endMinute,name}] – kopia z szablonu w chwili zapisu. NULL = przerwy z grafiku stałego
   breaks      Json?
   /// Szablon zmiany, z którego powstał dzień (etykieta w grafiku miesiąca); godziny i przerwy są kopią
   templateId  String?
@@ -380,7 +380,7 @@ model BarberDayOverride {
 }
 
 /// Propozycja zmiany terminu / zwrotu wysłana klientowi po zmianie grafiku (link z tokenem).
-/// Ważna tylko, dopóki wizyta ma ten sam termin i barbera co w chwili wysłania — zmiana przez recepcję ją unieważnia.
+/// Ważna tylko, dopóki wizyta ma ten sam termin i barbera co w chwili wysłania – zmiana przez recepcję ją unieważnia.
 model ReservationChangeOffer {
   id                String      @id @default(cuid())
   reservationId     String
@@ -457,7 +457,7 @@ model Reservation {
   services           ReservationService[]
   review             Review?
   transaction        Transaction?
-  /// Jedna korzyść VIP na wizytę (unikalność w bazie — nie da się rozliczyć tej samej wizyty dwa razy)
+  /// Jedna korzyść VIP na wizytę (unikalność w bazie – nie da się rozliczyć tej samej wizyty dwa razy)
   subscriptionUsage  SubscriptionUsage?
   changeOffers       ReservationChangeOffer[]
   discountRedemption DiscountCodeRedemption?
@@ -473,7 +473,7 @@ model ReservationService {
   reservationId  String
   serviceId      String
   priceAtBooking Decimal @db.Decimal(10, 2)
-  /// Cena przed promocją (stawka barbera) — podstawa do liczenia ROI promocji
+  /// Cena przed promocją (stawka barbera) – podstawa do liczenia ROI promocji
   listPrice      Decimal? @db.Decimal(10, 2)
   /// Kwota rabatu z promocji (listPrice - priceAtBooking przed korzyściami VIP)
   discountAmount Decimal  @default(0) @db.Decimal(10, 2)
@@ -533,7 +533,7 @@ model MembershipPlan {
   isPopular              Boolean                  @default(false)
   /// false = zarchiwizowany (niewidoczny w sprzedaży); usuwanie planu z subskrybentami zablokowane
   isActive               Boolean                  @default(true)
-  /// Cena cykliczna w Stripe (price_…) — bez niej plan nie może być sprzedany online
+  /// Cena cykliczna w Stripe (price_…) – bez niej plan nie może być sprzedany online
   stripePriceId          String?
   createdAt              DateTime                 @default(now())
   updatedAt              DateTime                 @updatedAt
@@ -549,7 +549,7 @@ model UserSubscription {
   status        String   @default("ACTIVE")
   paymentMethod String   @default("ONLINE")
   expiresAt     DateTime
-  /// Stripe Billing — źródło prawdy o płatności
+  /// Stripe Billing – źródło prawdy o płatności
   stripeSubscriptionId String?  @unique
   stripeCustomerId     String?
   /// Status w Stripe: active, past_due, unpaid, canceled, incomplete, paused…
@@ -557,12 +557,14 @@ model UserSubscription {
   /// Hostowana faktura Stripe ostatniej opłaconej płatności (invoice.paid)
   lastInvoiceUrl       String?
   lastInvoiceAt        DateTime?
-  /// Początek bieżącego okresu rozliczeniowego — limity wizyt liczone od tej daty
+  /// Początek bieżącego okresu rozliczeniowego – limity wizyt liczone od tej daty
   currentPeriodStart   DateTime?
   cancelAtPeriodEnd    Boolean  @default(false)
   pausedAt             DateTime?
   /// Jednorazowe darmowe wizyty dodane przez salon w bieżącym okresie (zerowane przy odnowieniu)
   bonusVisits          Int      @default(0)
+  /// Pakiet zaplanowany od następnego okresu (zmiana pakietu bez dopłat)
+  pendingPlanId        String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -716,7 +718,7 @@ model PromotionItem {
   @@index([serviceId])
 }
 
-/// Źródło rabatu na pozycji sprzedaży — promocja albo rabat VIP (nie sumują się: wygrywa korzystniejszy)
+/// Źródło rabatu na pozycji sprzedaży – promocja albo rabat VIP (nie sumują się: wygrywa korzystniejszy)
 enum SaleDiscountSource {
   PROMOTION
   VIP
@@ -790,7 +792,9 @@ model SalonSettings {
   noShowExpirationDays   Int     @default(60)
   autoUnblockOnClear     Boolean @default(true)
   vipDiscountEnabled     Boolean @default(true)
-  /// Opłata za nieobecność (zł, 0 = brak) — pokazywana przy rezerwacji i w powiadomieniu o nieobecności
+  /// Etykieta „Najczęściej wybierany” od tylu aktywnych subskrypcji pakietu (NULL = wyłączona)
+  vipPopularMinSubscribers Int?
+  /// Opłata za nieobecność (zł, 0 = brak) – pokazywana przy rezerwacji i w powiadomieniu o nieobecności
   noShowFeeAmount        Decimal @default(0) @db.Decimal(10, 2)
   /// Opłata za odwołanie po terminie bezpłatnego odwołania (zł, 0 = brak)
   lateCancelFeeAmount    Decimal @default(0) @db.Decimal(10, 2)
@@ -822,9 +826,9 @@ model SalonOpeningHour {
 
 model ContactInquiry {
   id        String   @id @default(cuid())
-  /// Numer zgłoszenia dla ludzi (#0042) — widoczny u klienta, w skrzynce salonu i w e-mailach
+  /// Numer zgłoszenia dla ludzi (#0042) – widoczny u klienta, w skrzynce salonu i w e-mailach
   number    Int      @unique @default(autoincrement())
-  /// Konto klienta (zalogowany nadawca albo dopasowanie po e-mailu) — zgłoszenie widoczne w „Wiadomości → Moje zgłoszenia”
+  /// Konto klienta (zalogowany nadawca albo dopasowanie po e-mailu) – zgłoszenie widoczne w „Wiadomości → Moje zgłoszenia”
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   name      String
@@ -841,7 +845,7 @@ model ContactInquiry {
   closedAt    DateTime?
   /// CLIENT | SALON
   closedBy    String?
-  /// Ostatnie otwarcie wątku przez klienta — nieprzeczytane odpowiedzi salonu
+  /// Ostatnie otwarcie wątku przez klienta – nieprzeczytane odpowiedzi salonu
   clientLastReadAt DateTime?
   messages  InquiryMessage[]
   createdAt DateTime @default(now())
@@ -1138,7 +1142,7 @@ model TimeOffRequest {
 }
 
 /// Historia ostrzeżeń po usunięciu konta (prawnie uzasadniony interes: ochrona przed obchodzeniem
-/// blokady no-show). Tylko pseudonim numeru telefonu (HMAC-SHA256 z ABUSE_LEDGER_SECRET) i liczniki — bez danych osobowych
+/// blokady no-show). Tylko pseudonim numeru telefonu (HMAC-SHA256 z ABUSE_LEDGER_SECRET) i liczniki – bez danych osobowych
 /// w postaci jawnej. Wpis wygasa (`expiresAt`) i jest kasowany przez cron; przy nowym koncie z tym numerem liczniki wracają.
 model AbuseLedger {
   phoneHash       String    @id
@@ -1153,8 +1157,8 @@ model AbuseLedger {
   @@index([expiresAt])
 }
 
-/// Kody rabatowe w rezerwacji online. GENERAL — dla każdego (limit użyć łącznie),
-/// PERSONAL — tylko dla przypisanego klienta (np. rocznica konta, rekompensata).
+/// Kody rabatowe w rezerwacji online. GENERAL – dla każdego (limit użyć łącznie),
+/// PERSONAL – tylko dla przypisanego klienta (np. rocznica konta, rekompensata).
 enum DiscountCodeKind {
   GENERAL
   PERSONAL

@@ -126,7 +126,7 @@ export function ChairActivePane({ appointment, details, canOperate, isToday, isP
                             )}
                         </dl>
                     ) : (
-                        <p className="text-sm text-on-surface-variant">Brak zapisanej formuły{canOperate ? " — zapisz ją po pierwszym strzyżeniu." : "."}</p>
+                        <p className="text-sm text-on-surface-variant">Brak zapisanej formuły{canOperate ? " – zapisz ją po pierwszym strzyżeniu." : "."}</p>
                     )}
                     {details?.client.technicalNotes && (
                         <p className={`${CARD} p-4 text-sm whitespace-pre-line`}>

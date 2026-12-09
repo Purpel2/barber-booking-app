@@ -62,7 +62,7 @@ const nextMonthKey = () => {
 
 /**
  * „Grafik miesiąca”: barberzy × dni. Narzędzie (szablon zmiany / wolne / grafik stały / własne godziny) „maluje”
- * komórki kliknięciem lub przeciągnięciem; nagłówek dnia — wszyscy barberzy, nazwisko — cały miesiąc barbera.
+ * komórki kliknięciem lub przeciągnięciem; nagłówek dnia – wszyscy barberzy, nazwisko – cały miesiąc barbera.
  * Szkic w przeglądarce (localStorage) do czasu „Zapisz grafik”; zapis tylko odstępstw od grafiku stałego.
  */
 export function MonthPlanner() {
@@ -349,7 +349,7 @@ export function MonthPlanner() {
 
             <div className="rounded-2xl border border-surface-container-high bg-surface-container p-3 space-y-2">
                 <p className="text-xs text-on-surface-variant">
-                    Wybierz zmianę i kliknij (lub przeciągnij) po dniach. Nagłówek dnia — wszyscy barberzy, imię — cały miesiąc barbera.
+                    Wybierz zmianę i kliknij (lub przeciągnij) po dniach. Nagłówek dnia – wszyscy barberzy, imię – cały miesiąc barbera.
                 </p>
                 <div role="radiogroup" aria-label="Narzędzie" className="flex flex-wrap items-center gap-2">
                     {data?.templates.map((t) => (
@@ -379,7 +379,7 @@ export function MonthPlanner() {
 
             {staleDraft && (
                 <p role="status" className="rounded-xl border border-warning-border bg-warning-bg p-3 text-xs text-warning-fg">
-                    Masz szkic z wcześniejszej sesji, a grafik w bazie zmienił się od tego czasu. Zmiany ze szkicu zostaną nałożone na aktualny grafik — sprawdź je przed zapisem.
+                    Masz szkic z wcześniejszej sesji, a grafik w bazie zmienił się od tego czasu. Zmiany ze szkicu zostaną nałożone na aktualny grafik – sprawdź je przed zapisem.
                 </p>
             )}
 
@@ -468,12 +468,12 @@ export function MonthPlanner() {
                     </div>
 
                     <p className="text-xs text-on-surface-variant flex flex-wrap gap-x-4 gap-y-1">
-                        <span>Szary tekst — grafik stały (bez wyjątku)</span>
-                        <span>U — urlop</span>
-                        <span>– — wolne</span>
+                        <span>Szary tekst – grafik stały (bez wyjątku)</span>
+                        <span>U – urlop</span>
+                        <span>– – wolne</span>
                         <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden /> niezapisane</span>
                         <span className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden /> przycięte do godzin salonu</span>
-                        <span>liczba w rogu — wizyty</span>
+                        <span>liczba w rogu – wizyty</span>
                     </p>
                 </>
             )}

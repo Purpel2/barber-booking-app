@@ -53,3 +53,20 @@ export async function notifyStaffUser(notice: StaffNotice): Promise<{ inApp: boo
     }
     return out;
 }
+
+/**
+ * Informacja dla barbera o zmianie w jego grafiku (kategoria „Grafik i urlopy”). Pomija zmiany wprowadzone przez niego samego.
+ * @param barberId - Barber, którego grafik się zmienił.
+ * @param actorUserId - Kto wprowadził zmianę.
+ * @param title - Tytuł powiadomienia.
+ * @param message - Treść powiadomienia.
+ */
+export async function notifyBarberScheduleChange(barberId: string, actorUserId: string, title: string, message: string): Promise<void> {
+    try {
+        const barber = await prisma.barber.findUnique({ where: { id: barberId }, select: { userId: true } });
+        if (!barber?.userId || barber.userId === actorUserId) return;
+        await notifyStaffUser({ userId: barber.userId, category: "SCHEDULE", title, message, linkUrl: "/staff/schedule" });
+    } catch (err: unknown) {
+        console.error("[Grafik] Powiadomienie barbera nieudane:", err);
+    }
+}

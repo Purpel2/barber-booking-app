@@ -31,7 +31,7 @@ export async function issueStripeRefund(params: {
                 }
             }
         }
-        if (paymentIntentId) console.warn(`[refund] Transakcja ${transactionId} bez stripePaymentIntentId — użyto starszego zapisu w notatce.`);
+        if (paymentIntentId) console.warn(`[refund] Transakcja ${transactionId} bez stripePaymentIntentId – użyto starszego zapisu w notatce.`);
     }
 
     if (!paymentIntentId) {

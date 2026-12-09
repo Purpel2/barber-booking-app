@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
 import { prisma } from "@/lib/prisma";
+import { getPopularPlanId } from "@/lib/membership/popular-plan-data";
 import { redirect } from "next/navigation";
 import BillingClient, {
     BillingDocument,
@@ -26,7 +27,7 @@ export default async function SubscriptionBillingPage() {
         redirect("/login?redirect=/profile/billing");
     }
 
-    const [dbUser, activeSubscription, rawPlans, transactions, invoiced] = await Promise.all([
+    const [dbUser, activeSubscription, rawPlans, transactions, invoiced, popularPlanId] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: { id: true, fullName: true, email: true, createdAt: true, stripeCustomerId: true },
@@ -56,6 +57,7 @@ export default async function SubscriptionBillingPage() {
             take: 6,
             select: { id: true, lastInvoiceUrl: true, lastInvoiceAt: true, plan: { select: { name: true, price: true } } },
         }),
+        getPopularPlanId().catch(() => null),
     ]);
 
     const documents: BillingDocument[] = [
@@ -87,8 +89,12 @@ export default async function SubscriptionBillingPage() {
         price: p.price,
         interval: p.interval,
         features: p.features,
-        isPopular: p.isPopular,
+        isPopular: p.id === popularPlanId,
     }));
+
+    const pendingPlan = activeSubscription?.pendingPlanId
+        ? await prisma.membershipPlan.findUnique({ where: { id: activeSubscription.pendingPlanId }, select: { id: true, name: true, price: true } })
+        : null;
 
     const formattedActiveSub: BillingSubscription | null = activeSubscription
         ? {
@@ -104,8 +110,9 @@ export default async function SubscriptionBillingPage() {
                 price: activeSubscription.plan.price,
                 interval: activeSubscription.plan.interval,
                 features: activeSubscription.plan.features,
-                isPopular: activeSubscription.plan.isPopular,
+                isPopular: activeSubscription.plan.id === popularPlanId,
             },
+            pendingPlan: pendingPlan ? { id: pendingPlan.id, name: pendingPlan.name, price: Number(pendingPlan.price) } : null,
         }
         : null;
 

@@ -19,7 +19,7 @@ const pkg = (): ClientGdprDataPackage => ({
 });
 
 describe("Eksport RODO: wydruk HTML bez wstrzykiwania kodu", () => {
-    it("escapuje wszystkie dane z bazy — żaden znacznik z danych klienta nie trafia do HTML", () => {
+    it("escapuje wszystkie dane z bazy – żaden znacznik z danych klienta nie trafia do HTML", () => {
         const html = generatePrintableGdprHtml(pkg());
         expect(html).not.toContain("<img src=x");
         expect(html).not.toContain('onerror="alert');

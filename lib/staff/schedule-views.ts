@@ -56,7 +56,7 @@ export function buildMonthGrid(dayKey: string): (string | null)[][] {
     return weeks;
 }
 
-/** Dzielenie listy na porcje — miesiąc wczytujemy tygodniami, nie 31 równoległymi zapytaniami. */
+/** Dzielenie listy na porcje – miesiąc wczytujemy tygodniami, nie 31 równoległymi zapytaniami. */
 export function chunk<T>(items: readonly T[], size: number): T[][] {
     const out: T[][] = [];
     for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));

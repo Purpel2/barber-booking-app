@@ -31,14 +31,45 @@ export function subscriptionPeriod(sub: Stripe.Subscription): { start: Date; end
 }
 
 /**
+ * Pakiet, do którego klient ma prawo w danym okresie. Zmiana pakietu zapisuje w metadanych Stripe
+ * `pendingPlanId` i `pendingPlanFrom` (koniec okresu w sekundach); od tego okresu obowiązuje nowy pakiet.
+ * @param metadata - Metadane subskrypcji Stripe.
+ * @param periodStartSec - Początek bieżącego okresu (sekundy).
+ */
+export function resolveEntitledPlan(
+    metadata: Record<string, string> | null | undefined,
+    periodStartSec: number
+): { planId: string | null; pendingPlanId: string | null; promoted: boolean } {
+    const planId = metadata?.planId || null;
+    const pendingPlanId = metadata?.pendingPlanId || null;
+    const pendingFrom = Number(metadata?.pendingPlanFrom) || 0;
+    if (!pendingPlanId || !pendingFrom) return { planId, pendingPlanId: null, promoted: false };
+    if (periodStartSec >= pendingFrom - 60) return { planId: pendingPlanId, pendingPlanId: null, promoted: true };
+    return { planId, pendingPlanId, promoted: false };
+}
+
+/** Po wejściu zaplanowanego pakietu w życie porządkuje metadane w Stripe; błąd nie przerywa synchronizacji. */
+async function finalizePendingPlanInStripe(subscriptionId: string, planId: string): Promise<void> {
+    if (!process.env.STRIPE_SECRET_KEY) return;
+    try {
+        const { stripe } = await import("@/lib/stripe");
+        await stripe.subscriptions.update(subscriptionId, { metadata: { planId, pendingPlanId: "", pendingPlanFrom: "" } });
+    } catch (err: unknown) {
+        console.error(`[Billing] Nie udało się zaktualizować metadanych subskrypcji ${subscriptionId}:`, err);
+    }
+}
+
+/**
  * Upsert lokalnej subskrypcji ze stanu Stripe. `userId`/`planId` z metadanych (ustawiane przy Checkout).
  * Nowy okres rozliczeniowy zeruje bonusowe wizyty.
  */
 export async function syncSubscriptionFromStripe(sub: Stripe.Subscription): Promise<{ id: string } | null> {
     const userId = sub.metadata?.userId;
     const priceId = sub.items?.data?.[0]?.price?.id;
-    const plan = sub.metadata?.planId
-        ? await prisma.membershipPlan.findUnique({ where: { id: sub.metadata.planId }, select: { id: true } })
+    const { start, end } = subscriptionPeriod(sub);
+    const entitled = resolveEntitledPlan(sub.metadata, Math.floor(start.getTime() / 1000));
+    const plan = entitled.planId
+        ? await prisma.membershipPlan.findUnique({ where: { id: entitled.planId }, select: { id: true } })
         : priceId
         ? await prisma.membershipPlan.findFirst({ where: { stripePriceId: priceId }, select: { id: true } })
         : null;
@@ -48,11 +79,10 @@ export async function syncSubscriptionFromStripe(sub: Stripe.Subscription): Prom
         select: { id: true, currentPeriodStart: true },
     });
     if (!existing && (!userId || !plan)) {
-        console.error(`[Billing] Subskrypcja ${sub.id} bez userId/planId w metadanych — pominięto.`);
+        console.error(`[Billing] Subskrypcja ${sub.id} bez userId/planId w metadanych – pominięto.`);
         return null;
     }
 
-    const { start, end } = subscriptionPeriod(sub);
     const isPaused = Boolean(sub.pause_collection);
     const newPeriod = !existing?.currentPeriodStart || existing.currentPeriodStart.getTime() !== start.getTime();
     const data = {
@@ -64,8 +94,10 @@ export async function syncSubscriptionFromStripe(sub: Stripe.Subscription): Prom
         cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
         pausedAt: isPaused ? new Date() : null,
         ...(plan ? { planId: plan.id } : {}),
+        pendingPlanId: entitled.pendingPlanId,
         ...(newPeriod ? { bonusVisits: 0 } : {}),
     };
+    if (entitled.promoted && plan) await finalizePendingPlanInStripe(sub.id, plan.id);
 
     if (existing) {
         await prisma.userSubscription.update({ where: { id: existing.id }, data });
@@ -83,6 +115,8 @@ export async function syncSubscriptionFromStripe(sub: Stripe.Subscription): Prom
         data: { ...data, userId: userId!, planId: plan!.id, paymentMethod: "ONLINE", stripeSubscriptionId: sub.id },
         select: { id: true },
     });
+    const { notifyVipWelcome } = await import("@/lib/membership/vip-notifications");
+    await notifyVipWelcome(created.id);
     return created;
 }
 

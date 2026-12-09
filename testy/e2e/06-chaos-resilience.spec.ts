@@ -127,7 +127,7 @@ test.describe("Chaos: stanowisko barbera", () => {
         await expect(edit).toBeVisible({ timeout: 15_000 });
         await edit.click();
         const dialog = page.getByRole("dialog", { name: "Formuła strzyżenia" });
-        const sides = dialog.getByLabel(/boki i kark — własny opis/i);
+        const sides = dialog.getByLabel(/boki i kark – własny opis/i);
         await sides.fill("x".repeat(400));
         expect((await sides.inputValue()).length).toBeLessThanOrEqual(120);
         for (const v of NASTY.slice(2, 6)) {

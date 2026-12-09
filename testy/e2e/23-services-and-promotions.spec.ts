@@ -1,7 +1,7 @@
 import { test, expect, visit, useRole, expectNoHorizontalScroll } from "./support/fixtures";
 import { ALLOW_MUTATIONS, SKIP_NO_MUTATIONS } from "./support/env";
 
-test.describe("Usługi i promocje — Administrator", () => {
+test.describe("Usługi i promocje – Administrator", () => {
     useRole("admin");
 
     test("kreator cen promocyjnych liczy cenę i blokuje cenę nie niższą od bazowej", async ({ page }) => {

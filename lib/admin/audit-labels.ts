@@ -42,6 +42,7 @@ const ACTION_LABELS: Record<string, string> = {
     MEMBERSHIP_PLAN_CREATED: "Dodano pakiet Klubu VIP",
     MEMBERSHIP_PLAN_DELETED: "Usunięto pakiet Klubu VIP",
     MEMBERSHIP_PLAN_UPDATED: "Zmieniono pakiet Klubu VIP",
+    VIP_POPULAR_BADGE_UPDATED: "Zmieniono etykietę „Najczęściej wybierany”",
     NO_SHOW_BATCH_EXPIRED: "Wygaszono przedawnione ostrzeżenia (automatycznie)",
     NO_SHOW_STRIKE_ADDED: "Dodano ostrzeżenie ręcznie",
     NO_SHOW_STRIKE_REMOVED: "Usunięto ostrzeżenie ręcznie",

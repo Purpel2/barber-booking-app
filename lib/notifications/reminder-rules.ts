@@ -34,12 +34,12 @@ export async function loadReminderRules(): Promise<AutomatedReminderRules> {
             sendInAppAlerts: row.sendInAppAlerts,
         };
     } catch (err) {
-        console.error("[reminder-rules] Odczyt ReminderRuleSet nieudany — używam wartości domyślnych:", err);
+        console.error("[reminder-rules] Odczyt ReminderRuleSet nieudany – używam wartości domyślnych:", err);
         return DEFAULT_REMINDER_RULES;
     }
 }
 
-/** Walidacja zakresów — zwraca komunikat błędu albo null. */
+/** Walidacja zakresów – zwraca komunikat błędu albo null. */
 export function validateReminderRules(r: AutomatedReminderRules): string | null {
     const ints: [keyof AutomatedReminderRules, number, number][] = [
         ["reminderHoursBefore", 1, 168],

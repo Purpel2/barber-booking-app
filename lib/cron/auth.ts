@@ -7,7 +7,7 @@ import { timingSafeEqual } from "node:crypto";
 export function isAuthorizedCronRequest(headers: Headers, env: Record<string, string | undefined> = process.env): boolean {
     const secret = env.CRON_SECRET?.trim();
     if (!secret) {
-        console.error("[cron] CRON_SECRET nie jest ustawiony — żądanie odrzucone.");
+        console.error("[cron] CRON_SECRET nie jest ustawiony – żądanie odrzucone.");
         return false;
     }
     const header = headers.get("authorization") ?? "";

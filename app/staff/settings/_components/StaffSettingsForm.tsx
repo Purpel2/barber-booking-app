@@ -45,7 +45,7 @@ export function StaffSettingsForm({ initial, email, avatarUrl, fullName }: { ini
                 <h2 id="st-notif" className={SECTION_LABEL}>
                     Powiadomienia
                 </h2>
-                {!email && <p className="text-sm text-warning-fg">Konto nie ma adresu e-mail — e-maile nie będą wysyłane.</p>}
+                {!email && <p className="text-sm text-warning-fg">Konto nie ma adresu e-mail – e-maile nie będą wysyłane.</p>}
                 <ul className="divide-y divide-outline-variant/30">
                     {STAFF_NOTIFICATION_CATEGORIES.map((c) => (
                         <li key={c.id} className="py-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">

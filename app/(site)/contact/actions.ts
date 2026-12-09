@@ -7,6 +7,7 @@ import { transactionalEmailHtml } from "@/lib/notifications/email-layout";
 import { getPublicSalonProfile } from "@/lib/settings/public-settings";
 import { createClient } from "@/utils/supabase/server";
 import { ticketLabel } from "@/lib/support/ticket-number";
+import { notifyAdmins } from "@/lib/finance/staff-alerts";
 
 export interface ContactFormData {
     name: string;
@@ -62,14 +63,19 @@ export async function sendContactMessage(data: ContactFormData): Promise<{ succe
             select: { number: true },
         });
         const ticket = ticketLabel(created.number);
+        await notifyAdmins(prisma, {
+            title: `Nowe zgłoszenie ${ticket}`,
+            message: `${name}: ${subject}`,
+            linkUrl: "/admin/communications",
+        }).catch((err: unknown) => console.error("[contact] Powiadomienie administratorów:", err));
 
         const perRecipient = await consumeRateLimit(rateLimitKey("contact-autoreply", email), PER_RECIPIENT.limit, PER_RECIPIENT.windowMs);
         if (perRecipient.allowed) {
             const salon = await getPublicSalonProfile().catch(() => null);
             const res = await sendEmail({
                 to: email,
-                subject: `Otrzymaliśmy Twoją wiadomość [${ticket}] — Fresh Cut`,
-                text: `Cześć ${name},\n\nOtrzymaliśmy Twoją wiadomość („${subject}”), numer zgłoszenia ${ticket}. Odpowiemy zwykle w ciągu 24 godzin.\n\n— Fresh Cut Barbershop`,
+                subject: `Otrzymaliśmy Twoją wiadomość [${ticket}] – Fresh Cut`,
+                text: `Cześć ${name},\n\nOtrzymaliśmy Twoją wiadomość („${subject}”), numer zgłoszenia ${ticket}. Odpowiemy zwykle w ciągu 24 godzin.\n\n– Fresh Cut Barbershop`,
                 html: transactionalEmailHtml({
                     heading: "Otrzymaliśmy Twoją wiadomość",
                     intro: `Cześć ${name}, dziękujemy za kontakt. Odpowiemy zwykle w ciągu 24 godzin. Jeśli sprawa jest pilna, zadzwoń do salonu.`,
@@ -85,7 +91,7 @@ export async function sendContactMessage(data: ContactFormData): Promise<{ succe
         }
 
         return userId
-            ? { success: true, message: "Dziękujemy! Wiadomość wysłana — odpowiedź salonu zobaczysz w profilu: Wiadomości, zakładka „Moje zgłoszenia”." }
+            ? { success: true, message: "Dziękujemy! Wiadomość wysłana – odpowiedź salonu zobaczysz w profilu: Wiadomości, zakładka „Moje zgłoszenia”." }
             : OK;
     } catch (err: unknown) {
         console.error("Błąd sendContactMessage:", err);

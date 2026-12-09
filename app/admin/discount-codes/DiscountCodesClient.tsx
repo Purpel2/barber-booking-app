@@ -368,7 +368,7 @@ export default function DiscountCodesClient({ initialCodes }: { initialCodes: Ad
                 isOpen={Boolean(toDelete)}
                 onClose={() => setToDelete(null)}
                 title="Usunąć kod?"
-                description={`Kod ${toDelete?.code ?? ""} nie był używany — zostanie trwale usunięty.`}
+                description={`Kod ${toDelete?.code ?? ""} nie był używany – zostanie trwale usunięty.`}
                 confirmLabel="Usuń kod"
                 onConfirm={async () => {
                     if (!toDelete) return;

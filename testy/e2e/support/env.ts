@@ -34,6 +34,6 @@ export const storageStateFor = (role: E2ERole) => path.join(AUTH_DIR, `${role}.j
 export const hasRole = (role: E2ERole) => CREDENTIALS[role] !== null;
 
 export const SKIP_NO_ROLE = (role: E2ERole) =>
-    `Brak konta testowego „${role}” — ustaw E2E_${role.toUpperCase()}_EMAIL i E2E_${role.toUpperCase()}_PASSWORD.`;
+    `Brak konta testowego „${role}” – ustaw E2E_${role.toUpperCase()}_EMAIL i E2E_${role.toUpperCase()}_PASSWORD.`;
 
-export const SKIP_NO_MUTATIONS = "Scenariusz zapisuje dane — uruchom z E2E_ALLOW_MUTATIONS=1 na bazie deweloperskiej.";
+export const SKIP_NO_MUTATIONS = "Scenariusz zapisuje dane – uruchom z E2E_ALLOW_MUTATIONS=1 na bazie deweloperskiej.";

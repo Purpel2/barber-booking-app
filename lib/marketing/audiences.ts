@@ -54,7 +54,7 @@ export async function loadAudience(preset: AudiencePreset, options: { barberId?:
         }));
 }
 
-/** Token linku "wypisz się" — tworzony leniwie przy pierwszej wysyłce marketingowej. */
+/** Token linku "wypisz się" – tworzony leniwie przy pierwszej wysyłce marketingowej. */
 export async function ensureUnsubscribeToken(userId: string): Promise<string> {
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { unsubscribeToken: true } });
     if (user?.unsubscribeToken) return user.unsubscribeToken;

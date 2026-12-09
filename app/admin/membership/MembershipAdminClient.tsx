@@ -8,15 +8,17 @@ import { SubscribersPanel } from "./_components/SubscribersPanel";
 import { PlansPanel } from "./_components/PlansPanel";
 import { VipServicesPanel } from "./_components/VipServicesPanel";
 
-/** Klub VIP: subskrybenci (widok główny — sprzedaż wyłącznie online), usługi w pakiecie i ustawienia pakietów. */
+/** Klub VIP: subskrybenci (widok główny – sprzedaż wyłącznie online), usługi w pakiecie i ustawienia pakietów. */
 export default function MembershipAdminClient({
     initialPlans,
     subscribers,
     vipServices,
+    popularThreshold,
 }: {
     initialPlans: AdminMembershipPlanItem[];
     subscribers: SubscriberItem[];
     vipServices: VipServiceItem[];
+    popularThreshold: number | null;
 }) {
     const [tab, setTab] = useState<"subscribers" | "services" | "plans">("subscribers");
     return (
@@ -44,7 +46,7 @@ export default function MembershipAdminClient({
             </div>
             {tab === "subscribers" && <SubscribersPanel initial={subscribers} />}
             {tab === "services" && <VipServicesPanel services={vipServices} />}
-            {tab === "plans" && <PlansPanel plans={initialPlans} />}
+            {tab === "plans" && <PlansPanel plans={initialPlans} popularThreshold={popularThreshold} />}
         </div>
     );
 }

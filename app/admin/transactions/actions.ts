@@ -110,7 +110,7 @@ function ledgerWhere(q: LedgerQuery, start: Date, end: Date): Prisma.Transaction
 }
 
 /**
- * Rejestr transakcji (księga operacyjna, append-only) — paginacja i zakres dat po stronie serwera.
+ * Rejestr transakcji (księga operacyjna, append-only) – paginacja i zakres dat po stronie serwera.
  * Zwroty, których transakcja pierwotna mieści się w tym samym zakresie, są zagnieżdżane pod nią
  * (nie liczą się jako osobne wiersze); zwroty do sprzedaży spoza zakresu pozostają osobnymi wierszami.
  */
@@ -272,7 +272,7 @@ export async function exportLedgerCsvAction(query: LedgerQuery): Promise<{ error
 
 /**
  * Rejestruje zwrot jako nowy, ujemny wpis REFUND w księdze (append-only).
- * Transakcja pierwotna pozostaje nietknięta, więc raport za dzień sprzedaży się nie zmienia —
+ * Transakcja pierwotna pozostaje nietknięta, więc raport za dzień sprzedaży się nie zmienia –
  * korekta pojawia się w dniu zwrotu (i w kasetce, jeśli zwrot był gotówkowy).
  * Obsługuje zwroty częściowe. Płatności online zwracane są przez Stripe (z kluczem idempotencji).
  */

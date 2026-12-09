@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     description: "Kto, co i kiedy zmienił w panelu salonu.",
 };
 
-/** /admin/audit — dziennik zdarzeń z filtrami operatora, typu zdarzenia, obiektu i dat. */
+/** /admin/audit – dziennik zdarzeń z filtrami operatora, typu zdarzenia, obiektu i dat. */
 export default async function AdminAuditPage() {
     await requirePagePermission("MANAGE_SETTINGS", "/admin/audit");
     const [{ logs, totalCount }, actors] = await Promise.all([getAdminAuditLogs({ limit: 100 }), getAuditActorsAction()]);

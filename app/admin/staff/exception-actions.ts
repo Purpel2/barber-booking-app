@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { assertPermission } from "@/lib/auth/permissions";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
+import { notifyBarberScheduleChange } from "@/lib/staff/notify-staff";
 import { toWarsawDayKey } from "@/lib/db/locks";
 import { getMinutesFromDate, minutesToTimeString } from "@/lib/time-utils";
 import { addDaysToDayKey, warsawDayStart, warsawRangeBounds, weekStartDayKey } from "@/lib/admin/warsaw-range";
@@ -158,7 +159,7 @@ async function loadSalonClosedDays(input: ScheduleExceptionInput): Promise<strin
     return enumerateDayKeys(input.startDate, input.endDate).filter((d) => !openingForDay(opening, isoDayOfWeekFromKey(d)).isOpen);
 }
 
-/** Zapis wyjątku. Kolizje nie blokują zapisu — wracają do modala do obsłużenia. */
+/** Zapis wyjątku. Kolizje nie blokują zapisu – wracają do modala do obsłużenia. */
 export async function saveScheduleExceptionAction(
     input: ScheduleExceptionInput
 ): Promise<{ error?: string; success?: boolean; entityId?: string; collisions?: ExceptionCollisionItem[]; salonClosedDays?: string[] }> {
@@ -230,6 +231,14 @@ export async function saveScheduleExceptionAction(
         });
 
         revalidateScheduleViews();
+        const range = input.startDate === input.endDate ? input.startDate.split("-").reverse().join(".") : `${input.startDate.split("-").reverse().join(".")} – ${input.endDate.split("-").reverse().join(".")}`;
+        const hours = input.startMinute != null && input.endMinute != null ? `, ${minutesToTimeString(input.startMinute)}–${minutesToTimeString(input.endMinute)}` : "";
+        await notifyBarberScheduleChange(
+            input.barberId,
+            admin.id,
+            "Zmiana w Twoim grafiku",
+            input.type === "ABSENCE" ? `Nieobecność: ${range}.` : input.type === "HOURS" ? `Inne godziny pracy: ${range}${hours}.` : `Przerwa: ${range}${hours}.`
+        );
         const [collisions, salonClosedDays] = await Promise.all([loadCollisions(input), loadSalonClosedDays(input)]);
         return { success: true, entityId, collisions, salonClosedDays };
     } catch (error) {
@@ -279,7 +288,7 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
             id: d.id,
             kind: (d.isAllDay ? "ABSENCE" : "BREAK") as ScheduleExceptionType,
             barberId: d.barberId,
-            barberName: nameOf.get(d.barberId) ?? "—",
+            barberName: nameOf.get(d.barberId) ?? "–",
             startDate: toWarsawDayKey(d.startDate),
             endDate: toWarsawDayKey(d.endDate),
             startMinute: d.isAllDay ? null : d.startMinute,
@@ -290,7 +299,7 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
             id: o.id,
             kind: (o.isWorking ? "HOURS" : "ABSENCE") as ScheduleExceptionType,
             barberId: o.barberId,
-            barberName: nameOf.get(o.barberId) ?? "—",
+            barberName: nameOf.get(o.barberId) ?? "–",
             startDate: o.date,
             endDate: o.date,
             startMinute: o.isWorking ? o.startMinute : null,
@@ -303,7 +312,7 @@ export async function listScheduleExceptionsAction(barberId?: string): Promise<S
                 id: b.id,
                 kind: "BREAK" as ScheduleExceptionType,
                 barberId: id,
-                barberName: nameOf.get(id) ?? "—",
+                barberName: nameOf.get(id) ?? "–",
                 startDate: b.startDate ?? today,
                 endDate: b.endDate ?? b.startDate ?? today,
                 startMinute: b.isAllDay ? null : b.startMinute,
@@ -340,7 +349,7 @@ export async function deleteScheduleExceptionAction(item: { id: string; kind: Sc
     }
 }
 
-/** "Przenieś do…": ta sama data i godzina, inny barber — przez kanoniczny reschedule (blokada barber-day, walidacja, powiadomienie). */
+/** "Przenieś do…": ta sama data i godzina, inny barber – przez kanoniczny reschedule (blokada barber-day, walidacja, powiadomienie). */
 export async function reassignReservationAction(reservationId: string, targetBarberId: string) {
     await assertPermission("MANAGE_SCHEDULES");
     const reservation = await prisma.reservation.findUnique({
@@ -362,7 +371,7 @@ export async function reassignReservationAction(reservationId: string, targetBar
 }
 
 /**
- * "Powiadom": propozycja dla klienta — link do samodzielnej zmiany terminu albo odwołania ze zwrotem (bez kar).
+ * "Powiadom": propozycja dla klienta – link do samodzielnej zmiany terminu albo odwołania ze zwrotem (bez kar).
  * E-mail (gdy klient ma adres) + powiadomienie w aplikacji. Link przestaje działać, gdy recepcja sama przepisze
  * lub odwoła wizytę (klient widzi wtedy aktualny termin).
  */
@@ -373,7 +382,7 @@ export async function notifyReservationClientAction(reservationId: string, reaso
 
 /**
  * "Powiel zmiany na kolejny tydzień": przenosi wyjątki dzienne (Inne godziny + Przerwy) z tygodnia zawierającego `dayKey`
- * na kolejny tydzień. Grafik stały jest tygodniowy z definicji — kopiowane są tylko wyjątki.
+ * na kolejny tydzień. Grafik stały jest tygodniowy z definicji – kopiowane są tylko wyjątki.
  * Nieobecności nie są kopiowane (zwykle jednorazowe).
  */
 export async function copyWeekExceptionsAction(barberId: string, dayKey: string): Promise<{ error?: string; success?: boolean; copied?: number }> {

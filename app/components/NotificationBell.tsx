@@ -166,7 +166,7 @@ export default function NotificationBell({ initialUnreadCount = 0 }: Notificatio
                                 <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden /> Wczytywanie…
                             </div>
                         ) : !notifications || notifications.length === 0 ? (
-                            <p className="py-10 px-4 text-center text-xs text-on-surface-variant">Brak powiadomień — jesteś na bieżąco.</p>
+                            <p className="py-10 px-4 text-center text-xs text-on-surface-variant">Brak powiadomień – jesteś na bieżąco.</p>
                         ) : (
                             notifications.slice(0, 5).map((item) => <NotificationRow key={item.id} item={item} now={openedAt} compact onOpen={openItem} />)
                         )}

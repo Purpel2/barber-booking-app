@@ -170,7 +170,7 @@ export function ChangeServicesModal({ reservationId, onClose, onChanged }: { res
                                 </p>
                                 {live.prepaidOnline > 0 && (
                                     <p className="text-on-surface-variant">
-                                        Opłacono online {formatPLN(live.prepaidOnline)} — przy kasie dopłata <strong className="text-on-surface">{formatPLN(live.toCollect)}</strong> (karta, BLIK albo gotówka).
+                                        Opłacono online {formatPLN(live.prepaidOnline)} – przy kasie dopłata <strong className="text-on-surface">{formatPLN(live.toCollect)}</strong> (karta, BLIK albo gotówka).
                                     </p>
                                 )}
                                 {live.conflict && (

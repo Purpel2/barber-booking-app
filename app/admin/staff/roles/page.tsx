@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 /**
- * /admin/staff/roles — role, macierz uprawnień, efektywny dostęp osób. Zaproszenia: /admin/staff.
+ * /admin/staff/roles – role, macierz uprawnień, efektywny dostęp osób. Zaproszenia: /admin/staff.
  */
 export default async function AdminRolesPage() {
     await requirePagePermission("MANAGE_STAFF", "/admin/staff/roles");

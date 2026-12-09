@@ -69,14 +69,14 @@ describe("Propozycja zmiany terminu lub zwrotu dla klienta", () => {
         expect(h.db.reservationChangeOffer.update).toHaveBeenCalledWith({ where: { id: "o1" }, data: { status: "CANCELLED", resolvedAt: expect.any(Date) } });
         expect(h.audit).toHaveBeenCalledWith(expect.objectContaining({ action: "APPOINTMENT_CANCELLED_BY_OFFER", newValues: expect.objectContaining({ lateCancelPolicy: "WAIVED" }) }));
     });
-    it("recepcja przepisała wizytę telefonicznie — link nie pozwala na zwrot ani zmianę", async () => {
+    it("recepcja przepisała wizytę telefonicznie – link nie pozwala na zwrot ani zmianę", async () => {
         h.db.reservationChangeOffer.findUnique.mockResolvedValue(offerRow({ startTime: new Date("2099-12-03T09:00:00Z") }));
         const out = await cancelByOfferAction(token);
         expect(out).toMatchObject({ success: false, state: { kind: "UPDATED_BY_SALON" } });
         expect(h.db.reservation.updateMany).not.toHaveBeenCalled();
         expect(h.refund).not.toHaveBeenCalled();
     });
-    it("wyścig: recepcja zmieniła wizytę w tej samej chwili (zapis warunkowy nic nie zmienił) — bez zwrotu", async () => {
+    it("wyścig: recepcja zmieniła wizytę w tej samej chwili (zapis warunkowy nic nie zmienił) – bez zwrotu", async () => {
         h.db.reservationChangeOffer.findUnique.mockResolvedValue(offerRow());
         h.db.reservation.updateMany.mockResolvedValue({ count: 0 });
         const out = await cancelByOfferAction(token);

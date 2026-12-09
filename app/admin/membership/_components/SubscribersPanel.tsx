@@ -112,7 +112,7 @@ export function SubscribersPanel({ initial }: { initial: SubscriberItem[] }) {
                                         {pay ? (
                                             <StatusBadge tone={pay.tone}>{pay.label}</StatusBadge>
                                         ) : (
-                                            <StatusBadge tone="warning" title="Ta subskrypcja nie odnowi się sama — przedłużenie trzeba rozliczyć w salonie">
+                                            <StatusBadge tone="warning" title="Ta subskrypcja nie odnowi się sama – przedłużenie trzeba rozliczyć w salonie">
                                                 Płatność ręczna
                                             </StatusBadge>
                                         )}

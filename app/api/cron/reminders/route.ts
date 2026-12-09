@@ -4,6 +4,9 @@ import { expireAllOutdatedNoShows } from "@/lib/reservations/no-show";
 import { processReviewPrompts } from "@/lib/cron/review-prompts";
 import { purgeExpiredAbuseLedger } from "@/lib/clients/abuse-ledger";
 import { isAuthorizedCronRequest } from "@/lib/cron/auth";
+import { processVipReminders } from "@/lib/membership/vip-notifications";
+import { alertUnclosedCashShift } from "@/lib/finance/cash-drawer";
+import { expireStaleWaitlist } from "@/lib/waitlist";
 
 /**
  * Endpoint Cron dla automatycznych przypomnień o wizytach (24h i 2h przed terminem).
@@ -39,9 +42,22 @@ async function handleRemindersCron(req: NextRequest) {
             return -1;
         });
 
+        const vipReminders = await processVipReminders().catch((err) => {
+            console.error("[CRON_REMINDERS] Przypomnienia Klubu VIP nieudane:", err);
+            return { error: err instanceof Error ? err.message : String(err) };
+        });
+
+        const unclosedShiftAlert = await alertUnclosedCashShift().catch((err) => {
+            console.error("[CRON_REMINDERS] Sprawdzenie zmiany kasowej nieudane:", err);
+            return false;
+        });
+        await expireStaleWaitlist().catch((err) => console.error("[CRON_REMINDERS] Wygaszanie kolejki nieudane:", err));
+
         return NextResponse.json({
             success: true,
             abuseLedgerPurged,
+            vipReminders,
+            unclosedShiftAlert,
             timestamp: new Date().toISOString(),
             result,
             noShowExpiredCount: noShowResult.expiredCount,

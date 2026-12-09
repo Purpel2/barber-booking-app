@@ -198,7 +198,7 @@ describe("Grafiki pracy: przerwy i wyjątki", () => {
         });
     });
 
-    describe("4. Wyjątek w grafiku — logika kolizji (findExceptionCollisions)", () => {
+    describe("4. Wyjątek w grafiku – logika kolizji (findExceptionCollisions)", () => {
         const visits = [
             { id: "a", dayKey: "2026-11-24", startMinute: 540, endMinute: 600 },
             { id: "b", dayKey: "2026-11-24", startMinute: 720, endMinute: 780 },

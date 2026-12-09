@@ -19,7 +19,7 @@ const manager = {
     staffRole: { id: "role-manager", name: "Manager", isProvider: false, color: "#000", permissions: ["MANAGE_STAFF", "VIEW_FINANCES"] },
 };
 
-describe("Role i uprawnienia — blokada samo-degradacji", () => {
+describe("Role i uprawnienia – blokada samo-degradacji", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         vi.spyOn(permissions, "assertPermission").mockResolvedValue(manager as never);
@@ -45,7 +45,7 @@ describe("Role i uprawnienia — blokada samo-degradacji", () => {
         expect(prisma.staffRole.update).toHaveBeenCalled();
     });
 
-    it("odebranie sobie MANAGE_STAFF przez zmianę roli osoby wymaga potwierdzenia; cudze konto — nie", async () => {
+    it("odebranie sobie MANAGE_STAFF przez zmianę roli osoby wymaga potwierdzenia; cudze konto – nie", async () => {
         vi.mocked(prisma.user.findUnique).mockResolvedValue({
             id: "me",
             role: "STAFF",

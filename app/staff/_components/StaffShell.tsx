@@ -157,10 +157,10 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
                 className="hidden md:flex flex-col shrink-0 w-16 pointer-coarse:w-20 xl:w-64 xl:pointer-coarse:w-64 sticky top-0 h-dvh z-40 border-r border-surface-container-high bg-surface-container-lowest"
             >
                 <div className="h-16 flex items-center px-3 xl:px-4 border-b border-surface-container-high/60 shrink-0">
-                    <Link href="/staff/my-chair" aria-label="Fresh Cut — stanowisko" className={`hidden xl:flex items-center min-h-11 min-w-0 rounded-xl px-1 ${FOCUS_RING}`}>
+                    <Link href="/staff/my-chair" aria-label="Fresh Cut – stanowisko" className={`hidden xl:flex items-center min-h-11 min-w-0 rounded-xl px-1 ${FOCUS_RING}`}>
                         <BrandMark caption={caption} />
                     </Link>
-                    <Link href="/staff/my-chair" aria-label="Fresh Cut — stanowisko" className={`xl:hidden w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-primary hover:bg-surface-container-high ${FOCUS_RING}`}>
+                    <Link href="/staff/my-chair" aria-label="Fresh Cut – stanowisko" className={`xl:hidden w-11 h-11 mx-auto rounded-xl flex items-center justify-center text-primary hover:bg-surface-container-high ${FOCUS_RING}`}>
                         <BrandMarkIcon className="w-6 h-6" />
                     </Link>
                 </div>

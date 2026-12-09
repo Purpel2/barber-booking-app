@@ -57,7 +57,7 @@ export function VipPromotions({
         startTransition(async () => {
             const res = await toggleMembershipPromotionAction(p.id);
             if (res.error) return void notify.error(res.error);
-            notify.success(p.isActive ? "Promocja wyłączona — rabat zniknął z płatności." : "Promocja włączona.");
+            notify.success(p.isActive ? "Promocja wyłączona – rabat zniknął z płatności." : "Promocja włączona.");
             await reload();
         });
 
@@ -180,7 +180,7 @@ function CreateVipPromotionModal({ plans, onClose, onCreated }: { plans: Members
                 plans: included.map((p) => ({ planId: p.id, discountType: rows[p.id].discountType, discountValue: num(rows[p.id].value) })),
             });
             if (res.error) return void notify.error(res.error);
-            notify.success("Promocja zapisana — rabaty działają w płatności Stripe.");
+            notify.success("Promocja zapisana – rabaty działają w płatności Stripe.");
             onCreated();
         });
     };
@@ -215,7 +215,7 @@ function CreateVipPromotionModal({ plans, onClose, onCreated }: { plans: Members
                     </label>
 
                     <fieldset className="space-y-2">
-                        <legend className="text-xs font-bold text-on-surface mb-1">Plany i rabaty — zaznacz plany objęte promocją i wpisz rabat dla każdego</legend>
+                        <legend className="text-xs font-bold text-on-surface mb-1">Plany i rabaty – zaznacz plany objęte promocją i wpisz rabat dla każdego</legend>
                         <ul className="space-y-2">
                             {sellable.map((p) => {
                                 const r = rows[p.id];
@@ -223,7 +223,7 @@ function CreateVipPromotionModal({ plans, onClose, onCreated }: { plans: Members
                                 const err = r.included && r.value.trim() ? validatePlanDiscount(p.name, p.price, { discountType: r.discountType, discountValue: v }) : null;
                                 return (
                                     <li key={p.id} className={`rounded-xl border p-3 space-y-2 ${r.included ? "border-primary/40 bg-surface-input" : "border-surface-container-high opacity-70"}`}>
-                                        <Checkbox label={`${p.name} — ${p.price} zł / msc`} checked={r.included} onChange={(e) => setRow(p.id, { included: e.target.checked })} />
+                                        <Checkbox label={`${p.name} – ${p.price} zł / msc`} checked={r.included} onChange={(e) => setRow(p.id, { included: e.target.checked })} />
                                         {r.included && (
                                             <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[8rem_7rem_1fr] items-center gap-2">
                                                 <select aria-label={`Rodzaj rabatu: ${p.name}`} value={r.discountType} onChange={(e) => setRow(p.id, { discountType: e.target.value as PromoDiscountType })} className={field}>

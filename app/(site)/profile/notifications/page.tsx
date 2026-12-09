@@ -12,7 +12,7 @@ export const metadata = { title: "Wiadomości" };
 type Tab = "powiadomienia" | "zgloszenia";
 
 /**
- * „Wiadomości”: powiadomienia salonu i „Moje zgłoszenia” (wątki z formularza kontaktowego —
+ * „Wiadomości”: powiadomienia salonu i „Moje zgłoszenia” (wątki z formularza kontaktowego –
  * podgląd odpowiedzi, dopisanie wiadomości, zamknięcie sprawy).
  */
 export default async function MessagesPage(props: { searchParams: Promise<{ tab?: string; id?: string }> }) {

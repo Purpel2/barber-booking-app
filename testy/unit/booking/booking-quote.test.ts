@@ -21,7 +21,7 @@ const offPeak: ActivePromoItem = {
 const haircut = { id: "s-cut", name: "Strzyżenie", category: "HAIR", price: 100, duration: 45, bufferTime: 15 };
 const beard = { id: "s-beard", name: "Broda", category: "BEARD", price: 50, duration: 20, bufferTime: 10 };
 
-describe("Wycena wizyty — jedna kolejność dla wszystkich kanałów", () => {
+describe("Wycena wizyty – jedna kolejność dla wszystkich kanałów", () => {
     it("1. stawka barbera → 2. promocja liczona od stawki barbera (off-peak wg startu wizyty)", () => {
         const quote = quoteBooking({
             services: [{ ...haircut, override: { customPrice: 120 } }],

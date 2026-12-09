@@ -236,7 +236,7 @@ export async function togglePromotionStatus(id: string) {
 }
 
 /**
- * Usuwa promocję. Promocji z przypisanymi wizytami nie usuwamy (utrata atrybucji i ROI) — wyłącz ją.
+ * Usuwa promocję. Promocji z przypisanymi wizytami nie usuwamy (utrata atrybucji i ROI) – wyłącz ją.
  */
 export async function deletePromotion(id: string) {
     const admin = await assertPermission("MANAGE_SERVICES");
@@ -246,7 +246,7 @@ export async function deletePromotion(id: string) {
             prisma.saleItem.count({ where: { promotionId: id } }),
         ]);
         if (used > 0 || sold > 0) {
-            return { error: "Promocja ma już wyniki — wyłącz ją zamiast usuwać, żeby je zachować." };
+            return { error: "Promocja ma już wyniki – wyłącz ją zamiast usuwać, żeby je zachować." };
         }
         await prisma.promotion.delete({ where: { id } });
         await recordAuditLog({ userId: admin.id, action: "PROMOTION_DELETED", entity: "Promotion", entityId: id });

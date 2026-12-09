@@ -4,11 +4,16 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     reservation: {
       updateMany: vi.fn(),
+      findMany: vi.fn().mockResolvedValue([]),
       findUnique: vi.fn(),
       update: vi.fn(),
     },
     subscriptionUsage: {
       deleteMany: vi.fn(),
+    },
+    notification: {
+      create: vi.fn(),
+      createMany: vi.fn(),
     },
     stripeProcessedEvent: {
       findUnique: vi.fn(),
@@ -55,18 +60,21 @@ describe("Bezpieczeństwo płatności online", () => {
 
   describe("1. Wykrywanie i wygaszanie porzuconych rezerwacji online (PENDING_PAYMENT)", () => {
     it("anuluje rezerwacje, których paymentExpiresAt minął", async () => {
+      const expired = ["r1", "r2", "r3"].map((id) => ({ id, userId: `u-${id}`, startTime: new Date("2026-12-12T09:00:00Z") }));
+      vi.mocked(prisma.reservation.findMany).mockResolvedValue(expired as never);
       vi.mocked(prisma.reservation.updateMany).mockResolvedValue({ count: 3 });
 
       const expiredCount = await expirePendingReservations();
 
       expect(expiredCount).toBe(3);
       expect(prisma.subscriptionUsage.deleteMany).toHaveBeenCalledWith({ where: { reservation: { status: "CANCELLED" } } });
+      expect(prisma.notification.createMany).toHaveBeenCalledWith({
+        data: expect.arrayContaining([expect.objectContaining({ userId: "u-r1", type: "CANCELLATION", title: "Rezerwacja anulowana: brak płatności" })]),
+      });
       expect(prisma.reservation.updateMany).toHaveBeenCalledWith({
         where: {
+          id: { in: ["r1", "r2", "r3"] },
           status: "PENDING_PAYMENT",
-          paymentExpiresAt: {
-            lte: expect.any(Date),
-          },
         },
         data: {
           status: "CANCELLED",

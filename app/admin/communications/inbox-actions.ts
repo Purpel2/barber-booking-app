@@ -108,8 +108,8 @@ export async function replyToInquiryAction(inquiryId: string, replyText: string)
         subject: `Re: [${ticketLabel(inquiry.number)}] ${inquiry.subject}`,
         replyTo: threadUrl ? undefined : salon?.email || undefined,
         text: threadUrl
-            ? `${reply}\n\n— ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz lub zamknij sprawę: ${threadUrl}`
-            : `${reply}\n\n— ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz na tę wiadomość, aby kontynuować rozmowę.\n\n> ${inquiry.message.split("\n").join("\n> ")}`,
+            ? `${reply}\n\n– ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz lub zamknij sprawę: ${threadUrl}`
+            : `${reply}\n\n– ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz na tę wiadomość, aby kontynuować rozmowę.\n\n> ${inquiry.message.split("\n").join("\n> ")}`,
         html: directMessageEmailHtml({ heading: `Re: [${ticketLabel(inquiry.number)}] ${inquiry.subject}`, body: reply, salon, quote: inquiry.message, threadUrl }),
     });
     if (!mail.success && !threadUrl) return { error: `Nie udało się wysłać e-maila: ${mail.error ?? "błąd dostawcy"}. Odpowiedź nie została zapisana.` };
@@ -162,7 +162,7 @@ export async function closeInquiryAction(inquiryId: string): Promise<{ error?: s
                       data: {
                           userId: inquiry.userId,
                           title: `Sprawa ${ticketLabel(inquiry.number)} zamknięta: ${inquiry.subject}`.slice(0, 160),
-                          message: "Salon zamknął zgłoszenie. Jeśli coś jeszcze jest do wyjaśnienia, dopisz wiadomość — sprawa wróci do salonu.",
+                          message: "Salon zamknął zgłoszenie. Jeśli coś jeszcze jest do wyjaśnienia, dopisz wiadomość – sprawa wróci do salonu.",
                           type: "MESSAGE",
                           linkUrl: `/profile/notifications?tab=zgloszenia&id=${inquiryId}`,
                       },
@@ -175,7 +175,7 @@ export async function closeInquiryAction(inquiryId: string): Promise<{ error?: s
     return { success: true };
 }
 
-/** Archiwizacja / przywrócenie (przywrócenie wraca do „Nowe” albo „Odpowiedziane” — kto pisał ostatni). */
+/** Archiwizacja / przywrócenie (przywrócenie wraca do „Nowe” albo „Odpowiedziane” – kto pisał ostatni). */
 export async function setInquiryStatusAction(inquiryId: string, status: InquiryStatus) {
     const admin = await assertPermission("MANAGE_COMMUNICATIONS");
     await prisma.contactInquiry.update({ where: { id: inquiryId }, data: { status } });

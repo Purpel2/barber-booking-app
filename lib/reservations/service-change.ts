@@ -46,7 +46,7 @@ export function planServiceChange(input: {
     const before = round2(input.current.reduce((a, l) => a + l.priceAtBooking, 0));
     const prepaid = round2(input.prepaidOnline);
     if (prepaid > 0 && totalPrice < prepaid) {
-        return { error: `Wizyta jest opłacona online (${prepaid.toFixed(2)} zł). Nie można zmniejszyć jej wartości — zwrot różnicy wystaw w Transakcjach.` };
+        return { error: `Wizyta jest opłacona online (${prepaid.toFixed(2)} zł). Nie można zmniejszyć jej wartości – zwrot różnicy wystaw w Transakcjach.` };
     }
     return {
         keepLineIds: keep.map((l) => l.id),
@@ -59,7 +59,7 @@ export function planServiceChange(input: {
     };
 }
 
-/** Kwota usług do rozliczenia przy kasie: bez przedpłaty — całość; z przedpłatą online — tylko dopłata za zmianę. */
+/** Kwota usług do rozliczenia przy kasie: bez przedpłaty – całość; z przedpłatą online – tylko dopłata za zmianę. */
 export function servicesDueAtCheckout(servicesTotal: number, prepaidOnline: number): number {
     return prepaidOnline > 0 ? Math.max(0, round2(servicesTotal - prepaidOnline)) : round2(servicesTotal);
 }

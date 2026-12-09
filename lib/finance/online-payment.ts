@@ -142,7 +142,7 @@ async function refundLatePayment(params: {
 
     if (!paymentIntentId || amountPaid <= 0) {
         await notifyFinanceStaff(prisma, {
-            title: "Płatność po czasie — zwrot wymaga ręcznej obsługi",
+            title: "Płatność po czasie – zwrot wymaga ręcznej obsługi",
             message: `Stripe zgłosił płatność za ${who} (status: ${reservation?.status ?? "brak rezerwacji"}), ale bez identyfikatora płatności. Sprawdź sesję ${session.id} w panelu Stripe.`,
         });
         return { status: "REFUND_FAILED", reservationId, error: "Brak PaymentIntent." };
@@ -158,7 +158,7 @@ async function refundLatePayment(params: {
         const error = err instanceof Error ? err.message : String(err);
         await prisma.$transaction(async (tx) => {
             await notifyFinanceStaff(tx, {
-                title: "Płatność po czasie — automatyczny zwrot NIEUDANY",
+                title: "Płatność po czasie – automatyczny zwrot NIEUDANY",
                 message: `Klient zapłacił ${amountPaid.toFixed(2)} zł za ${who}, której termin wygasł. Zwrot w Stripe nie powiódł się (${error}). Wykonaj zwrot ręcznie.`,
             });
             await recordAuditLog({
@@ -219,7 +219,7 @@ async function refundLatePayment(params: {
             reason: "Płatność wpłynęła po wygaśnięciu rezerwacji",
         });
         await notifyFinanceStaff(tx, {
-            title: "Płatność po czasie — automatycznie zwrócono",
+            title: "Płatność po czasie – automatycznie zwrócono",
             message: `${amountPaid.toFixed(2)} zł za ${who} wpłynęło po wygaśnięciu terminu i zostało zwrócone (${refundNumber}).`,
         });
         if (paid.userId) {
@@ -247,8 +247,13 @@ export async function cancelExpiredCheckout(session: Stripe.Checkout.Session): P
     });
     if (res.count > 0) {
         await prisma.subscriptionUsage.deleteMany({ where: { reservationId } });
-        const r = await prisma.reservation.findUnique({ where: { id: reservationId }, select: { barberId: true, startTime: true, endTime: true } });
+        const r = await prisma.reservation.findUnique({ where: { id: reservationId }, select: { barberId: true, startTime: true, endTime: true, userId: true } });
         if (r) {
+            const [{ unpaidCancellationNotice }, { notifyUser }] = await Promise.all([
+                import("@/lib/reservations/pending-expiration"),
+                import("@/lib/notifications/notify-user"),
+            ]);
+            await notifyUser(r.userId, unpaidCancellationNotice(r));
             const { offerFreedReservationSlot } = await import("@/lib/waitlist");
             await offerFreedReservationSlot(r);
         }

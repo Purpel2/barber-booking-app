@@ -27,7 +27,7 @@ const chipClass = (active: boolean) =>
 
 /**
  * Zakładka "Analityka": KPI z deltą, wykres, ranking usług i barberów.
- * Montowana dopiero po wejściu w zakładkę — pierwszy fetch startuje przy montowaniu.
+ * Montowana dopiero po wejściu w zakładkę – pierwszy fetch startuje przy montowaniu.
  */
 export function AnalyticsPanel() {
     const [filter, setFilter] = useState<AnalyticsFilter>({ range: "month" });

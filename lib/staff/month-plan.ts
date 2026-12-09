@@ -239,7 +239,7 @@ export function repeatByWeeks(input: {
     return out;
 }
 
-/** Suma kontrolna wyjątków miesiąca (wykrywanie zmian zrobionych w międzyczasie — modal wyjątków, inna osoba). */
+/** Suma kontrolna wyjątków miesiąca (wykrywanie zmian zrobionych w międzyczasie – modal wyjątków, inna osoba). */
 export function monthChecksum(rows: { barberId: string; date: string; isWorking: boolean; startMinute: number; endMinute: number; breaks?: unknown }[]): string {
     const text = rows
         .map((r) => `${r.barberId}|${r.date}|${r.isWorking ? 1 : 0}|${r.startMinute}|${r.endMinute}|${JSON.stringify(parseShiftBreaks(r.breaks))}`)

@@ -54,7 +54,7 @@ interface CheckoutModalProps {
 }
 
 /**
- * Kasa recepcji: rozliczenie rachunku wizyty — zarezerwowane usługi, rabat ręczny, napiwek,
+ * Kasa recepcji: rozliczenie rachunku wizyty – zarezerwowane usługi, rabat ręczny, napiwek,
  * płatność pojedyncza lub dzielona.
  */
 export function CheckoutModal({

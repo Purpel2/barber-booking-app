@@ -17,6 +17,7 @@ import { computeRetention, type RetentionInfo } from "@/lib/clients/retention";
 import { deliveryStatusOf } from "@/lib/notifications/dispatch-status";
 import { sendEmail } from "@/lib/notifications/email-dispatcher";
 import { deleteSupabaseAuthUser } from "@/lib/auth/auth-user-deletion";
+import { notifyUser } from "@/lib/notifications/notify-user";
 
 export interface AdminUserListItem {
     id: string;
@@ -133,7 +134,7 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
 
 /**
  * Wiadomość do klienta: zawsze w aplikacji (dzwonek),
- * opcjonalnie e-mail. Wiadomość serwisowa 1:1 — nie wymaga zgody marketingowej,
+ * opcjonalnie e-mail. Wiadomość serwisowa 1:1 – nie wymaga zgody marketingowej,
  * ale jest blokowana po rezygnacji klienta z komunikacji (opt-out).
  */
 export async function sendClientMessageAction(input: {
@@ -169,7 +170,7 @@ export async function sendClientMessageAction(input: {
             to: user.email,
             subject: title,
             replyTo: salon?.email || undefined,
-            text: `${message}\n\n— ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz na tę wiadomość, aby skontaktować się z salonem${salon?.email ? ` (${salon.email})` : ""}.`,
+            text: `${message}\n\n– ${salon?.name ?? "Fresh Cut Barbershop"}\nOdpowiedz na tę wiadomość, aby skontaktować się z salonem${salon?.email ? ` (${salon.email})` : ""}.`,
             html: directMessageEmailHtml({ heading: title, body: message, salon }),
         });
         delivered.email = res.success;
@@ -180,7 +181,7 @@ export async function sendClientMessageAction(input: {
 
     revalidatePath(`/admin/users/${user.id}`);
     if (delivered.email === false) {
-        return { error: "Wiadomość w aplikacji wysłana, ale e-mail nie dotarł — sprawdź log doręczeń.", delivered };
+        return { error: "Wiadomość w aplikacji wysłana, ale e-mail nie dotarł – sprawdź log doręczeń.", delivered };
     }
     return { success: true, delivered };
 }
@@ -249,6 +250,14 @@ export async function toggleBlockUser(userId: string) {
             });
         });
 
+        if (!newBlockedState) {
+            await notifyUser(userId, {
+                title: "Konto odblokowane",
+                message: "Salon odblokował Twoje konto. Możesz znowu rezerwować wizyty online.",
+                type: "ANNOUNCEMENT",
+                linkUrl: "/reservations",
+            });
+        }
         revalidatePath("/admin/users");
         return { success: true, isBlocked: newBlockedState };
     } catch (error) {
@@ -1057,7 +1066,7 @@ export async function anonymizeClientAccountAction(userId: string, confirmationW
     revalidatePath("/admin/calendar");
 
     if (!authDeletion.ok) {
-        return { success: true, warning: "Dane zanonimizowano, ale konta logowania nie udało się usunąć — administratorzy dostali alert." };
+        return { success: true, warning: "Dane zanonimizowano, ale konta logowania nie udało się usunąć – administratorzy dostali alert." };
     }
     return { success: true };
 }

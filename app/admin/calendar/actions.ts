@@ -130,7 +130,7 @@ function normalizePlPhoneBody(raw?: string | null): string | null {
 
 /**
  * Szuka istniejącego (niezarchiwizowanego) klienta po numerze telefonu.
- * Preferuje konto zarejestrowane (isGuest: false), a wśród równorzędnych — najstarsze.
+ * Preferuje konto zarejestrowane (isGuest: false), a wśród równorzędnych – najstarsze.
  */
 async function findActiveCustomerByPhone(tx: Prisma.TransactionClient, phoneBody: string) {
     return tx.user.findFirst({
@@ -406,7 +406,7 @@ export async function updateAppointmentStatus(
     const adminUser = await assertPermission("MANAGE_APPOINTMENTS");
 
     if (newStatus === "COMPLETED") {
-        return { error: "Wizytę zamyka się przez „Rozlicz” (kasa) — wtedy powstaje prawidłowy zapis płatności." };
+        return { error: "Wizytę zamyka się przez „Rozlicz” (kasa) – wtedy powstaje prawidłowy zapis płatności." };
     }
 
     try {

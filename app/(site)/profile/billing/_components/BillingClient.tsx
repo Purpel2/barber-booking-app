@@ -10,6 +10,7 @@ import {
     getSubscriptionActivationStatus,
     createBillingPortalSessionAction,
     switchSubscriptionPlan,
+    cancelPlanChange,
     togglePauseSubscription,
     cancelSubscription,
     reactivateSubscription,
@@ -35,6 +36,7 @@ export interface BillingSubscription {
     paymentMethod: string;
     createdAt: string;
     plan: BillingPlan;
+    pendingPlan: { id: string; name: string; price: number } | null;
 }
 
 interface BillingClientProps {
@@ -170,6 +172,15 @@ export default function BillingClient({
         });
     };
 
+    const handleCancelPlanChange = () => {
+        if (!activeSubscription) return;
+        startTransition(async () => {
+            const res = await cancelPlanChange(activeSubscription.id);
+            if (res.success) notify.success(res.message);
+            else notify.error(res.message || "Nie udało się anulować zmiany pakietu.");
+        });
+    };
+
     const isPaused = activeSubscription?.status === "PAUSED";
     const isCanceled = activeSubscription?.status === "CANCELED";
     const isActive = Boolean(activeSubscription && !isPaused && !isCanceled);
@@ -185,8 +196,8 @@ export default function BillingClient({
             {activation !== "idle" && (
                 <div role="status" aria-live="polite" className="p-4 rounded-2xl border border-primary/30 bg-primary/10 text-sm text-on-surface">
                     {activation === "waiting"
-                        ? "Płatność przyjęta — aktywujemy pakiet (zwykle kilka sekund)…"
-                        : "Aktywacja trwa dłużej niż zwykle. Odśwież stronę za chwilę — jeśli karnet nadal się nie pojawi, skontaktuj się z salonem."}
+                        ? "Płatność przyjęta – aktywujemy pakiet (zwykle kilka sekund)…"
+                        : "Aktywacja trwa dłużej niż zwykle. Odśwież stronę za chwilę – jeśli karnet nadal się nie pojawi, skontaktuj się z salonem."}
                 </div>
             )}
             <section className="pb-6 border-b border-surface-container-high/80">
@@ -217,7 +228,7 @@ export default function BillingClient({
 
                             <div>
                                 <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-on-surface">
-                                    Fresh Cut VIP — {activeSubscription.plan.name}
+                                    Fresh Cut VIP – {activeSubscription.plan.name}
                                 </h2>
                                 <div className="mt-2 flex items-baseline gap-2">
                                     <span className="font-headline text-3xl sm:text-4xl font-black text-primary">
@@ -227,6 +238,22 @@ export default function BillingClient({
                                         / {activeSubscription.plan.interval}
                                     </span>
                                 </div>
+                                {activeSubscription.pendingPlan && (
+                                    <div className="mt-3 rounded-xl border border-primary/30 bg-primary/10 p-3 space-y-2" data-testid="pending-plan">
+                                        <p className="text-xs text-on-surface">
+                                            Od <strong>{formattedExpiresAt}</strong>: pakiet <strong>{activeSubscription.pendingPlan.name}</strong> ({activeSubscription.pendingPlan.price} zł / {activeSubscription.plan.interval}).
+                                            Do tego dnia korzystasz z obecnego pakietu.
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={handleCancelPlanChange}
+                                            disabled={isPending}
+                                            className="min-h-11 px-3 rounded-xl text-xs font-semibold bg-surface-container-high border border-outline-variant/20 text-on-surface hover:text-primary cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        >
+                                            Anuluj zmianę
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </div>
 
@@ -250,8 +277,8 @@ export default function BillingClient({
                                     <button
                                         type="button"
                                         onClick={() => setIsChangePlanOpen(true)}
-                                        disabled={isPending || isPaused}
-                                        title={isPaused ? "Wznów karnet, aby zmienić pakiet" : undefined}
+                                        disabled={isPending || isPaused || !renewsAutomatically}
+                                        title={isPaused ? "Wznów karnet, aby zmienić pakiet" : !renewsAutomatically ? "Włącz automatyczne odnawianie, aby zmienić pakiet" : undefined}
                                         className="flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer disabled:opacity-50 bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10 whitespace-nowrap"
                                     >
                                         Zmień pakiet
@@ -348,7 +375,7 @@ export default function BillingClient({
                                         </h4>
                                         {plan.isPopular && (
                                             <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/15 border border-primary/25 px-2.5 py-0.5 rounded-md">
-                                                Polecany
+                                                Najczęściej wybierany
                                             </span>
                                         )}
                                     </div>
@@ -450,6 +477,9 @@ export default function BillingClient({
                                 <h3 className="font-headline font-bold text-xl text-on-surface mt-0.5">
                                     Wybierz pakiet VIP
                                 </h3>
+                                <p className="text-xs text-on-surface-variant mt-1">
+                                    Nowy pakiet zacznie działać od {formattedExpiresAt}, czyli od kolejnego odnowienia. Do tego dnia zostaje obecny pakiet i jego wizyty, bez dopłat.
+                                </p>
                             </div>
                             <button
                                 type="button"
@@ -463,6 +493,9 @@ export default function BillingClient({
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             {availablePlans.map((plan) => {
                                 const isCurrent = activeSubscription?.plan.id === plan.id;
+                                const isScheduled = activeSubscription?.pendingPlan?.id === plan.id;
+                                const hasPending = Boolean(activeSubscription?.pendingPlan);
+                                const selectDisabled = (isCurrent && !hasPending) || isScheduled || isPending;
 
                                 return (
                                     <div
@@ -483,9 +516,13 @@ export default function BillingClient({
                                                     <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/25 px-2 py-0.5 rounded">
                                                         Twój plan
                                                     </span>
+                                                ) : isScheduled ? (
+                                                    <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/25 px-2 py-0.5 rounded">
+                                                        Od {formatDate(activeSubscription!.expiresAt, "d MMM")}
+                                                    </span>
                                                 ) : plan.isPopular ? (
                                                     <span className="text-xs font-bold uppercase tracking-wider text-primary bg-primary/15 px-2 py-0.5 rounded">
-                                                        Popularny
+                                                        Najczęściej wybierany
                                                     </span>
                                                 ) : null}
                                             </div>
@@ -511,14 +548,14 @@ export default function BillingClient({
 
                                         <button
                                             type="button"
-                                            disabled={isCurrent || isPending}
+                                            disabled={selectDisabled}
                                             onClick={() => handlePlanSelect(plan.id)}
-                                            className={`mt-5 w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer ${isCurrent
+                                            className={`mt-5 w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer ${(isCurrent && !hasPending) || isScheduled
                                                 ? "bg-surface-container-high text-on-surface-variant cursor-not-allowed opacity-70"
                                                 : "bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10"
                                                 }`}
                                         >
-                                            {isCurrent ? "Aktualnie wybrany" : "Wybierz plan"}
+                                            {isCurrent ? (hasPending ? "Zostań przy obecnym" : "Aktualnie wybrany") : isScheduled ? "Zaplanowany" : "Wybierz od odnowienia"}
                                         </button>
                                     </div>
                                 );

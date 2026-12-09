@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import type Stripe from "stripe";
 import { cancelExpiredCheckout, confirmOnlinePayment } from "@/lib/finance/online-payment";
 import { syncSubscriptionFromStripe } from "@/lib/membership/billing";
+import { notifyVipEnded, notifyVipPaymentFailed, notifyVipRenewed } from "@/lib/membership/vip-notifications";
 import { linkStripeCustomer, recordInvoicePaid, recordChargeReceipt } from "@/lib/finance/stripe-documents";
 
 /** ID subskrypcji Stripe dla zdarzeń Klubu VIP (Checkout w trybie subskrypcji, zmiany subskrypcji, faktury). */
@@ -85,7 +86,13 @@ export async function POST(req: NextRequest) {
         try {
             const sub = await stripe.subscriptions.retrieve(membershipSubscriptionId);
             await syncSubscriptionFromStripe(sub);
-            if (event.type === "invoice.paid") await recordInvoicePaid(event.data.object as Stripe.Invoice, sub.id);
+            if (event.type === "invoice.paid") {
+                const invoice = event.data.object as Stripe.Invoice;
+                await recordInvoicePaid(invoice, sub.id);
+                if (invoice.billing_reason === "subscription_cycle") await notifyVipRenewed(sub.id);
+            }
+            if (event.type === "invoice.payment_failed") await notifyVipPaymentFailed(sub.id);
+            if (event.type === "customer.subscription.deleted") await notifyVipEnded(sub.id);
             if (event.type === "checkout.session.completed") {
                 const session = event.data.object as Stripe.Checkout.Session;
                 await linkStripeCustomer(session.metadata?.userId ?? session.client_reference_id, session.customer);

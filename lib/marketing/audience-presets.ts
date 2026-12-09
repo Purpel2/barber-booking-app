@@ -30,7 +30,7 @@ export interface AudienceUserInput {
 
 const DAY = 86_400_000;
 
-/** Czy klient należy do grupy (czysta funkcja — testowalna). */
+/** Czy klient należy do grupy (czysta funkcja – testowalna). */
 export function matchesPreset(u: AudienceUserInput, preset: AudiencePreset, now: Date, barberId?: string): boolean {
     const daysSince = u.lastVisit ? (now.getTime() - u.lastVisit.at.getTime()) / DAY : null;
     switch (preset) {

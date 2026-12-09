@@ -12,7 +12,7 @@ const dateFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", da
 
 /**
  * Zgłoszenia z formularza kontaktowego: Nowe (czeka na salon) → Odpowiedziane (czeka na klienta) → Zamknięte / Archiwum.
- * Zgłoszenie z konta to wątek — klient odpisuje i zamyka sprawę w „Wiadomości → Moje zgłoszenia”.
+ * Zgłoszenie z konta to wątek – klient odpisuje i zamyka sprawę w „Wiadomości → Moje zgłoszenia”.
  */
 export function InboxPanel({ initialItems }: { initialItems: InboxItem[] }) {
     const [items, setItems] = useState(initialItems);
@@ -63,7 +63,7 @@ export function InboxPanel({ initialItems }: { initialItems: InboxItem[] }) {
             const res = await closeInquiryAction(item.id);
             if (res.error) return void notify.error(res.error);
             update(item.id, { status: "CLOSED", closedAt: new Date().toISOString(), closedBy: "SALON" });
-            notify.success(item.linkedToAccount ? "Sprawa zamknięta — klient dostał powiadomienie." : "Sprawa zamknięta.");
+            notify.success(item.linkedToAccount ? "Sprawa zamknięta – klient dostał powiadomienie." : "Sprawa zamknięta.");
         });
 
     const move = (item: InboxItem, to: InquiryStatus) => {
@@ -175,7 +175,7 @@ export function InboxPanel({ initialItems }: { initialItems: InboxItem[] }) {
                                     )}
                                 </p>
                                 <p className="text-xs text-on-surface-variant mt-1">
-                                    {open.linkedToAccount ? "Zgłoszenie z konta — klient widzi wątek w aplikacji." : "Nadawca bez konta — odpowiedź tylko e-mailem."}
+                                    {open.linkedToAccount ? "Zgłoszenie z konta – klient widzi wątek w aplikacji." : "Nadawca bez konta – odpowiedź tylko e-mailem."}
                                 </p>
                             </div>
                             <div className="flex flex-wrap gap-2">

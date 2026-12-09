@@ -10,7 +10,7 @@ import { deliveryStatusForResendEvent, verifyResendSignature } from "@/lib/notif
 export async function POST(req: NextRequest) {
     const secret = process.env.RESEND_WEBHOOK_SECRET?.trim();
     if (!secret) {
-        console.error("[resend-webhook] RESEND_WEBHOOK_SECRET nie jest ustawiony — zdarzenie odrzucone.");
+        console.error("[resend-webhook] RESEND_WEBHOOK_SECRET nie jest ustawiony – zdarzenie odrzucone.");
         return NextResponse.json({ error: "Webhook nieskonfigurowany." }, { status: 503 });
     }
 
