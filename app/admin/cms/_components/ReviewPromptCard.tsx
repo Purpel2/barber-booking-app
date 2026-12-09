@@ -45,7 +45,7 @@ export function ReviewPromptCard({ initial }: { initial: ReviewPromptSettings })
                     <input type="number" min={1} max={72} value={settings.delayHours} onChange={(e) => setSettings({ ...settings, delayHours: Number(e.target.value) })} className={`${field} mt-1 tabular-nums`} />
                 </label>
             </div>
-            <button type="button" onClick={save} disabled={isPending} className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold disabled:opacity-50 cursor-pointer">
+            <button type="button" onClick={save} disabled={isPending} className="inline-flex min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">
                 {isPending ? "Zapisywanie…" : "Zapisz"}
             </button>
         </section>

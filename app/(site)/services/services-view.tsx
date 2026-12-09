@@ -22,15 +22,11 @@ export type ServiceItem = {
     vipBenefit?: VipBenefitType | null;
 };
 
-export type ServicesVipSummary = {
-    planName: string;
-    fullRemaining: number;
-    refreshRemaining: number;
-    refreshTotal: number;
-    until: string;
-};
+export type ServicesVipSummary = VipBalanceSummary;
 
-import { formatDate, formatPLN, pluralPl } from "@/lib/format";
+import { formatPLN } from "@/lib/format";
+import { VipBalanceBar } from "@/lib/ui/VipBalanceBar";
+import type { VipBalanceSummary } from "@/lib/membership/vip-booking";
 
 interface ServicesViewProps {
     services: ServiceItem[];
@@ -54,18 +50,10 @@ function formatPrice(amount: number): string {
     });
 }
 
-/** Tekst paska Klubu VIP: pozostałe wizyty i odświeżenia w bieżącym okresie. */
-function vipBalanceText(vip: ServicesVipSummary): string {
-    const until = formatDate(vip.until, "d MMMM");
-    const parts = [`${vip.fullRemaining} ${pluralPl(vip.fullRemaining, "wizyta", "wizyty", "wizyt")}`];
-    if (vip.refreshTotal > 0) parts.push(`${vip.refreshRemaining} ${pluralPl(vip.refreshRemaining, "odświeżenie", "odświeżenia", "odświeżeń")}`);
-    if (vip.fullRemaining === 0 && vip.refreshRemaining === 0) return `Pula na ten okres wykorzystana. Nowa od ${until}.`;
-    return `${pluralPl(vip.fullRemaining, "Została", "Zostały", "Zostało")} Ci ${parts.join(" i ")} do ${until}.`;
-}
-
 /**
  * Cennik w kartach z filtrem kategorii: nazwa, cena, czas trwania, opis i przycisk rezerwacji
- * (niezalogowanego klienta kieruje na logowanie). Na końcu karta Klubu VIP.
+ * (niezalogowanego klienta kieruje na logowanie). Klient z pakietem VIP widzi nad cennikiem saldo, a przy usługach
+ * objętych pakietem znaczek VIP i cenę 0 zł. Na końcu karta Klubu VIP.
  * @param services - Usługi do wyświetlenia.
  * @param isLoggedIn - Czy klient jest zalogowany.
  * @param salonPhone - Telefon salonu do kontaktu albo null.
@@ -81,19 +69,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null, 
 
     return (
         <div>
-            {vip && (
-                <div className="mb-8 flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-4" data-testid="services-vip-balance">
-                    <span className="shrink-0 rounded-xl bg-primary p-2 text-on-primary" aria-hidden>
-                        <Crown className="w-4 h-4" />
-                    </span>
-                    <div className="min-w-0">
-                        <p className="text-sm font-bold text-on-surface">
-                            Klub VIP · {vip.planName}: <span className="font-semibold">{vipBalanceText(vip)}</span>
-                        </p>
-                        <p className="text-xs text-on-surface-variant mt-0.5">Z pakietu: jedna usługa główna na wizytę.</p>
-                    </div>
-                </div>
-            )}
+            {vip && <VipBalanceBar vip={vip} className="mb-8" testId="services-vip-balance" />}
             <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-12 border-b border-outline-variant/10 pb-6 relative">
                 {CATEGORIES.map((tab) => {
                     const isActive = selectedCategory === tab.id;
@@ -276,7 +252,7 @@ export default function ServicesView({ services, isLoggedIn, salonPhone = null, 
                         </p>
                         <Link
                             href="/membership"
-                            className="inline-flex items-center justify-center w-full bg-primary text-on-primary px-6 py-3.5 rounded-xl font-headline font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.98] transition-all shadow-lg shadow-primary/20 cursor-pointer"
+                            className="inline-flex items-center justify-center w-full bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary px-6 py-3.5 rounded-xl font-headline font-bold text-xs uppercase tracking-widest transition-all shadow-lg shadow-primary/20 cursor-pointer"
                         >
                             Zobacz plany
                         </Link>

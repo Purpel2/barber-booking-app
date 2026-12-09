@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 import { RouteErrorCard } from "@/app/components/errors/RouteErrorCard";
+import { EmergencyContact } from "@/lib/ui/EmergencyContact";
 
-/** Błąd renderowania na stronie publicznej: nawigacja i stopka zostają, zastępowana jest tylko treść strony. */
+/** Błąd renderowania na stronie publicznej: nawigacja i stopka zostają, zastępowana jest tylko treść strony; pod opisem telefon salonu do rezerwacji. */
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
     useEffect(() => {
         console.error("[Site] Nieobsłużony błąd strony:", error);
@@ -17,6 +18,8 @@ export default function SiteError({ error, reset }: { error: Error & { digest?: 
             onRetry={reset}
             homeHref="/"
             homeLabel="Strona główna"
-        />
+        >
+            <EmergencyContact />
+        </RouteErrorCard>
     );
 }

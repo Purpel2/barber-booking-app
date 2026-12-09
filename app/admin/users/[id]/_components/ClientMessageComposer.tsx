@@ -54,7 +54,7 @@ export function ClientMessageComposer({
             footer={
                 <div className="flex justify-end gap-2 w-full">
                     <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl text-xs bg-surface-input border border-surface-container-high text-on-surface-variant cursor-pointer">Anuluj</button>
-                    <button type="button" onClick={send} disabled={isPending || !message.trim() || !title.trim()} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer">
+                    <button type="button" onClick={send} disabled={isPending || !message.trim() || !title.trim()} className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">
                         {isPending ? "Wysyłanie…" : "Wyślij"}
                     </button>
                 </div>

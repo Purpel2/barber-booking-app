@@ -26,7 +26,7 @@ export default function UserDetailClient({ initialProfile, canManageCodes = fals
     const tabs: [Tab, string][] = [
         ["overview", "Podgląd i dane"],
         ["visits", `Historia wizyt (${profile.reservations.length})`],
-        ["finances", "Finanse"],
+        ...(profile.canViewFinances ? ([["finances", "Finanse"]] as [Tab, string][]) : []),
         ["gdpr", "RODO i zgody"],
     ];
 

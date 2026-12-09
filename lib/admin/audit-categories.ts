@@ -20,7 +20,7 @@ export const AUDIT_CATEGORIES: AuditCategoryDef[] = [
     { id: "STAFF", label: "Personel i grafik", exact: [], prefixes: ["BARBER_", "SCHEDULE_", "TIME_OFF_", "STAFF_"] },
     { id: "COMMUNICATION", label: "Komunikacja", exact: [], prefixes: ["BROADCAST_", "CAMPAIGN_", "CONTACT_INQUIRY_", "SEGMENT_", "REVIEW_PROMPT_"] },
     { id: "CONTENT", label: "Oferta i treści", exact: ["UPDATE_SERVICE"], prefixes: ["FAQ_", "REVIEW_", "PORTFOLIO_", "PROMOTION_", "SERVICE_"] },
-    { id: "SETTINGS", label: "Ustawienia salonu", exact: [], prefixes: ["SALON_SETTINGS_", "OPENING_HOURS_"] },
+    { id: "SETTINGS", label: "Ustawienia salonu", exact: [], prefixes: ["SALON_SETTINGS_", "OPENING_HOURS_", "LEGAL_DOCUMENT_"] },
 ];
 
 export const AUDIT_CATEGORY_LABEL: Record<AuditCategoryId, string> = {

@@ -151,12 +151,8 @@ const STATUS_COLOR_CONFIG: Record<AvatarStatus, string> = {
 };
 
 /**
- * KANONICZNY komponent awatara osoby (klient, fryzjer, administrator) dla całej aplikacji.
- * Nie renderuj awatarów ręcznie (<Image> + inicjały) – zawsze używaj tego komponentu.
- *
- * Uniwersalny komponent awatara osoby (klienta, fryzjera, administratora).
- * Obsługuje wgrywane zdjęcia, fallbacki inicjałów z deterministycznym kolorem
- * oraz ikony neutralne, zapobiegając pustym miejscom przy błędzie ładowania.
+ * Jedyny komponent awatara osoby (klient, barber, administrator) w aplikacji – awatarów nie składa się ręcznie z <Image> i inicjałów.
+ * Obsługuje wgrane zdjęcia, inicjały z deterministycznym kolorem i ikonę neutralną, więc przy błędzie ładowania nie zostaje puste miejsce.
  */
 export function Avatar({
     src,

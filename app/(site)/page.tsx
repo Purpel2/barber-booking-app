@@ -75,7 +75,7 @@ export default async function Home() {
             </MotionHeroFade>
             <MotionHeroFade delay={0.6}>
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 sm:w-auto">
-                <Link href={bookingHref} className="bg-primary text-on-primary px-10 py-5 rounded-lg font-headline font-extrabold tracking-widest text-base hover:scale-105 transition-transform text-center">
+                <Link href={bookingHref} className="bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary px-10 py-5 rounded-xl font-headline font-extrabold tracking-widest text-base transition-all text-center">
                   UMÓW WIZYTĘ
                 </Link>
                 <Link

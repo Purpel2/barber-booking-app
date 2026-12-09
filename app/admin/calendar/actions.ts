@@ -568,7 +568,7 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
     const adminUser = await assertPermission("MANAGE_APPOINTMENTS");
 
     if (!data.date || !data.time || !data.barberId || !data.serviceIds || data.serviceIds.length === 0) {
-        return { error: "Wypełnij wszystkie wymagane pola (data, godzina, fryzjer, co najmniej jedna usługa)." };
+        return { error: "Wypełnij wszystkie wymagane pola (data, godzina, barber, co najmniej jedna usługa)." };
     }
 
     try {
@@ -610,7 +610,7 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
             });
 
             if (!barber || !barber.isActive) {
-                return { error: "Wybrany fryzjer nie istnieje lub jest nieaktywny." };
+                return { error: "Wybrany barber nie istnieje lub jest nieaktywny." };
             }
 
             const dayOfWeek = isoDayOfWeekFromKey(data.date);
@@ -636,15 +636,15 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
                 return {
                     code: "OUT_OF_HOURS" as const,
                     error: !isWorking
-                        ? `Fryzjer ${barber.name} nie pracuje w tym dniu. Potwierdź wizytę poza godzinami, jeśli jest uzgodniona.`
-                        : `Wizyta wykracza poza godziny pracy fryzjera (${minutesToTimeString(workStart)} - ${minutesToTimeString(workEnd)}). Potwierdź wizytę poza godzinami, jeśli jest uzgodniona.`,
+                        ? `${barber.name} nie pracuje w tym dniu.`
+                        : `Wizyta wykracza poza godziny pracy barbera (${minutesToTimeString(workStart)}–${minutesToTimeString(workEnd)}).`,
                 };
             }
 
             const brk = daily.breaks.find((b) => b.endMinute > b.startMinute && startMinInWarsaw < b.endMinute && endMinInWarsaw > b.startMinute);
             if (brk) {
                 return {
-                    error: `Wybrany termin nachodzi na przerwę fryzjera (${minutesToTimeString(brk.startMinute)} - ${minutesToTimeString(brk.endMinute)}).`,
+                    error: `Wybrany termin nachodzi na przerwę barbera (${minutesToTimeString(brk.startMinute)} - ${minutesToTimeString(brk.endMinute)}).`,
                 };
             }
 
@@ -656,7 +656,7 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
                 },
             });
             if (dayOff) {
-                return { error: `Fryzjer ma w tym terminie zaplanowany dzień wolny / urlop (${dayOff.reason || "Urlop"}).` };
+                return { error: `Barber ma w tym terminie zaplanowany dzień wolny / urlop (${dayOff.reason || "Urlop"}).` };
             }
 
             const blockedInfo = await getBlockedRangesForTarget({
@@ -706,7 +706,7 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
                 const restriction = await checkClientBarberRestriction(existingUser.id, data.barberId);
                 if (restriction.isRestricted) {
                     return {
-                        error: restriction.reason || "Wybrany fryzjer posiada regułę zakazu obsługi tego klienta.",
+                        error: restriction.reason || "Wybrany barber posiada regułę zakazu obsługi tego klienta.",
                     };
                 }
                 userId = existingUser.id;
@@ -739,7 +739,7 @@ export async function createManualAppointment(data: ManualAppointmentInput) {
                     const restriction = await checkClientBarberRestriction(customer.id, data.barberId);
                     if (restriction.isRestricted) {
                         return {
-                            error: restriction.reason || "Wybrany fryzjer posiada regułę zakazu obsługi tego klienta.",
+                            error: restriction.reason || "Wybrany barber posiada regułę zakazu obsługi tego klienta.",
                         };
                     }
                 } else {

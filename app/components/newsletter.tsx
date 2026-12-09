@@ -35,7 +35,7 @@ export default function Newsletter() {
             notify.success("Zapisano. Nowości i oferty będziemy wysyłać na Twój e-mail.");
         });
 
-    const cta = "inline-flex items-center justify-center gap-2 min-h-12 px-8 bg-primary text-on-primary font-headline font-black text-sm tracking-widest uppercase rounded-xl hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+    const cta = "inline-flex items-center justify-center gap-2 min-h-12 px-8 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-headline font-black text-sm tracking-widest uppercase rounded-xl transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
     return (
         <section className="py-12 px-6 sm:px-8 text-center bg-surface-container-low border-t border-outline-variant/10">

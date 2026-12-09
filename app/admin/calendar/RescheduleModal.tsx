@@ -165,7 +165,7 @@ export function RescheduleModal({
 
     const handleSubmit = () => {
         if (!selectedBarberId || !selectedDate || !selectedTime) {
-            notify.error("Wybierz fryzjera, datę oraz godzinę z siatki!");
+            notify.error("Wybierz barbera, datę oraz godzinę z siatki!");
             return;
         }
 
@@ -214,7 +214,7 @@ export function RescheduleModal({
                 type="button"
                 onClick={handleSubmit}
                 disabled={isPending || !selectedTime || Boolean(selectedSlotError) || !reasonText(reason)}
-                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed text-on-primary text-xs font-bold uppercase tracking-wide shadow-lg shadow-primary/25 flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed text-on-primary text-xs font-bold uppercase tracking-wide shadow-lg shadow-primary/25 flex items-center gap-2 transition-colors cursor-pointer min-h-11"
             >
                 {isPending ? (
                     <>
@@ -235,7 +235,7 @@ export function RescheduleModal({
         <Modal guardUnsavedChanges
             isOpen={isOpen}
             onClose={onClose}
-            title="Przełóż wizytę / Zmień fryzjera"
+            title="Przełóż wizytę / zmień barbera"
             subtitle="Wybierz nowy termin i barbera"
             icon={<ArrowRightLeft className="w-5 h-5 text-primary" />}
             size="xl"
@@ -285,7 +285,7 @@ export function RescheduleModal({
 
             <div className="mb-4">
                 <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider block mb-2">
-                    1. Wybierz fryzjera:
+                    Barber
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {barbers.map((b) => {
@@ -321,7 +321,7 @@ export function RescheduleModal({
 
             <div className="mb-5">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">2. Wybierz nowy dzień:</span>
+                    <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">Nowy dzień</span>
                     <div className="flex items-center gap-1">
                         <button type="button" onClick={() => handleDateChange(shiftDays(selectedDate, -7))} aria-label="Poprzedni tydzień" className="min-h-11 min-w-11 rounded-xl inline-flex items-center justify-center bg-surface-container-high text-on-surface hover:bg-surface-container-highest cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                             <ChevronLeft className="w-4 h-4" aria-hidden />
@@ -375,7 +375,7 @@ export function RescheduleModal({
             <div className="mb-5">
                 <div className="flex items-center justify-between mb-2.5">
                     <label className="text-xs font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
-                        <span>3. Wybierz godzinę rozpoczęcia ({durationMinutes} min):</span>
+                        <span>Godzina rozpoczęcia ({durationMinutes} min)</span>
                         {isLoadingAvailability && <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />}
                     </label>
                     <div className="hidden sm:flex items-center gap-3 text-xs text-on-surface-variant">
@@ -443,7 +443,7 @@ export function RescheduleModal({
 
                                 if (isChosen) {
                                     badgeStyle =
-                                        "bg-primary text-background font-bold border-primary shadow-lg shadow-primary/30 ring-2 ring-primary/40";
+                                        "bg-primary text-on-primary font-bold border-primary shadow-lg shadow-primary/30 ring-2 ring-primary/40";
                                 }
 
                                 return (
@@ -498,7 +498,7 @@ export function RescheduleModal({
                             </span>{" "}
                             ({durationMinutes} min)
                             <div className="text-xs text-success-fg">
-                                Fryzjer: <strong>{currentBarber?.name || "Wybrany"}</strong>
+                                Barber: <strong>{currentBarber?.name || "Wybrany"}</strong>
                             </div>
                         </div>
                     </div>

@@ -240,7 +240,7 @@ export function CampaignComposer({ barbers }: { barbers: { id: string; name: str
                     type="button"
                     disabled={!canSend}
                     onClick={() => setConfirmOpen(true)}
-                    className="w-full min-h-11 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-primary-hover disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-full min-h-11 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
                 >
                     {scheduleOn ? <CalendarClock className="w-4 h-4" aria-hidden /> : <Send className="w-4 h-4" aria-hidden />}
                     {isPending ? "Zapisywanie…" : scheduleOn ? "Zaplanuj kampanię" : "Wyślij kampanię"}

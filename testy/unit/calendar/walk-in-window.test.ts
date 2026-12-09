@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { findFreeWindow, pickAnyBarber, walkInStartMinute } from "@/lib/admin/fast-walkin";
+import { findFreeWindow, findFreeWindows, pickAnyBarber, walkInStartMinute } from "@/lib/admin/fast-walkin";
 
 describe("Okno wolnego czasu dla walk-inu", () => {
     const slots = (from: number, to: number, busy: number[] = []) =>
@@ -13,6 +13,14 @@ describe("Okno wolnego czasu dla walk-inu", () => {
         const w = findFreeWindow(slots(540, 1200, [840, 855]), 847);
         expect(w).toMatchObject({ isNow: false, startMinute: 870 });
         expect(walkInStartMinute(w!, 847)).toBe(870);
+    });
+    it("lista okien dnia: każda luka między wizytami osobno, z liczbą minut", () => {
+        const ws = findFreeWindows(slots(840, 1080, [900, 915, 960, 975, 990, 1005, 1020, 1035, 1050]), 847);
+        expect(ws.map((w) => [w.startMinute, w.gapMinutes, w.isNow])).toEqual([
+            [847, 53, true],
+            [930, 30, false],
+            [1065, 15, false],
+        ]);
     });
     it("brak okna do końca dnia", () => {
         expect(findFreeWindow(slots(540, 600), 700)).toBeNull();

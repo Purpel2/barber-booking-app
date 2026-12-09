@@ -45,7 +45,7 @@ export default function AdminError({ error, reset }: AdminErrorProps) {
                     <button
                         type="button"
                         onClick={() => reset()}
-                        className="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        className="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <RotateCcw className="w-4 h-4" />
                         <span>Spróbuj ponownie</span>

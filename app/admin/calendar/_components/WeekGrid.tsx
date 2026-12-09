@@ -59,7 +59,7 @@ export function WeekGrid({ data, colorMode, onSelectAppointment, onCellClick, on
                         return (
                             <div key={dayStr} className={`p-2.5 text-center border-r border-surface-container-high/60 last:border-r-0 ${isDayToday ? "bg-primary/10" : ""}`}>
                                 <span className="text-xs font-bold text-on-surface-variant uppercase tracking-wider block">{format(day, "EEEE", { locale: pl })}</span>
-                                <span className={`text-xs sm:text-sm font-black tabular-nums inline-block px-2 py-0.5 rounded-lg mt-0.5 ${isDayToday ? "bg-primary text-background shadow-xs" : "text-on-surface"}`}>
+                                <span className={`text-xs sm:text-sm font-black tabular-nums inline-block px-2 py-0.5 rounded-lg mt-0.5 ${isDayToday ? "bg-primary text-on-primary shadow-xs" : "text-on-surface"}`}>
                                     {format(day, "d MMM", { locale: pl })}
                                 </span>
                             </div>

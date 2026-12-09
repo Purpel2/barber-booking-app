@@ -127,7 +127,7 @@ export default async function ProfilePage() {
                             className="shadow-lg shadow-black/40"
                         />
                         {isVipMember && (
-                            <div className="absolute -bottom-1.5 -right-1.5 bg-primary text-background text-xs font-black px-2 py-0.5 rounded-md uppercase tracking-wider shadow-md z-10">
+                            <div className="absolute -bottom-1.5 -right-1.5 bg-primary text-on-primary text-xs font-black px-2 py-0.5 rounded-md uppercase tracking-wider shadow-md z-10">
                                 VIP
                             </div>
                         )}
@@ -281,7 +281,7 @@ export default async function ProfilePage() {
                         ) : (
                             <Link
                                 href="/reservations"
-                                className="w-full py-2.5 bg-primary text-background rounded-xl text-xs font-bold uppercase tracking-wider text-center hover:bg-primary-hover transition-colors"
+                                className="inline-flex w-full py-2.5 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-colors min-h-11 items-center justify-center"
                             >
                                 Zarezerwuj wizytę
                             </Link>
@@ -485,7 +485,7 @@ export default async function ProfilePage() {
                     <div className="mt-6 pt-4 border-t border-surface-container-high/60">
                         <Link
                             href={isVipMember ? "/profile/billing" : "/membership"}
-                            className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-primary text-background font-bold text-xs uppercase tracking-wider hover:bg-primary-hover transition-all text-center shadow-md shadow-primary/10"
+                            className="flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs uppercase tracking-wider transition-all text-center shadow-md shadow-primary/10 min-h-11"
                         >
                             <span>{isVipMember ? "Zarządzaj" : "Dołącz do VIP"}</span>
                             <ChevronRight className="w-3.5 h-3.5" />

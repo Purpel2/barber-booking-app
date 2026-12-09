@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, LogOut, Search, Store, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, LogOut, Search, UserRound } from "lucide-react";
 import { ShortcutKeys, useIsMacPlatform } from "@/app/admin/_kit/ui/Kbd";
 import { Avatar } from "@/lib/ui/Avatar";
 import { BrandMarkIcon } from "@/lib/ui/BrandMark";
@@ -69,7 +69,7 @@ export default function AdminTopBar({ user }: AdminTopBarProps) {
     };
 
     return (
-        <header className="sticky top-0 w-full z-40 bg-surface-container-lowest/80 backdrop-blur-md border-b border-surface-container-high/60">
+        <header className="sticky top-0 w-full z-40 print:hidden bg-surface-container-lowest/80 backdrop-blur-md border-b border-surface-container-high/60">
             <div className="h-16 flex items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 3xl:px-14 4xl:px-16 max-w-680 mx-auto">
                 <div className="flex items-center gap-2 min-w-0">
                     <Link
@@ -148,9 +148,9 @@ export default function AdminTopBar({ user }: AdminTopBarProps) {
                                     <p className="text-sm font-semibold text-on-surface truncate">{user.fullName}</p>
                                     <p className="text-xs text-on-surface-variant">{roleLabel(user.role)}</p>
                                 </div>
-                                <Link href="/" role="menuitem" onClick={() => setMenuOpen(false)} className={itemClass}>
-                                    <Store className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                                    Strona salonu
+                                <Link href="/" role="menuitem" onClick={() => setMenuOpen(false)} className={`${itemClass} text-danger-fg`}>
+                                    <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                    Opuść panel
                                 </Link>
                                 <Link href="/profile" role="menuitem" onClick={() => setMenuOpen(false)} className={itemClass}>
                                     <UserRound className="w-4 h-4 text-on-surface-variant shrink-0" aria-hidden="true" />

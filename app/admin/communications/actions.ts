@@ -203,7 +203,7 @@ export async function getCommunicationsData(): Promise<CommunicationsData> {
 import { getCustomTemplates, type CustomCommunicationTemplate } from "@/lib/communication-templates";
 
 /**
- * Wyszukuje rezerwacje dotknięte nagłą nieobecnością fryzjera w danym dniu.
+ * Wyszukuje rezerwacje dotknięte nagłą nieobecnością barbera w danym dniu.
  */
 export async function findAffectedAppointments(barberId: string, dateStr: string): Promise<AffectedAppointment[]> {
     await assertPermission("MANAGE_COMMUNICATIONS");
@@ -244,7 +244,7 @@ export async function findAffectedAppointments(barberId: string, dateStr: string
 }
 
 /**
- * Rozsyła awaryjny alert o nagłej nieobecności fryzjera (wolne na żądanie)
+ * Rozsyła awaryjny alert o nagłej nieobecności barbera (wolne na żądanie)
  * z 24h oknem na przełożenie wizyty lub automatyczny zwrot środków.
  */
 export async function sendEmergencyAbsenceAlert(barberId: string, dateStr: string, customNotice?: string) {
@@ -269,7 +269,7 @@ export async function sendEmergencyAbsenceAlert(barberId: string, dateStr: strin
         }),
     ]);
 
-    if (!barber) return { error: "Nie znaleziono fryzjera w bazie salonu." };
+    if (!barber) return { error: "Nie znaleziono barbera w bazie salonu." };
     if (reservations.length === 0) return { error: "Brak zaplanowanych rezerwacji dla tego barbera w wybranym dniu." };
 
     const barberName = barber.name;

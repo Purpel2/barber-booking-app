@@ -12,7 +12,6 @@ import { CHAIR_TIP_PRESETS } from "@/lib/finance/checkout-totals";
 import type { ChairDayAppointment } from "../actions";
 import { useChairCheckout } from "./use-chair-checkout";
 import { minuteToHHMM } from "../../_lib/day-key";
-import { KeyHint } from "../../_lib/KeyHint";
 import { BTN_GHOST, BTN_PRIMARY, CARD, FOCUS_RING, PANE, SECTION_LABEL } from "../../_lib/ui";
 
 const METHODS: { id: PosPaymentType; label: string; icon: typeof Banknote }[] = [
@@ -53,9 +52,8 @@ export function CheckoutPanel({ appointment: a, onCancel, onDone }: CheckoutPane
     return (
         <section aria-label={`Rozliczenie: ${a.client.fullName}`} className={`${PANE} flex flex-col min-h-0`}>
             <header className="p-4 md:p-5 flex items-center gap-3 border-b border-outline-variant/30">
-                <button type="button" onClick={onCancel} className={`${BTN_GHOST} px-3`} aria-label="Wróć do karty klienta" aria-keyshortcuts="Escape">
+                <button type="button" onClick={onCancel} className={`${BTN_GHOST} px-3`} aria-label="Wróć do karty klienta">
                     <ArrowLeft className="w-5 h-5" aria-hidden />
-                    <KeyHint k="Esc" />
                 </button>
                 <div className="min-w-0">
                     <h2 className="font-headline text-xl font-bold truncate">Rozliczenie</h2>

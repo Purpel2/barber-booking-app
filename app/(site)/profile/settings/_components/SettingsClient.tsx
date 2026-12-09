@@ -409,7 +409,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                                 <button
                                     type="submit"
                                     disabled={isPending}
-                                    className="px-5 py-2.5 rounded-xl bg-primary text-background text-xs font-bold uppercase tracking-wider hover:bg-primary-hover transition-colors shadow-md shadow-primary/10 cursor-pointer disabled:opacity-50 flex items-center gap-2"
+                                    className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold uppercase tracking-wider transition-colors shadow-md shadow-primary/10 cursor-pointer disabled:opacity-50 flex items-center gap-2 min-h-11"
                                 >
                                     {isPending ? (
                                         <>
@@ -622,7 +622,7 @@ export default function SettingsClient({ user, barbers, isVip, notice = null }: 
                                 <button
                                     type="submit"
                                     disabled={isPending || !newEmail}
-                                    className="px-5 py-2.5 rounded-xl bg-primary text-background text-xs font-bold uppercase tracking-wider hover:bg-primary-hover transition-colors cursor-pointer shadow-md shadow-primary/10 disabled:opacity-50"
+                                    className="inline-flex px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-md shadow-primary/10 disabled:opacity-50 min-h-11 items-center justify-center"
                                 >
                                     {isPending ? "Wysyłanie..." : "Zapisz i wyślij link"}
                                 </button>

@@ -98,7 +98,7 @@ export function ConfirmDestructive({
         className={
           isDestructive
             ? btnDanger()
-            : "min-h-11 flex items-center gap-1.5 px-4 text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary-hover text-on-primary"
+            : "min-h-11 flex items-center gap-1.5 px-4 text-xs font-semibold rounded-xl transition-colors disabled:opacity-50 cursor-pointer bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary"
         }
       >
         {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

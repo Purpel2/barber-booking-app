@@ -20,7 +20,7 @@ export interface BarberDailyScheduleResult {
 }
 
 /**
- * Zwraca pełny harmonogram pracy fryzjera na dany dzień,
+ * Zwraca pełny harmonogram pracy barbera na dany dzień,
  * uwzględniając:
  * 1. Urlopy całodniowe i częściowe (BarberDayOff)
  * 2. Zastępstwa pracownicze (BarberSubstitution)
@@ -100,7 +100,7 @@ export function resolveDailySchedule(input: DailyScheduleInput): BarberDailySche
             barberId,
             dateStr,
             isDayOff: true,
-            dayOffReason: "Fryzjer nieaktywny",
+            dayOffReason: "Barber nieaktywny",
             workHours: null,
             breaks: [],
             partialDayOffRanges: [],

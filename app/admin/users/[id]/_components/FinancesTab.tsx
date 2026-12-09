@@ -15,7 +15,7 @@ export function FinancesTab({ profile }: { profile: UserProfile360Data }) {
     const refundTotal = refunds.reduce((a, t) => a + Math.abs(t.totalAmount), 0);
 
     const stats = [
-        ["Łącznie", formatPLN(profile.metrics.totalSpent)],
+        ["Łącznie", formatPLN(profile.metrics.totalSpent ?? 0)],
         ["Napiwki", formatPLN(tips)],
         ["Rabaty", formatPLN(discounts)],
         ["Zwroty", formatPLN(refundTotal)],

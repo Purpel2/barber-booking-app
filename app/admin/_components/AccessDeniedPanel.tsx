@@ -25,7 +25,7 @@ export function AccessDeniedPanel() {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
                     <Link
                         href="/staff/my-chair"
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md min-h-11"
                     >
                         <Armchair className="w-4 h-4" />
                         <span>Mój Fotel (Widok Sali)</span>

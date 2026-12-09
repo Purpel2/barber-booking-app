@@ -166,7 +166,7 @@ export async function fetchClientGdprDataPackage(userId: string): Promise<Client
             preferences: (user.preferences as Record<string, unknown> | null) || null,
             technicalNotes: user.technicalNotes,
             restrictions: (user.restrictions || []).map((r) => ({
-                barberName: r.barber?.name || "Fryzjer",
+                barberName: r.barber?.name || "Barber",
                 reason: r.reason,
                 createdAt: r.createdAt.toISOString(),
             })),
@@ -179,7 +179,7 @@ export async function fetchClientGdprDataPackage(userId: string): Promise<Client
             totalPrice: Number(r.totalPrice || 0),
             paymentMethod: r.paymentMethod,
             paymentStatus: r.paymentStatus,
-            barberName: r.barber?.name || "Fryzjer",
+            barberName: r.barber?.name || "Barber",
             services: (r.services || []).map((s) => ({
                 name: s.service?.name || "Usługa",
                 price: Number(s.priceAtBooking || 0),
@@ -205,7 +205,7 @@ export async function fetchClientGdprDataPackage(userId: string): Promise<Client
         })),
         reviews: (user.reviews || []).map((rev) => ({
             id: rev.id,
-            barberName: rev.barber?.name || "Fryzjer",
+            barberName: rev.barber?.name || "Barber",
             rating: rev.rating,
             comment: rev.comment,
             createdAt: rev.createdAt ? rev.createdAt.toISOString() : "",
@@ -316,7 +316,7 @@ export function generatePrintableGdprHtml(data: ClientGdprDataPackage): string {
             <td>${esc(data.crmData.preferences?.allergies || "Brak zgłoszonych alergii")}</td>
         </tr>
         <tr>
-            <th>Wskazówki dla fryzjerów</th>
+            <th>Wskazówki dla barberów</th>
             <td>${esc(data.crmData.preferences?.notes || data.crmData.technicalNotes || "Brak stałych uwag")}</td>
         </tr>
     </table>
@@ -333,7 +333,7 @@ export function generatePrintableGdprHtml(data: ClientGdprDataPackage): string {
         <thead>
             <tr>
                 <th style="width: 25%;">Termin</th>
-                <th style="width: 20%;">Fryzjer</th>
+                <th style="width: 20%;">Barber</th>
                 <th style="width: 35%;">Usługi</th>
                 <th style="width: 10%;">Kwota</th>
                 <th style="width: 10%;">Status</th>

@@ -279,7 +279,7 @@ export default function BillingClient({
                                         onClick={() => setIsChangePlanOpen(true)}
                                         disabled={isPending || isPaused || !renewsAutomatically}
                                         title={isPaused ? "Wznów karnet, aby zmienić pakiet" : !renewsAutomatically ? "Włącz automatyczne odnawianie, aby zmienić pakiet" : undefined}
-                                        className="flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer disabled:opacity-50 bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10 whitespace-nowrap"
+                                        className="inline-flex flex-1 py-2 px-3 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer disabled:opacity-50 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-md shadow-primary/10 whitespace-nowrap min-h-11 items-center justify-center"
                                     >
                                         Zmień pakiet
                                     </button>
@@ -400,7 +400,7 @@ export default function BillingClient({
                                 <Link
                                     href={`/membership/checkout?plan=${encodeURIComponent(plan.id)}`}
                                     className={`w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all ${plan.isPopular
-                                        ? "bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10"
+                                        ? "bg-primary text-on-primary hover:bg-primary-hover shadow-md shadow-primary/10"
                                         : "bg-surface-container-high hover:bg-primary hover:text-background text-on-surface"
                                         }`}
                                 >
@@ -552,7 +552,7 @@ export default function BillingClient({
                                             onClick={() => handlePlanSelect(plan.id)}
                                             className={`mt-5 w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all cursor-pointer ${(isCurrent && !hasPending) || isScheduled
                                                 ? "bg-surface-container-high text-on-surface-variant cursor-not-allowed opacity-70"
-                                                : "bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/10"
+                                                : "bg-primary text-on-primary hover:bg-primary-hover shadow-md shadow-primary/10"
                                                 }`}
                                         >
                                             {isCurrent ? (hasPending ? "Zostań przy obecnym" : "Aktualnie wybrany") : isScheduled ? "Zaplanowany" : "Wybierz od odnowienia"}

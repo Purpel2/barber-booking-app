@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
-export type FeatureFlag = "vipClub";
+export type FeatureFlag = "vipClub" | "onlineBooking";
 
-const FEATURE_COLUMNS: Record<FeatureFlag, "moduleVipClubEnabled"> = {
+const FEATURE_COLUMNS: Record<FeatureFlag, "moduleVipClubEnabled" | "onlineBookingEnabled"> = {
     vipClub: "moduleVipClubEnabled",
+    onlineBooking: "onlineBookingEnabled",
 };
 
 /**

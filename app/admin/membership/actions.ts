@@ -55,8 +55,9 @@ export interface SubscriberItem {
 
 const PRICE_ID_RE = /^price_[A-Za-z0-9]+$/;
 
+/** Dostęp do Klubu VIP (pakiety, subskrybenci, usługi w pakiecie): uprawnienie „Zarządzanie usługami” i włączony moduł. */
 async function guard() {
-    const admin = await assertPermission("MANAGE_SETTINGS");
+    const admin = await assertPermission("MANAGE_SERVICES");
     await assertFeatureEnabled("vipClub");
     return admin;
 }

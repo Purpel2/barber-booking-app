@@ -68,7 +68,7 @@ export function EmergencyPanel({ data }: { data: Pick<CommunicationsData, "barbe
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-surface-container-high/40 border border-surface-container-high">
                         <div>
                             <label className="text-xs font-bold text-on-surface uppercase tracking-wider block mb-1.5">
-                                Fryzjer *
+                                Barber *
                             </label>
                             <select
                                 value={emergencyBarberId}
@@ -184,7 +184,7 @@ export function EmergencyPanel({ data }: { data: Pick<CommunicationsData, "barbe
                                                 type="button"
                                                 onClick={handleSendEmergencyAlert}
                                                 disabled={isPending}
-                                                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer flex items-center gap-2"
+                                                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer flex items-center gap-2 min-h-11 transition-colors"
                                             >
                                                 <Send className="w-4 h-4" />
                                                 <span>{isPending ? "Rozsyłanie..." : "Wyślij zawiadomienie i zablokuj grafik"}</span>

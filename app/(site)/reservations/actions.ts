@@ -30,6 +30,7 @@ import { timed } from "@/lib/perf/timing";
 import { getRangeAvailability } from "@/lib/booking/range-availability";
 import { SLOT_STEP } from "@/lib/booking/slot-grid";
 import { notifyIfVipPoolExhausted } from "@/lib/membership/vip-notifications";
+import { isFeatureEnabled } from "@/lib/settings/features";
 
 /**
  * Funkcja getWarsawMinuteOfDay zwraca liczbę minut od północy w strefie czasowej Warszawy.
@@ -575,6 +576,7 @@ const SLOT_TAKEN_MESSAGE = "Wybrany termin został w międzyczasie zarezerwowany
  * Jeśli wybrano opcję "Dowolny barber", funkcja rankuje dostępnych barberów i próbuje utworzyć rezerwację dla pierwszych pięciu kandydatów.
  * W przypadku braku dostępnych barberów lub zajętych slotów czasowych, funkcja zwraca odpowiedni komunikat o błędzie.
  * Funkcja obsługuje również uwierzytelnianie użytkownika oraz sprawdzanie limitów rezerwacji i stanu konta VIP.
+ * Odmawia, gdy rezerwacje online są wyłączone w ustawieniach salonu (Moduły).
  * @param data - Obiekt zawierający dane wejściowe do utworzenia rezerwacji, w tym datę, godzinę, identyfikatory usług, identyfikator barbera, metodę płatności oraz opcjonalne informacje o pakiecie VIP i kodzie rabatowym.
  * @returns - Obiekt zawierający status sukcesu oraz ewentualny komunikat o błędzie lub wymaganiu uwierzytelnienia.
  */
@@ -599,6 +601,9 @@ export async function createReservation(data: CreateReservationInput) {
 
 async function createReservationForBarber(data: CreateReservationInput) {
     try {
+        if (!(await isFeatureEnabled("onlineBooking"))) {
+            return { success: false, requiresAuth: false, message: "Rezerwacje online są chwilowo wstrzymane. Zadzwoń do salonu, żeby umówić wizytę." };
+        }
         const supabase = await createClient();
         const {
             data: { user: authUser },

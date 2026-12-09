@@ -37,11 +37,13 @@ export interface SalonSettingsData {
     noShowFeeAmount: number;
     lateCancelFeeAmount: number;
 
-    termsOfService?: string | null;
-    privacyPolicy?: string | null;
-    cancellationPolicy?: string | null;
+    termsPdfUrl: string | null;
+    termsPdfUpdatedAt: string | null;
+    privacyPdfUrl: string | null;
+    privacyPdfUpdatedAt: string | null;
 
     moduleVipClubEnabled: boolean;
+    onlineBookingEnabled: boolean;
     demoLoginEnabled: boolean;
     updatedAt: string;
 }
@@ -73,21 +75,29 @@ const DEFAULT_SETTINGS = {
     autoUnblockOnClear: true,
     vipDiscountEnabled: true,
 
-    termsOfService: "Regulamin Fresh Cut Barbershop określa zasady rezerwacji oraz świadczenia usług barberskich.",
-    privacyPolicy: "Polityka prywatności zgodna z RODO. Dbamy o bezpieczeństwo Twoich danych osobowych.",
-    cancellationPolicy: "Bezpłatne odwołanie wizyty przysługuje do 2 godzin przed planowanym rozpoczęciem.",
+    termsPdfUrl: null,
+    termsPdfUpdatedAt: null,
+    privacyPdfUrl: null,
+    privacyPdfUpdatedAt: null,
 
     moduleVipClubEnabled: true,
+    onlineBookingEnabled: true,
     demoLoginEnabled: false,
 };
 
 type SettingsRow = Awaited<ReturnType<typeof prisma.salonSettings.findUnique>>;
 
-/** Wiersz z bazy → dane dla klienta (Decimal → number; Decimal nie jest serializowalny do komponentu klienta). */
+/**
+ * Wiersz z bazy → dane dla klienta: Decimal → number i daty → ISO (nie są serializowalne do komponentu klienta).
+ * Pomija dawne pola tekstowe regulaminu, polityki prywatności i polityki odwołań (dokumenty są teraz plikami PDF).
+ */
 function toSettingsData(row: NonNullable<SettingsRow>, openingHours: OpeningHour[]): SalonSettingsData {
-    const { noShowFeeAmount, lateCancelFeeAmount, updatedAt, ...rest } = row;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { noShowFeeAmount, lateCancelFeeAmount, updatedAt, termsPdfUpdatedAt, privacyPdfUpdatedAt, termsOfService, privacyPolicy, cancellationPolicy, ...rest } = row;
     return {
         ...rest,
+        termsPdfUpdatedAt: termsPdfUpdatedAt?.toISOString() ?? null,
+        privacyPdfUpdatedAt: privacyPdfUpdatedAt?.toISOString() ?? null,
         noShowFeeAmount: Number(noShowFeeAmount),
         lateCancelFeeAmount: Number(lateCancelFeeAmount),
         openingHours,
@@ -96,7 +106,7 @@ function toSettingsData(row: NonNullable<SettingsRow>, openingHours: OpeningHour
 }
 
 /**
- * Pobiera ustawienia salonu (wymaga MANAGE_SETTINGS: zawiera NIP, opłaty, regulaminy).
+ * Pobiera ustawienia salonu (wymaga MANAGE_SETTINGS: zawiera NIP, opłaty i dokumenty prawne).
  * Jeśli rekord nie istnieje, tworzy domyślny. Dane publiczne udostępnia `getPublicSalonProfile()` (lib/settings/public-settings.ts).
  */
 export async function getSalonSettings(): Promise<SalonSettingsData> {
@@ -126,9 +136,9 @@ export async function getSalonSettings(): Promise<SalonSettingsData> {
 }
 
 /**
- * Aktualizuje globalne ustawienia biznesowe salonu (wymaga uprawnień administratora).
+ * Aktualizuje globalne ustawienia biznesowe salonu (wymaga MANAGE_SETTINGS). Dokumenty PDF zapisuje osobno `legal-actions.ts`.
  */
-export async function updateSalonSettings(payload: Partial<Omit<SalonSettingsData, "id" | "updatedAt" | "openingHours">>) {
+export async function updateSalonSettings(payload: Partial<Omit<SalonSettingsData, "id" | "updatedAt" | "openingHours" | "termsPdfUrl" | "termsPdfUpdatedAt" | "privacyPdfUrl" | "privacyPdfUpdatedAt">>) {
     try {
         const admin = await assertPermission("MANAGE_SETTINGS");
         for (const key of ["noShowFeeAmount", "lateCancelFeeAmount"] as const) {
@@ -168,11 +178,8 @@ export async function updateSalonSettings(payload: Partial<Omit<SalonSettingsDat
                 ...(payload.noShowFeeAmount !== undefined ? { noShowFeeAmount: Number(payload.noShowFeeAmount) } : {}),
                 ...(payload.lateCancelFeeAmount !== undefined ? { lateCancelFeeAmount: Number(payload.lateCancelFeeAmount) } : {}),
 
-                ...(payload.termsOfService !== undefined ? { termsOfService: payload.termsOfService ? payload.termsOfService.trim() : null } : {}),
-                ...(payload.privacyPolicy !== undefined ? { privacyPolicy: payload.privacyPolicy ? payload.privacyPolicy.trim() : null } : {}),
-                ...(payload.cancellationPolicy !== undefined ? { cancellationPolicy: payload.cancellationPolicy ? payload.cancellationPolicy.trim() : null } : {}),
-
                 ...(payload.moduleVipClubEnabled !== undefined ? { moduleVipClubEnabled: Boolean(payload.moduleVipClubEnabled) } : {}),
+                ...(payload.onlineBookingEnabled !== undefined ? { onlineBookingEnabled: Boolean(payload.onlineBookingEnabled) } : {}),
                 ...(payload.demoLoginEnabled !== undefined ? { demoLoginEnabled: Boolean(payload.demoLoginEnabled) } : {}),
             },
             create: {

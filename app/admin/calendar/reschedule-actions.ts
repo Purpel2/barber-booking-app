@@ -77,7 +77,7 @@ export interface RescheduleWeekDay {
 
 const RescheduleInputSchema = z.object({
     reservationId: z.string().min(1, "Wymagane ID rezerwacji"),
-    newBarberId: z.string().min(1, "Wymagane ID fryzjera"),
+    newBarberId: z.string().min(1, "Wymagane ID barbera"),
     newDateStr: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowy format daty (YYYY-MM-DD)"),
     newTimeStr: z.string().regex(/^\d{2}:\d{2}$/, "Nieprawidłowy format godziny (HH:mm)"),
     reason: z.string().nullish(),
@@ -111,7 +111,7 @@ export async function getBarberDayAvailabilityAction(params: {
             workingHours: null,
             lunchBreak: null,
             slots: [],
-            error: "Wybrany fryzjer nie istnieje lub jest nieaktywny.",
+            error: "Wybrany barber nie istnieje lub jest nieaktywny.",
         };
     }
 
@@ -195,7 +195,7 @@ export async function getBarberDayAvailabilityAction(params: {
             slotStatusArray.push("DAY_OFF");
             slotMetadata.push({
                 blockDetails: {
-                    title: "Urlop fryzjera",
+                    title: "Urlop barbera",
                     reason: fullDayOff.reason || "Zaplanowany urlop pracownika",
                 },
             });
@@ -286,11 +286,11 @@ export async function getBarberDayAvailabilityAction(params: {
 
         if (baseStatus !== "AVAILABLE") {
             canFit = false;
-            if (baseStatus === "BREAK") conflictReason = "Slot wypada w przerwie obiadowej fryzjera";
+            if (baseStatus === "BREAK") conflictReason = "Slot wypada w przerwie obiadowej barbera";
             else if (baseStatus === "OCCUPIED") conflictReason = `Slot zajęty przez: ${meta.occupiedDetails?.clientName || "Inna wizyta"}`;
             else if (baseStatus === "BLOCKED") conflictReason = meta.blockDetails?.reason || "Slot zablokowany w salonie";
             else if (baseStatus === "DAY_OFF") conflictReason = meta.blockDetails?.title || "Dzień wolny od pracy";
-            else if (baseStatus === "OUT_OF_HOURS") conflictReason = "Poza godzinami pracy fryzjera";
+            else if (baseStatus === "OUT_OF_HOURS") conflictReason = "Poza godzinami pracy barbera";
         } else if (i + requiredSlots > slotsCount) {
             canFit = false;
             conflictReason = "Wizyta wykracza poza harmonogram dnia";
@@ -379,7 +379,7 @@ export async function getRescheduleWeekAction(params: { barberId: string; weekSt
 }
 
 /**
- * Bezpieczna, transakcyjna akcja serwerowa przenosząca wizytę do nowego terminu / fryzjera / fotela.
+ * Bezpieczna, transakcyjna akcja serwerowa przenosząca wizytę do nowego terminu / barbera / fotela.
  * Wykorzystuje PostgreSQL pg_advisory_xact_lock, re-waliduje wszystkie warunki kolizyjne,
  * zapisuje zdarzenie do AuditLog i powiadamia klienta.
  */
@@ -421,7 +421,7 @@ export async function rescheduleAppointmentAction(rawInput: RescheduleAppointmen
             const restriction = await checkClientBarberRestriction(reservation.userId, newBarberId);
             if (restriction.isRestricted) {
                 return {
-                    error: restriction.reason || "Wybrany fryzjer nie może realizować usług dla tego klienta (aktywna reguła wykluczenia).",
+                    error: restriction.reason || "Wybrany barber nie może realizować usług dla tego klienta (aktywna reguła wykluczenia).",
                 };
             }
 
@@ -431,7 +431,7 @@ export async function rescheduleAppointmentAction(rawInput: RescheduleAppointmen
             });
 
             if (!newBarber || !newBarber.isActive) {
-                return { error: "Wybrany fryzjer nie istnieje lub jest nieaktywny." };
+                return { error: "Wybrany barber nie istnieje lub jest nieaktywny." };
             }
 
             const dayOfWeek = isoDayOfWeekFromKey(newDateStr);
@@ -466,7 +466,7 @@ export async function rescheduleAppointmentAction(rawInput: RescheduleAppointmen
 
             if (collidingReservation) {
                 return {
-                    error: `Kolizja terminów! Fryzjer ${newBarber.name} ma już w tym czasie inną wizytę (Klient: ${collidingReservation.user.fullName || "Rezerwacja"}).`,
+                    error: `Kolizja terminów! Barber ${newBarber.name} ma już w tym czasie inną wizytę (Klient: ${collidingReservation.user.fullName || "Rezerwacja"}).`,
                 };
             }
 

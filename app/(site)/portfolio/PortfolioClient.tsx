@@ -346,7 +346,7 @@ export default function PortfolioClient({
                                             : "/reservations"
                                     }
                                     onClick={() => setLightboxItem(null)}
-                                    className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-on-primary font-headline font-bold text-xs sm:text-sm uppercase tracking-widest hover:brightness-110 active:scale-95 transition-all shadow-xl shadow-primary/20 cursor-pointer"
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-headline font-bold text-xs sm:text-sm uppercase tracking-widest transition-all shadow-xl shadow-primary/20 cursor-pointer"
                                 >
                                     <Calendar className="w-4 h-4" />
                                     <span>{activeBarber ? `Umów się: ${activeBarber.name}` : "Umów wizytę"}</span>

@@ -220,7 +220,7 @@ export default function RegisterPage() {
                                 type="submit"
                                 disabled={isSubmitting}
                                 aria-busy={isSubmitting}
-                                className="w-full disabled:opacity-60 disabled:cursor-not-allowed bg-primary text-on-primary font-label font-bold text-xs uppercase tracking-label py-4 rounded-lg hover:bg-primary/90 active:scale-[0.98] transition-all cursor-pointer shadow-lg shadow-primary/10 flex items-center justify-center gap-2"
+                                className="w-full disabled:opacity-60 disabled:cursor-not-allowed bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-label font-bold text-xs uppercase tracking-label py-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-primary/10 flex items-center justify-center gap-2"
                             >
                                 Utwórz konto
                                 <ArrowRight className="w-4 h-4" />

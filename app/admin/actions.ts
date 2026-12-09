@@ -25,6 +25,18 @@ export type { DashboardTimeRange } from "@/lib/admin/salon-analytics";
 export interface DashboardAttentionTarget {
     reservationId: string;
     label: string;
+    /** Klient wizyty (link do karty klienta). */
+    clientId?: string;
+    /** Telefon klienta do wyświetlenia i link `tel:`. */
+    phone?: { display: string; href: string } | null;
+}
+
+/** Telefon klienta do wyświetlenia i wybrania; brak przy pustym albo zastępczym numerze. */
+function clientPhone(prefix: string | null | undefined, body: string | null | undefined): { display: string; href: string } | null {
+    const digits = (body ?? "").replace(/\D/g, "");
+    if (digits.length < 6 || /^0+$/.test(digits)) return null;
+    const p = prefix?.trim() || "+48";
+    return { display: `${p} ${digits.replace(/(\d{3})(?=\d)/g, "$1 ")}`, href: `tel:${p}${digits}` };
 }
 
 export type DashboardAttentionAction =
@@ -76,7 +88,7 @@ function shortClientName(fullName: string | null | undefined): string {
 }
 
 /**
- * Tablica operacyjna "Dziś" dla /admin.
+ * Tablica operacyjna "Dziś" dla /admin. Wymaga VIEW_SALON_CALENDAR (bez niego rzuca błąd).
  * Zakres KPI ograniczony do "Dziś" / "Ten tydzień" – długie okresy i rankingi są w /admin/reports (zakładka Analityka).
  *
  * Kolejność zapytań (istotna dla testów): 1–5 `computeSalonAnalytics`, 6. dzisiejsze rezerwacje,
@@ -93,6 +105,7 @@ export async function getAdminDashboardData(filter: { range: DashboardTimeRange 
         canManageAppointments: hasPermission(authUser, "MANAGE_APPOINTMENTS"),
         canViewCalendar: hasPermission(authUser, "VIEW_SALON_CALENDAR"),
     };
+    if (!permissions.canViewCalendar) throw new Error("Brak dostępu do pulpitu.");
 
     const range: DashboardTimeRange = filter.range === "week" ? "week" : "today";
     const now = new Date();
@@ -106,7 +119,7 @@ export async function getAdminDashboardData(filter: { range: DashboardTimeRange 
         prisma.reservation.findMany({
             where: { startTime: { gte: dayStart, lt: dayEnd } },
             include: {
-                user: { select: { fullName: true } },
+                user: { select: { fullName: true, phonePrefix: true, phoneBody: true } },
                 services: { include: { service: { select: { name: true } } } },
             },
             orderBy: { startTime: "asc" },
@@ -237,12 +250,14 @@ export async function getAdminDashboardData(filter: { range: DashboardTimeRange 
                 type: "NO_SHOW_RISK",
                 severity: "danger",
                 title: `Ryzyko no-show (${riskyVisits.length})`,
-                description: "Klienci z dzisiejszą wizytą, którzy już raz się nie stawili. Potwierdź telefonicznie.",
+                description: "Klienci z dzisiejszą wizytą, którzy wcześniej nie przyszli.",
                 count: riskyVisits.length,
                 action: { kind: "link", href: "/admin/calendar", label: "Kalendarz" },
                 targets: riskyVisits.slice(0, MAX_ATTENTION_TARGETS).map((r) => ({
                     reservationId: r.id,
                     label: `${minutesToTimeString(getMinutesFromDate(r.startTime))} · ${shortClientName(r.user?.fullName)}`,
+                    clientId: r.userId ?? undefined,
+                    phone: clientPhone(r.user?.phonePrefix, r.user?.phoneBody),
                 })),
             });
         }

@@ -14,6 +14,7 @@ export function BookingSummaryRail({
     time,
     durationMin,
     priceLabel,
+    vipNote = null,
     policy,
     onContinue,
     onPickTime,
@@ -26,6 +27,8 @@ export function BookingSummaryRail({
     time: string | null;
     durationMin: number;
     priceLabel: string | null;
+    /** Usługa pokryta z pakietu VIP (przed potwierdzeniem przez serwer to szacunek). */
+    vipNote?: string | null;
     policy: string | null;
     onContinue: () => void;
     onPickTime: () => void;
@@ -83,10 +86,11 @@ export function BookingSummaryRail({
                         <span className="text-xl font-black text-primary tabular-nums">{priceLabel}</span>
                     </div>
                 )}
+                {vipNote && <p className="text-xs font-semibold text-primary mt-1.5">{vipNote}</p>}
                 <button
                     type="button"
                     onClick={ready ? onContinue : onMissingStep ?? onPickTime}
-                    className="mt-4 w-full min-h-12 rounded-xl bg-primary text-on-primary font-bold text-sm tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="inline-flex mt-4 w-full min-h-12 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-sm tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors items-center justify-center"
                 >
                     {ready
                         ? "Przejdź do potwierdzenia"

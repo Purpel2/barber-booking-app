@@ -56,9 +56,9 @@ type SetProfile = React.Dispatch<React.SetStateAction<UserProfile360Data>>;
 export function OverviewTab({ profile, setProfile }: { profile: UserProfile360Data; setProfile: SetProfile }) {
     const { metrics, retention } = profile;
     const stats = [
-        { icon: Wallet, label: "Wartość klienta", value: formatPLN(metrics.totalSpent) },
+        ...(metrics.totalSpent !== null ? [{ icon: Wallet, label: "Wartość klienta", value: formatPLN(metrics.totalSpent) }] : []),
         { icon: CheckCircle2, label: "Zrealizowane wizyty", value: String(metrics.completedVisits) },
-        { icon: TrendingUp, label: "Średni koszyk", value: formatPLN(metrics.averageSpend) },
+        ...(metrics.averageSpend !== null ? [{ icon: TrendingUp, label: "Średni koszyk", value: formatPLN(metrics.averageSpend) }] : []),
         { icon: User, label: "Ulubiony barber", value: metrics.favoriteBarberName ?? "–" },
     ];
     return (
@@ -278,7 +278,7 @@ function RestrictionsCard({ profile, setProfile }: { profile: UserProfile360Data
                 footer={
                     <div className="flex justify-end gap-2 w-full">
                         <button type="button" onClick={() => setOpen(false)} className="min-h-11 px-4 rounded-xl text-xs bg-surface-input border border-surface-container-high text-on-surface-variant cursor-pointer">Anuluj</button>
-                        <button type="button" onClick={add} disabled={isPending || !barberId} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer">Dodaj</button>
+                        <button type="button" onClick={add} disabled={isPending || !barberId} className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">Dodaj</button>
                     </div>
                 }
             >

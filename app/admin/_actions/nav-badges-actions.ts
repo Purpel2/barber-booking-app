@@ -11,9 +11,12 @@ import {
     type NavBadges,
 } from "@/lib/admin/nav-badges";
 
+const MY_CHAIR_COUNTDOWN_MINUTES = 60;
+
 /**
  * Liczniki nawigacji panelu – jedno wywołanie, jedna paczka zapytań (`$transaction` z listą zapytań).
  * Każdy licznik liczony tylko wtedy, gdy użytkownik widzi odpowiadający mu widok.
+ * „Mój Fotel” pokazuje odliczanie do następnego klienta dopiero na godzinę przed wizytą.
  */
 export async function getNavBadgesAction(): Promise<NavBadges> {
     const user = await getCurrentAuthUser();
@@ -85,7 +88,9 @@ export async function getNavBadgesAction(): Promise<NavBadges> {
 
     if (nextForBarber) {
         const minutes = (nextForBarber.startTime.getTime() - now.getTime()) / 60_000;
-        badges.myChairNext = { kind: "text", value: formatMinutesToNext(minutes), tone: minutes <= 15 ? "success" : "primary" };
+        if (minutes <= MY_CHAIR_COUNTDOWN_MINUTES) {
+            badges.myChairNext = { kind: "text", value: formatMinutesToNext(minutes), tone: minutes <= 15 ? "success" : "primary" };
+        }
     }
 
     if (can.communications && unreadInquiries > 0) {

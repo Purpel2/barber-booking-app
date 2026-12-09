@@ -278,7 +278,7 @@ export function FocusChair({ initial }: { initial: ChairDay }) {
                         type="button"
                         onClick={onPrimary}
                         disabled={!canOperate || focus.primary === "NONE" || isPending}
-                        className={`${TOUCH} min-h-20 text-xl font-black bg-primary text-on-primary hover:bg-primary/90 shadow-lg shadow-primary/20`}
+                        className={`${TOUCH} min-h-20 text-xl font-black bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-lg shadow-primary/20 rounded-xl transition-colors`}
                         data-testid="focus-primary"
                     >
                         <PrimaryIcon className="w-6 h-6" aria-hidden />

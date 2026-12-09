@@ -22,7 +22,7 @@ const RANGES: { label: string; value: Exclude<AnalyticsTimeRange, "custom"> }[] 
 
 const chipClass = (active: boolean) =>
     `min-h-11 px-3 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-        active ? "bg-primary text-background" : "bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
+        active ? "bg-primary text-on-primary" : "bg-surface-container hover:bg-surface-container-high text-on-surface-variant"
     }`;
 
 /**

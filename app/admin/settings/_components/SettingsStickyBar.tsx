@@ -68,7 +68,7 @@ export function SettingsStickyBar({
                         type="button"
                         onClick={onSaveSection}
                         disabled={isPending}
-                        className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-[color,background-color,border-color,transform] active:scale-95 cursor-pointer shadow-lg shadow-primary/25 disabled:opacity-50"
+                        className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-black uppercase tracking-wider flex items-center gap-2 transition-[color,background-color,border-color,transform,scale,translate] cursor-pointer shadow-lg shadow-primary/25 disabled:opacity-50 min-h-11"
                     >
                         <Save className="w-4 h-4" />
                         <span>{isPending ? "Zapisywanie..." : `Zapisz sekcję: ${currentTabInfo.label}`}</span>

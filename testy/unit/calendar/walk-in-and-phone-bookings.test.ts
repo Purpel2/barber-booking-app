@@ -175,7 +175,7 @@ describe("Wizyty walk-in, telefoniczne i gości bez konta", () => {
                 isPaid: false,
             });
 
-            expect(res.error).toContain("nachodzi na przerwę fryzjera");
+            expect(res.error).toContain("nachodzi na przerwę barbera");
             expect(res.error).toContain("12:00 - 12:30");
         });
 

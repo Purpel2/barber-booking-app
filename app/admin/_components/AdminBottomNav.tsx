@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Footprints, Menu, Store } from "lucide-react";
+import { ArrowLeft, Footprints, Menu } from "lucide-react";
+import { PANEL_SIDE_BTN, PANEL_TONE } from "@/lib/ui/buttons";
 import { Sheet } from "@/lib/ui/Sheet";
 import {
     NAV_GROUPS,
@@ -79,7 +80,7 @@ export default function AdminBottomNav({ viewer }: AdminBottomNavProps) {
     return (
         <>
             <nav
-                className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-surface-container/95 backdrop-blur-md border-t border-surface-container-high/80 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl select-none"
+                className="fixed bottom-0 inset-x-0 z-40 lg:hidden print:hidden bg-surface-container/95 backdrop-blur-md border-t border-surface-container-high/80 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-2xl select-none"
                 aria-label="Nawigacja mobilna"
             >
                 <div className="grid grid-cols-5 items-center max-w-lg mx-auto">
@@ -142,12 +143,12 @@ export default function AdminBottomNav({ viewer }: AdminBottomNavProps) {
                 <Link
                     href="/"
                     onClick={() => setIsSheetOpen(false)}
-                    className="flex items-center gap-3 min-h-12 px-4 rounded-2xl border border-primary/30 hover:border-primary/60 bg-primary/10 hover:bg-primary/20 text-primary font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className={`flex ${PANEL_SIDE_BTN} min-h-12 ${PANEL_TONE.exit}`}
                 >
-                    <Store className="w-5 h-5 shrink-0" aria-hidden="true" />
+                    <ArrowLeft className="w-5 h-5 shrink-0" aria-hidden="true" />
                     <span className="flex-1 min-w-0">
-                        <span className="block font-headline font-bold text-sm">Strona salonu</span>
-                        <span className="block text-xs text-on-surface-variant">Rezerwacje, cennik i Klub VIP</span>
+                        <span className="block font-headline font-bold text-sm">Opuść panel</span>
+                        <span className="block text-xs font-normal text-on-surface-variant">Strona salonu: rezerwacje, cennik i członkostwo</span>
                     </span>
                 </Link>
 

@@ -42,7 +42,7 @@ export function QuickAddMenu({
                         }}
                         className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-surface-container border border-surface-container-high text-on-surface shadow-2xl font-bold text-xs cursor-pointer active:scale-95 transition-transform"
                     >
-                        <div className="p-1.5 rounded-lg bg-primary text-background">
+                        <div className="p-1.5 rounded-lg bg-primary text-on-primary">
                             <Scissors className="w-4 h-4" />
                         </div>
                         <span>Nowa Wizyta (Walk-in / Telefon)</span>
@@ -69,7 +69,7 @@ export function QuickAddMenu({
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-13 h-13 rounded-full flex items-center justify-center shadow-2xl transition-all cursor-pointer active:scale-95 ${isOpen
                         ? "bg-surface-container-highest text-on-surface rotate-45"
-                        : "bg-primary text-background shadow-primary/30"
+                        : "bg-primary text-on-primary shadow-primary/30"
                     }`}
                 aria-label="Szybkie dodawanie do kalendarza"
             >

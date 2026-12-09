@@ -61,7 +61,7 @@ export function BookingsSection({ data, onChange, onOpeningHoursChange }: Bookin
                                     }}
                                     className={`min-h-11 px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                                         data.bookingHorizonDays === days && !showCustom
-                                            ? "bg-primary text-background border-primary shadow-sm"
+                                            ? "bg-primary text-on-primary border-primary shadow-sm"
                                             : "bg-surface-container-high/60 border-surface-container-high text-on-surface hover:border-primary/40"
                                     }`}
                                 >
@@ -73,7 +73,7 @@ export function BookingsSection({ data, onChange, onOpeningHoursChange }: Bookin
                                 onClick={() => setShowCustom(true)}
                                 className={`min-h-11 px-4 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                                     showCustom
-                                        ? "bg-primary text-background border-primary shadow-sm"
+                                        ? "bg-primary text-on-primary border-primary shadow-sm"
                                         : "bg-surface-container-high/60 border-surface-container-high text-on-surface hover:border-primary/40"
                                 }`}
                             >

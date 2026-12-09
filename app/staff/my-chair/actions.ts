@@ -7,12 +7,15 @@ import { buildUtcDateFromLocal, getMinutesFromDate } from "@/lib/time-utils";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { canPreviewOtherChairs, resolvePreviewBarber } from "@/lib/staff/preview-barber-server";
 import { revalidatePath } from "next/cache";
-import type { ReservationStatus } from "@prisma/client";
+import type { PosPaymentType, ReservationStatus } from "@prisma/client";
 import { toWarsawDayKey, withBarberDayLock } from "@/lib/db/locks";
 import { minutesToTimeString } from "@/lib/time-utils";
 import { previewBarberDayDelay, shiftBarberDayForDelay, type RunningLatePlan, type RunningLateResult } from "@/lib/calendar/running-late";
 import { recordNoShowIncident, revertNoShowIncident, NO_SHOW_UNDO_WINDOW_MS } from "@/lib/reservations/no-show";
-import { chairAccessFor, noShowAccessFor } from "@/lib/staff/chair-policy";
+import { chairAccessFor, checkoutAccessFor, noShowAccessFor } from "@/lib/staff/chair-policy";
+import { generateTransactionNumber, paymentLinesCreateInput } from "@/lib/finance/ledger";
+import { notifyAdmins } from "@/lib/finance/staff-alerts";
+import { warsawVisitLabel } from "@/lib/notifications/notify-user";
 import { loadBarberCommissionSummary } from "@/lib/finance/commission-ledger";
 import { warsawDayBounds } from "@/lib/admin/warsaw-range";
 import type { ClientCutProfileView } from "@/lib/clients/cut-profile";
@@ -205,7 +208,7 @@ async function resolveChairContext(barberId?: string): Promise<ChairContext | { 
     }
 
     if (!effectiveBarberId) {
-        return { error: "Brak przypisanego profilu fryzjera do Twojego konta. Skontaktuj się z administratorem salonu." };
+        return { error: "Brak przypisanego profilu barbera do Twojego konta. Skontaktuj się z administratorem salonu." };
     }
     return { user, barberId: effectiveBarberId, isOwnChair: user.role === "ADMIN" || user.barber?.id === effectiveBarberId, canSwitchBarber };
 }
@@ -288,7 +291,7 @@ async function loadChairDay(ctx: ChairContext, dayKey: string): Promise<{ succes
             : Promise.resolve(null),
     ]);
 
-    if (!barber) return { success: false, error: "Nie znaleziono fryzjera w bazie danych." };
+    if (!barber) return { success: false, error: "Nie znaleziono barbera w bazie danych." };
 
     let completedCount = 0;
     let inProgressCount = 0;
@@ -696,7 +699,7 @@ async function resolveActingBarberId(barberId?: string): Promise<{ userId: strin
         }
         return { userId: user.id, barberId: user.barber.id };
     }
-    return { error: "Brak przypisanego profilu fryzjera." };
+    return { error: "Brak przypisanego profilu barbera." };
 }
 
 /**
@@ -889,5 +892,120 @@ export async function previewRunningLateAction(
         };
     } catch (error) {
         return { success: false, error: error instanceof Error ? error.message : "Nie udało się przygotować podglądu." };
+    }
+}
+
+const LATE_TIP_METHODS = ["CASH", "CARD", "BLIK"] as const;
+
+/**
+ * Napiwek dopisany po rozliczeniu wizyty (np. po szybkim zakończeniu opłaconej wizyty): osobna transakcja „Napiwek”,
+ * rachunek wizyty pozostaje bez zmian. Tylko własna wizyta, w dniu wizyty.
+ * @param reservationId - Rozliczona wizyta.
+ * @param amount - Kwota napiwku w zł (1–1000).
+ * @param method - Forma płatności: gotówka, karta albo BLIK.
+ */
+export async function addLateTipAction(
+    reservationId: string,
+    amount: number,
+    method: PosPaymentType
+): Promise<{ success: boolean; error?: string; transactionNumber?: string }> {
+    const user = await assertStaffOrAdmin();
+    const tip = Math.round(Number(amount) * 100) / 100;
+    if (!(tip >= 1 && tip <= 1000)) return { success: false, error: "Podaj kwotę napiwku od 1 do 1000 zł." };
+    if (!(LATE_TIP_METHODS as readonly string[]).includes(method)) return { success: false, error: "Wybierz formę płatności." };
+    try {
+        const reservation = await prisma.reservation.findUnique({
+            where: { id: reservationId },
+            select: { id: true, barberId: true, userId: true, status: true, startTime: true, transaction: { select: { number: true } } },
+        });
+        if (!reservation) return { success: false, error: "Nie znaleziono wizyty." };
+        const access = checkoutAccessFor(user, reservation.barberId);
+        if (!access.allowed) return { success: false, error: access.error };
+        if (reservation.status !== "COMPLETED") return { success: false, error: "Napiwek po rozliczeniu dodasz tylko do zakończonej wizyty." };
+        if (toWarsawDayKey(reservation.startTime) !== toWarsawDayKey(new Date())) {
+            return { success: false, error: "Napiwek po rozliczeniu można dodać tylko w dniu wizyty." };
+        }
+
+        const number = await prisma.$transaction(async (tx) => {
+            const transactionNumber = await generateTransactionNumber(tx);
+            const created = await tx.transaction.create({
+                data: {
+                    number: transactionNumber,
+                    userId: reservation.userId,
+                    totalAmount: tip,
+                    tipAmount: tip,
+                    paymentMethod: "ON_SITE",
+                    paymentType: method,
+                    type: "TIP",
+                    barberId: reservation.barberId,
+                    notes: `Napiwek po wizycie${reservation.transaction ? ` (rachunek ${reservation.transaction.number})` : ""}`,
+                    payments: { create: paymentLinesCreateInput([{ method, amount: tip }]) },
+                },
+                select: { id: true, number: true },
+            });
+            await recordAuditLog({
+                tx,
+                userId: user.id,
+                action: "LATE_TIP_ADDED",
+                entity: "Transaction",
+                entityId: created.id,
+                newValues: { reservationId, amount: tip, method },
+            });
+            return created.number;
+        });
+        revalidateChairViews();
+        revalidatePath("/admin/transactions");
+        return { success: true, transactionNumber: number };
+    } catch (error) {
+        console.error("Błąd dodawania napiwku po rozliczeniu:", error);
+        return { success: false, error: "Nie udało się zapisać napiwku." };
+    }
+}
+
+/**
+ * Zgłoszenie korekty rozliczonej wizyty do administratorów (cena, usługi). Barber nie zmienia rachunku sam;
+ * korektę (zwrot albo dopłatę) wykonuje administrator w panelu.
+ * @param reservationId - Rozliczona wizyta.
+ * @param message - Opis, co jest do poprawienia (5–500 znaków).
+ */
+export async function requestCheckoutCorrectionAction(reservationId: string, message: string): Promise<{ success: boolean; error?: string }> {
+    const user = await assertStaffOrAdmin();
+    const text = message.trim().replace(/\s+/g, " ");
+    if (text.length < 5) return { success: false, error: "Opisz, co trzeba poprawić (min. 5 znaków)." };
+    if (text.length > 500) return { success: false, error: "Opis może mieć maks. 500 znaków." };
+    try {
+        const reservation = await prisma.reservation.findUnique({
+            where: { id: reservationId },
+            select: {
+                id: true,
+                barberId: true,
+                status: true,
+                startTime: true,
+                user: { select: { fullName: true } },
+                barber: { select: { name: true } },
+                transaction: { select: { number: true } },
+            },
+        });
+        if (!reservation) return { success: false, error: "Nie znaleziono wizyty." };
+        const access = chairAccessFor(user, reservation.barberId);
+        if (!access.allowed) return { success: false, error: access.error };
+        if (reservation.status !== "COMPLETED") return { success: false, error: "Korektę zgłaszasz dla rozliczonej wizyty." };
+
+        await notifyAdmins(prisma, {
+            title: `Korekta rozliczenia: ${reservation.user.fullName}`,
+            message: `${reservation.barber.name}, wizyta ${warsawVisitLabel(reservation.startTime)}${reservation.transaction ? `, rachunek ${reservation.transaction.number}` : ""}: ${text}`,
+            linkUrl: "/admin/transactions",
+        });
+        await recordAuditLog({
+            userId: user.id,
+            action: "CHECKOUT_CORRECTION_REQUESTED",
+            entity: "Reservation",
+            entityId: reservationId,
+            newValues: { message: text, transactionNumber: reservation.transaction?.number ?? null },
+        });
+        return { success: true };
+    } catch (error) {
+        console.error("Błąd zgłoszenia korekty:", error);
+        return { success: false, error: "Nie udało się wysłać zgłoszenia." };
     }
 }

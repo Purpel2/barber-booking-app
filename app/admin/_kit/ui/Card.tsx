@@ -9,7 +9,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 const variantStyles = {
   default: "bg-surface-container border border-surface-container-high shadow-xl",
   interactive:
-    "bg-surface-container border border-surface-container-high hover:border-primary/60 hover:shadow-2xl hover:-translate-y-0.5 transition-[color,background-color,border-color,transform] cursor-pointer shadow-xl",
+    "bg-surface-container border border-surface-container-high hover:border-primary/60 hover:shadow-2xl hover:-translate-y-0.5 transition-[color,background-color,border-color,box-shadow,transform,scale,translate] cursor-pointer shadow-xl",
   inset: "bg-surface-input border border-surface-container-high shadow-inner",
   accent: "bg-primary/5 border border-primary/30 shadow-xl",
   danger: "bg-danger-bg border border-danger-border shadow-xl",

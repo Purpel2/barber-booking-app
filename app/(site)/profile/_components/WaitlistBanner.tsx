@@ -82,7 +82,7 @@ export default function WaitlistBanner({ initialOffers, waitingEntries = [] }: W
                                 >
                                     <X className="w-4 h-4" aria-hidden /> Nie pasuje mi
                                 </button>
-                                <Link href={href} className={`min-h-11 px-5 rounded-xl bg-primary text-on-primary text-sm font-bold inline-flex items-center gap-2 hover:bg-primary-hover ${FOCUS}`} data-testid="waitlist-book">
+                                <Link href={href} className={`min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-sm font-bold inline-flex items-center gap-2 ${FOCUS} transition-colors`} data-testid="waitlist-book">
                                     <CalendarClock className="w-4 h-4" aria-hidden /> Zarezerwuj ten termin
                                 </Link>
                             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 
@@ -14,6 +15,7 @@ export function RouteErrorCard({
     onRetry,
     homeHref,
     homeLabel,
+    children,
 }: {
     title: string;
     description: string;
@@ -21,6 +23,8 @@ export function RouteErrorCard({
     onRetry: () => void;
     homeHref: string;
     homeLabel: string;
+    /** Dodatkowa treść pod opisem (np. telefon salonu). */
+    children?: ReactNode;
 }) {
     return (
         <div className="min-h-[60vh] w-full flex items-center justify-center px-4 py-10">
@@ -33,11 +37,12 @@ export function RouteErrorCard({
                     <p className="text-sm text-on-surface-variant max-w-sm mx-auto leading-relaxed">{description}</p>
                     {digest && <p className="text-xs text-on-surface-variant tabular-nums">Kod zgłoszenia: {digest}</p>}
                 </div>
+                {children}
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                     <button
                         type="button"
                         onClick={onRetry}
-                        className="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        className="w-full sm:w-auto min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                         <RotateCcw className="w-4 h-4" aria-hidden />
                         <span>Spróbuj ponownie</span>

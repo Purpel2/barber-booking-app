@@ -108,7 +108,7 @@ export function PlanCollisionsModal({
                                             ))}
                                         </select>
                                     </label>
-                                    <button type="button" disabled={isPending} onClick={() => move(c)} className="min-h-11 px-3 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                                    <button type="button" disabled={isPending} onClick={() => move(c)} className="inline-flex min-h-11 px-3 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors items-center justify-center">
                                         Przenieś teraz
                                     </button>
                                 </div>
@@ -120,7 +120,7 @@ export function PlanCollisionsModal({
                     <button type="button" onClick={onClose} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-surface-input border border-surface-container-high text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                         Wróć do grafiku
                     </button>
-                    <button type="button" onClick={confirm} disabled={isPending} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <button type="button" onClick={confirm} disabled={isPending} className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors items-center justify-center">
                         Zapisz grafik z decyzjami
                     </button>
                 </div>

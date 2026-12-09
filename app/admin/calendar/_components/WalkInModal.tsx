@@ -331,7 +331,7 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
                         type="button"
                         onClick={() => assign(best.barberId, best.startTime)}
                         disabled={isPending}
-                        className="min-h-12 w-full rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                        className="min-h-12 w-full rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
                     >
                         {isPending ? <Spinner size="sm" variant="current" /> : <UserPlus className="w-4 h-4" />}
                         <span>

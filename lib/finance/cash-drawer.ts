@@ -241,7 +241,7 @@ export async function alertUnclosedCashShift(now: Date = new Date()): Promise<bo
     const since = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "numeric", month: "long" }).format(oldest.createdAt);
     await notifyFinanceStaff(prisma, {
         title: UNCLOSED_SHIFT_TITLE,
-        message: `Od ${since} są transakcje bez zamknięcia zmiany kasowej. Zamknij zmianę w Kalendarzu (Kasa), żeby rozliczyć gotówkę.`,
+        message: `Od ${since} są transakcje bez zamknięcia zmiany kasowej.`,
         linkUrl: "/admin/calendar",
     });
     return true;

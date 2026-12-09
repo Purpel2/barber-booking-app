@@ -101,7 +101,7 @@ export default function AdminDashboardClient({ initialData, initialCashDrawer }:
                         <button
                             type="button"
                             onClick={() => setIsNewAppointmentOpen(true)}
-                            className="min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            className="min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold inline-flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors"
                         >
                             <Plus className="w-4 h-4" aria-hidden />
                             Nowa wizyta
@@ -157,7 +157,7 @@ export default function AdminDashboardClient({ initialData, initialCashDrawer }:
                                     disabled={isPending}
                                     className={`min-h-11 px-4 rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                                         range === opt.value
-                                            ? "bg-primary text-background shadow-md shadow-primary/25"
+                                            ? "bg-primary text-on-primary shadow-md shadow-primary/25"
                                             : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
                                     }`}
                                 >

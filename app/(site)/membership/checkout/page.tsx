@@ -150,7 +150,7 @@ export default async function CheckoutPage({ searchParams }: CheckoutPageProps) 
                         <Link href="/membership" className="text-xs uppercase font-bold text-on-surface-variant hover:text-on-surface transition-colors">
                             ← Wróć do planów
                         </Link>
-                        <button type="submit" className="bg-primary text-on-primary px-8 py-4 rounded-xl font-headline font-bold text-sm tracking-wide hover:brightness-110 transition-all cursor-pointer shadow-lg shadow-primary/20">
+                        <button type="submit" className="bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary px-8 py-4 rounded-xl font-headline font-bold text-sm tracking-wide transition-all cursor-pointer shadow-lg shadow-primary/20">
                             Przejdź do płatności
                         </button>
                     </div>

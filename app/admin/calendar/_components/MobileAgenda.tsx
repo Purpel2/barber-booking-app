@@ -54,7 +54,7 @@ export function MobileAgenda({
                             type="button"
                             onClick={() => setActiveBarberId(barber.id)}
                             className={`min-h-11 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${isActive
-                                    ? "bg-primary text-background shadow-md shadow-primary/20 scale-[1.02]"
+                                    ? "bg-primary text-on-primary shadow-md shadow-primary/20 scale-[1.02]"
                                     : "bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-surface-container-high/60"
                                 }`}
                         >

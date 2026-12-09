@@ -53,7 +53,7 @@ export default async function ReservationSuccessPage(props: PageProps) {
                     </p>
                     <Link
                         href={`/login?redirect=/reservations/success?id=${id}`}
-                        className="inline-block px-4 py-2 bg-primary text-on-primary font-semibold rounded-lg text-sm"
+                        className="inline-flex px-4 py-2 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-semibold rounded-xl text-sm min-h-11 transition-colors items-center justify-center"
                     >
                         Zaloguj się
                     </Link>

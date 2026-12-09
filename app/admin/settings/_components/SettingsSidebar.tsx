@@ -29,7 +29,7 @@ export function SettingsSidebar({
                             onClick={() => onSelectTab(tab.key)}
                             className={`min-h-11 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-2 border ${
                                 isActive
-                                    ? "bg-primary text-background border-primary shadow-sm"
+                                    ? "bg-primary text-on-primary border-primary shadow-sm"
                                     : "bg-surface-container border-surface-container-high text-on-surface hover:border-primary/40"
                             }`}
                         >
@@ -60,7 +60,7 @@ export function SettingsSidebar({
                             onClick={() => onSelectTab(tab.key)}
                             className={`w-full p-3 rounded-xl text-left transition-colors cursor-pointer flex items-start justify-between gap-3 border ${
                                 isActive
-                                    ? "bg-primary text-background border-primary shadow-md font-bold"
+                                    ? "bg-primary text-on-primary border-primary shadow-md font-bold"
                                     : "border-transparent text-on-surface hover:bg-surface-container-high/60 hover:text-on-surface"
                             }`}
                         >

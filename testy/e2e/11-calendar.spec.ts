@@ -116,7 +116,7 @@ test.describe("Kalendarz", () => {
         await outside.click();
         const dialog = page.getByRole("dialog", { name: /nowa wizyta/i });
         await expect(dialog).toBeVisible();
-        await expect(dialog.getByText("Termin poza godzinami pracy salonu lub fryzjera")).toBeVisible();
+        await expect(dialog.getByText("Termin poza godzinami pracy salonu lub barbera")).toBeVisible();
         await page.keyboard.press("Escape");
     });
 });

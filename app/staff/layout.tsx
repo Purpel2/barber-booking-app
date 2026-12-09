@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Permission } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { assertStaffOrAdmin, hasPermission } from "@/lib/auth/permissions";
 import { roleLabel } from "@/lib/admin/role-labels";
@@ -33,7 +34,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
                 roleLabel: user.barber ? user.barber.role || "Barber" : roleLabel(user.role),
             }}
             unreadCount={unreadCount}
-            canOpenAdmin={user.role === "ADMIN" || hasPermission(user, "VIEW_SALON_CALENDAR")}
+            canOpenAdmin={user.role === "ADMIN" || Object.values(Permission).some((p) => hasPermission(user, p))}
             isBarber={Boolean(user.barber)}
             canUseChairMode={Boolean(user.barber) || user.role === "ADMIN"}
             caption={preview ? `Podgląd: ${preview.name}` : "Mój fotel"}

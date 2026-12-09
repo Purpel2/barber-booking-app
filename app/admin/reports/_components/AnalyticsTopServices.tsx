@@ -139,7 +139,7 @@ export function AnalyticsTopServices({ data }: AnalyticsTopServicesProps) {
                         <Link
                             href="/admin/services"
                             onClick={() => setIsModalOpen(false)}
-                            className="px-4 py-2 rounded-xl bg-primary text-background text-xs font-bold transition-colors shadow-md"
+                            className="inline-flex px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold transition-colors shadow-md min-h-11 items-center justify-center"
                         >
                             Przejdź do Katalogu
                         </Link>

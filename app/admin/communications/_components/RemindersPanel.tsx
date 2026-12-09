@@ -61,7 +61,7 @@ export function RemindersPanel({ initialRules }: { initialRules: AutomatedRemind
                                         Przypomnienie przed planowaną wizytą
                                     </span>
                                     <span className="text-xs text-on-surface-variant">
-                                        Powiadomienie przypominające o dacie, godzinie i wybranym fryzjerze.
+                                        Powiadomienie przypominające o dacie, godzinie i wybranym barberze.
                                     </span>
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -183,7 +183,7 @@ export function RemindersPanel({ initialRules }: { initialRules: AutomatedRemind
                             <button
                                 type="submit"
                                 disabled={isPending}
-                                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer"
+                                className="inline-flex px-6 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer min-h-11 transition-colors items-center justify-center"
                             >
                                 {isPending ? "Zapisywanie..." : "Zapisz Reguły Przypomnień"}
                             </button>

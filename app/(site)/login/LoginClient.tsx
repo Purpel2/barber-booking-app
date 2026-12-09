@@ -183,7 +183,7 @@ export default function LoginClient({ demoAccounts }: { demoAccounts: DemoAccoun
 
                             <button
                                 disabled={isLoading}
-                                className="w-full bg-primary hover:bg-surface-tint disabled:opacity-60 disabled:cursor-not-allowed text-on-primary font-headline font-bold py-4 rounded-lg shadow-lg shadow-primary/10 transition-all duration-300 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2"
+                                className="w-full bg-primary hover:bg-primary-hover active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed text-on-primary font-headline font-bold py-4 rounded-xl shadow-lg shadow-primary/10 transition-all duration-300 cursor-pointer flex items-center justify-center gap-2"
                                 type="submit"
                             >
                                 {isLoading ? (

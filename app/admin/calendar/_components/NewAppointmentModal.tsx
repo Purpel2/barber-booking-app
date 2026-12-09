@@ -263,7 +263,7 @@ function NewAppointmentForm({
                         type="button"
                         onClick={() => setCustomerType("existing")}
                         className={`p-2.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer ${customerType === "existing"
-                                ? "bg-primary text-background border-primary shadow-xs"
+                                ? "bg-primary text-on-primary border-primary shadow-xs"
                                 : "bg-surface-container-high/40 border-surface-container-high text-on-surface"
                             }`}
                     >
@@ -273,7 +273,7 @@ function NewAppointmentForm({
                         type="button"
                         onClick={() => setCustomerType("new")}
                         className={`p-2.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer ${customerType === "new"
-                                ? "bg-primary text-background border-primary shadow-xs"
+                                ? "bg-primary text-on-primary border-primary shadow-xs"
                                 : "bg-surface-container-high/40 border-surface-container-high text-on-surface"
                             }`}
                     >
@@ -283,7 +283,7 @@ function NewAppointmentForm({
                         type="button"
                         onClick={() => setCustomerType("guest")}
                         className={`p-2.5 text-xs font-bold rounded-xl border transition-colors cursor-pointer ${customerType === "guest"
-                                ? "bg-primary text-background border-primary shadow-xs"
+                                ? "bg-primary text-on-primary border-primary shadow-xs"
                                 : "bg-surface-container-high/40 border-surface-container-high text-on-surface"
                             }`}
                     >
@@ -492,7 +492,7 @@ function NewAppointmentForm({
                                                     className={`w-full min-h-11 p-2 rounded-xl text-xs flex items-center gap-2.5 text-left cursor-pointer transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isSelected ? "bg-primary/20 border-primary/40" : "border-transparent hover:bg-surface-container-high"
                                                         }`}
                                                 >
-                                                    <span className={`w-4 h-4 shrink-0 rounded border flex items-center justify-center ${isSelected ? "bg-primary border-primary text-background" : "border-surface-container-high"}`}>
+                                                    <span className={`w-4 h-4 shrink-0 rounded border flex items-center justify-center ${isSelected ? "bg-primary border-primary text-on-primary" : "border-surface-container-high"}`}>
                                                         {isSelected && <Check className="w-3 h-3 stroke-3" aria-hidden />}
                                                     </span>
                                                     <ServiceThumbnail services={[{ name: svc.name, imageUrl: svc.imageUrl ?? null }]} size="sm" />
@@ -623,8 +623,8 @@ function NewAppointmentForm({
 
             {needsOutOfHoursConfirm && (
                 <div className="rounded-xl border border-warning-border bg-warning-bg p-3 space-y-2" role="group" aria-label="Wizyta poza godzinami">
-                    <p className="text-xs font-bold text-warning-fg">Termin poza godzinami pracy salonu lub fryzjera</p>
-                    <p className="text-xs text-on-surface-variant">Używaj dla uzgodnionych wizyt VIP lub awaryjnych. Urlopy, blokady i kolizje nadal obowiązują; zapis trafia do dziennika zdarzeń.</p>
+                    <p className="text-xs font-bold text-warning-fg">Termin poza godzinami pracy salonu lub barbera</p>
+                    <p className="text-xs text-on-surface-variant">Urlopy, blokady i kolizje nadal obowiązują; zapis trafia do dziennika zdarzeń.</p>
                     <Checkbox
                         checked={allowOutOfHours}
                         onChange={(e) => setAllowOutOfHours(e.target.checked)}
@@ -767,7 +767,7 @@ function NewAppointmentForm({
                     <button
                         type="submit"
                         disabled={isSubmitting || selectedServiceIds.length === 0 || (needsOutOfHoursConfirm && !allowOutOfHours)}
-                        className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background text-xs font-black uppercase tracking-wider disabled:opacity-40 cursor-pointer shadow-lg shadow-primary/20 transition-[color,background-color,border-color,transform] active:scale-95"
+                        className="inline-flex px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-black uppercase tracking-wider disabled:opacity-40 cursor-pointer shadow-lg shadow-primary/20 transition-[color,background-color,border-color,transform,scale,translate] min-h-11 items-center justify-center"
                     >
                         {isSubmitting ? "Zapisywanie..." : "Zarezerwuj wizytę"}
                     </button>

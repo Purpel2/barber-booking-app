@@ -7,21 +7,38 @@ export interface FreeWindow {
     isNow: boolean;
 }
 
+/**
+ * Wszystkie ciągłe wolne okna od teraz (z małym zapasem na spóźnienie) z listy slotów, w kolejności dnia.
+ * @param slots - Sloty co 15 min z informacją, czy są wolne.
+ * @param nowMinute - Bieżąca minuta dnia.
+ */
+export function findFreeWindows(slots: { minute: number; canFit: boolean }[], nowMinute: number): FreeWindow[] {
+    const earliest = Math.floor(Math.max(0, nowMinute - WALKIN_GRACE) / WALKIN_SLOT) * WALKIN_SLOT;
+    const sorted = [...slots].filter((s) => s.minute >= earliest).sort((a, b) => a.minute - b.minute);
+    const windows: FreeWindow[] = [];
+    let i = 0;
+    while (i < sorted.length) {
+        if (!sorted[i].canFit) {
+            i++;
+            continue;
+        }
+        const startMinute = sorted[i].minute;
+        let end = startMinute + WALKIN_SLOT;
+        i++;
+        while (i < sorted.length && sorted[i].canFit && sorted[i].minute === end) {
+            end += WALKIN_SLOT;
+            i++;
+        }
+        const isNow = startMinute <= nowMinute + WALKIN_GRACE;
+        const effectiveStart = isNow ? Math.max(startMinute, nowMinute) : startMinute;
+        windows.push({ startMinute: effectiveStart, gapMinutes: Math.max(0, end - effectiveStart), isNow });
+    }
+    return windows;
+}
+
 /** Pierwsze ciągłe wolne okno od teraz (z małym zapasem na spóźnienie) z listy slotów. */
 export function findFreeWindow(slots: { minute: number; canFit: boolean }[], nowMinute: number): FreeWindow | null {
-    const earliest = Math.floor(Math.max(0, nowMinute - WALKIN_GRACE) / WALKIN_SLOT) * WALKIN_SLOT;
-    const sorted = [...slots].sort((a, b) => a.minute - b.minute);
-    const startIdx = sorted.findIndex((s) => s.canFit && s.minute >= earliest);
-    if (startIdx === -1) return null;
-    let end = sorted[startIdx].minute + WALKIN_SLOT;
-    for (let i = startIdx + 1; i < sorted.length; i++) {
-        if (!sorted[i].canFit || sorted[i].minute !== end) break;
-        end += WALKIN_SLOT;
-    }
-    const startMinute = sorted[startIdx].minute;
-    const isNow = startMinute <= nowMinute + WALKIN_GRACE;
-    const effectiveStart = isNow ? Math.max(startMinute, nowMinute) : startMinute;
-    return { startMinute: effectiveStart, gapMinutes: Math.max(0, end - effectiveStart), isNow };
+    return findFreeWindows(slots, nowMinute)[0] ?? null;
 }
 
 /** „Ktokolwiek”: wolny teraz z najdłuższym oknem, inaczej najwcześniejsze okno. */

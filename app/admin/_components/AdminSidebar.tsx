@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronDown, ChevronsLeft, LogOut, Store } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronsLeft, LogOut, Maximize } from "lucide-react";
+import { PANEL_SIDE_BTN, PANEL_SIDE_ICON, PANEL_TONE } from "@/lib/ui/buttons";
+import { FOCUS_CHAIR_PATH } from "@/lib/staff/nav";
 import { BrandMark, BrandMarkIcon } from "@/lib/ui/BrandMark";
 import { roleLabel } from "@/lib/admin/role-labels";
 import { Avatar } from "@/lib/ui/Avatar";
@@ -108,7 +110,7 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
 
     return (
         <aside
-            className={`hidden lg:flex flex-col shrink-0 border-r border-surface-container-high bg-surface-container-lowest transition-[width] duration-200 z-30 sticky top-0 h-dvh ${pinnedRail ? "w-16" : "w-16 xl:w-68"
+            className={`hidden lg:flex print:hidden flex-col shrink-0 border-r border-surface-container-high bg-surface-container-lowest transition-[width] duration-200 z-30 sticky top-0 h-dvh ${pinnedRail ? "w-16" : "w-16 xl:w-68"
                 }`}
             aria-label="Nawigacja panelu"
             onMouseLeave={() => setTooltip(null)}
@@ -290,24 +292,26 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
             )}
 
             <div className="p-3 xl:px-4 xl:pb-5 border-t border-surface-container-high/60 shrink-0 flex flex-col gap-2">
-                <Link
-                    href="/"
-                    className={`${fullOnlyFlex} items-center gap-3.5 min-h-11 px-4 rounded-xl border border-primary/30 hover:border-primary/60 bg-primary/10 hover:bg-primary/20 text-sm font-bold text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-                >
-                    <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
-                    Strona salonu
-                </Link>
-                <Link
-                    href="/"
-                    aria-label="Strona salonu"
-                    onMouseEnter={(e) => showPlainTooltip("Strona salonu", e.currentTarget)}
-                    onMouseLeave={() => setTooltip(null)}
-                    onFocus={(e) => showPlainTooltip("Strona salonu", e.currentTarget)}
-                    onBlur={() => setTooltip(null)}
-                    className={`${railOnlyFlex} w-11 h-11 mx-auto items-center justify-center rounded-xl border border-primary/30 hover:border-primary/60 bg-primary/10 hover:bg-primary/20 text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
-                >
-                    <Store className="w-5 h-5" aria-hidden="true" />
-                </Link>
+                {viewer.isBarber && (
+                    <>
+                        <Link href={FOCUS_CHAIR_PATH} className={`${fullOnlyFlex} ${PANEL_SIDE_BTN} ${PANEL_TONE.chair}`}>
+                            <Maximize className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            Tryb fotela
+                        </Link>
+                        <Link
+                            href={FOCUS_CHAIR_PATH}
+                            aria-label="Tryb fotela"
+                            onMouseEnter={(e) => showPlainTooltip("Tryb fotela", e.currentTarget)}
+                            onMouseLeave={() => setTooltip(null)}
+                            onFocus={(e) => showPlainTooltip("Tryb fotela", e.currentTarget)}
+                            onBlur={() => setTooltip(null)}
+                            className={`${railOnlyFlex} ${PANEL_SIDE_ICON} ${PANEL_TONE.chair}`}
+                        >
+                            <Maximize className="w-5 h-5" aria-hidden="true" />
+                        </Link>
+                        <div className="h-px bg-surface-container-high/60 my-1" role="separator" />
+                    </>
+                )}
                 <div className={`${fullOnlyFlex} items-center justify-between gap-2 bg-surface-container p-3 rounded-xl border border-surface-container-high/50`}>
                     <div className="flex items-center gap-2.5 min-w-0">
                         <Avatar seed={user.id} src={user.avatarUrl} name={user.fullName} size="md" shape="rounded" />
@@ -338,6 +342,21 @@ export default function AdminSidebar({ user, viewer, initialCollapsed = false }:
                         <LogOut className="w-4 h-4" aria-hidden="true" />
                     </button>
                 </div>
+                <Link href="/" className={`${fullOnlyFlex} ${PANEL_SIDE_BTN} ${PANEL_TONE.exit}`}>
+                    <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Opuść panel
+                </Link>
+                <Link
+                    href="/"
+                    aria-label="Opuść panel"
+                    onMouseEnter={(e) => showPlainTooltip("Opuść panel", e.currentTarget)}
+                    onMouseLeave={() => setTooltip(null)}
+                    onFocus={(e) => showPlainTooltip("Opuść panel", e.currentTarget)}
+                    onBlur={() => setTooltip(null)}
+                    className={`${railOnlyFlex} ${PANEL_SIDE_ICON} ${PANEL_TONE.exit}`}
+                >
+                    <ArrowLeft className="w-5 h-5" aria-hidden="true" />
+                </Link>
             </div>
         </aside>
     );

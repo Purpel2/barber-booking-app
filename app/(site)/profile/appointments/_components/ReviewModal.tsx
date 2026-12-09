@@ -72,7 +72,7 @@ export default function ReviewModal({
                 type="submit"
                 form="review-form"
                 disabled={isPending}
-                className="min-h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="min-h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
                 {isPending && <Loader2 className="w-4 h-4 animate-spin" aria-hidden />}
                 <span>Wystaw opinię</span>

@@ -259,7 +259,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                         <button
                             type="button"
                             onClick={() => setProfileTarget("new")}
-                            className="min-h-11 px-4 bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="min-h-11 px-4 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <Plus className="w-4 h-4" aria-hidden />
                             Dodaj pracownika
@@ -495,7 +495,7 @@ export default function StaffClient({ initialStaff, exceptions, services, roles,
                             type="button"
                             onClick={() => saveSchedule()}
                             disabled={isPending}
-                            className="min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold cursor-pointer disabled:opacity-50"
+                            className="inline-flex min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold cursor-pointer disabled:opacity-50 transition-colors items-center justify-center"
                         >
                             {isPending ? "Zapisywanie…" : "Zapisz grafik"}
                         </button>

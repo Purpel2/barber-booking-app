@@ -83,7 +83,7 @@ export function RebookClientModal({ userId, onClose, onBooked }: { userId: strin
             footer={
                 <div className="flex justify-end gap-2 w-full">
                     <button type="button" onClick={close} className="min-h-11 px-4 rounded-xl text-xs bg-surface-input border border-surface-container-high text-on-surface-variant cursor-pointer">Anuluj</button>
-                    <button type="button" onClick={book} disabled={!picked || saving} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer">
+                    <button type="button" onClick={book} disabled={!picked || saving} className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">
                         {saving ? "Rezerwuję…" : picked ? `Umów ${picked.date} ${picked.slot.time}${isAny ? ` · ${picked.slot.barberName}` : ""}` : "Wybierz termin"}
                     </button>
                 </div>

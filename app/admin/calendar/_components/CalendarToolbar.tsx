@@ -13,7 +13,9 @@ import {
     Banknote,
     ListOrdered,
     CalendarOff,
+    Printer,
 } from "lucide-react";
+import Link from "next/link";
 import { fieldClass } from "@/lib/ui/field-styles";
 import type { CalendarView, ColorMode } from "./types";
 import type { CalendarSearchHit } from "../actions";
@@ -51,7 +53,7 @@ const SEG_OFF = "text-on-surface-variant hover:text-on-surface hover:bg-surface-
 const BTN = `inline-flex items-center justify-center gap-1.5 h-11 min-w-11 px-3 rounded-xl border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${FOCUS}`;
 const BTN_SECONDARY = `${BTN} bg-surface-container-lowest border-surface-container-high/60 text-on-surface hover:bg-surface-container-high`;
 const BTN_ACCENT = `${BTN} bg-primary/15 border-primary/40 text-primary hover:bg-primary/25`;
-const BTN_PRIMARY = `${BTN} px-4 bg-primary border-primary text-on-primary hover:bg-primary/90 shadow-md shadow-primary/20`;
+const BTN_PRIMARY = `${BTN} px-4 bg-primary border-primary text-on-primary hover:bg-primary-hover active:scale-[0.98] shadow-md shadow-primary/20`;
 
 const VIEWS: { id: CalendarView; label: string; hint: string }[] = [
     { id: "day", label: "Dzień", hint: "Widok dzienny (skrót: D)" },
@@ -59,7 +61,10 @@ const VIEWS: { id: CalendarView; label: string; hint: string }[] = [
     { id: "month", label: "Miesiąc", hint: "Widok miesięczny (skrót: M)" },
 ];
 
-/** Pasek narzędzi kalendarza: nawigacja po datach, widok dzień / tydzień / miesiąc, wybór barbera i trybu kolorowania. */
+/**
+ * Pasek narzędzi kalendarza: nawigacja po datach, widok dzień / tydzień / miesiąc, nowa wizyta, walk-in, kasa,
+ * plan dnia do druku, wyszukiwarka, lista oczekujących, wybór barbera i trybu kolorowania.
+ */
 export function CalendarToolbar({
     currentDate,
     selectedView,
@@ -162,6 +167,17 @@ export function CalendarToolbar({
                         <CalendarOff className="w-4 h-4 text-primary" aria-hidden="true" />
                         <span>Zablokuj termin</span>
                     </button>
+
+                    <Link
+                        href={`/admin/calendar/print?date=${currentDate}${selectedBarberId !== "all" ? `&barber=${selectedBarberId}` : ""}`}
+                        target="_blank"
+                        className={BTN_SECONDARY}
+                        title="Plan dnia do druku lub PDF – kopia na wypadek awarii"
+                        aria-label="Plan dnia do druku"
+                    >
+                        <Printer className="w-4 h-4 text-primary" aria-hidden="true" />
+                        <span className="hidden md:inline">Drukuj</span>
+                    </Link>
 
                     <button
                         type="button"

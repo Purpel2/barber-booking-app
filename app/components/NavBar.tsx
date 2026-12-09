@@ -8,11 +8,12 @@ import { BrandMarkIcon, BrandName } from "@/lib/ui/BrandMark";
 import { Avatar } from "@/lib/ui/Avatar";
 import { StatusBadge } from "@/app/admin/_kit/ui/StatusBadge";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, User, LogOut, Settings, CalendarDays, ChevronDown, ChevronRight, Menu, X, CreditCard, ShieldCheck, Scissors, Users, Images, Crown, MessageCircle, type LucideIcon } from "lucide-react";
+import { Bell, User, LogOut, Settings, CalendarDays, ChevronDown, ChevronRight, Menu, X, CreditCard, ShieldCheck, Scissors, Users, Images, Crown, MessageCircle, House, type LucideIcon } from "lucide-react";
 import { logoutUser } from "../actions/auth";
 import NotificationBell from "./NotificationBell";
 
 const MOBILE_LINKS: { href: string; label: string; icon: LucideIcon; promo?: "services" | "membership" }[] = [
+    { href: "/", label: "Strona główna", icon: House },
     { href: "/services", label: "Usługi", icon: Scissors, promo: "services" },
     { href: "/barbers", label: "Barberzy", icon: Users },
     { href: "/portfolio", label: "Portfolio", icon: Images },
@@ -28,6 +29,8 @@ interface NavBarProps {
         email: string | null;
         avatarUrl?: string | null;
         role?: string | null;
+        /** Pracownik z uprawnieniami panelu (albo administrator) – pokazuje wejście do „Zarządzania salonem”. */
+        canOpenAdmin?: boolean;
     } | null;
     unreadNotificationsCount?: number;
     isVip?: boolean;
@@ -177,7 +180,17 @@ export default function NavBar({
                                                 className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-primary bg-primary/15 hover:bg-primary/25 border border-primary/40 transition-colors mb-1.5 shadow-sm"
                                             >
                                                 <ShieldCheck className="w-4 h-4 text-primary" />
-                                                <span>Panel Administratora</span>
+                                                <span>Panel administratora</span>
+                                            </Link>
+                                        )}
+                                        {user.role === "STAFF" && user.canOpenAdmin && (
+                                            <Link
+                                                href="/admin"
+                                                onClick={() => setIsMenuOpen(false)}
+                                                className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-primary bg-primary/15 hover:bg-primary/25 border border-primary/40 transition-colors mb-1.5 shadow-sm"
+                                            >
+                                                <ShieldCheck className="w-4 h-4 text-primary" />
+                                                <span>Zarządzanie salonem</span>
                                             </Link>
                                         )}
                                         {user.role === "STAFF" && (
@@ -187,7 +200,7 @@ export default function NavBar({
                                                 className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold text-warning-fg bg-warning/15 hover:bg-warning/25 border border-warning/40 transition-colors mb-1.5 shadow-sm"
                                             >
                                                 <Scissors className="w-4 h-4 text-warning" />
-                                                <span>Panel Pracownika</span>
+                                                <span>Panel pracownika</span>
                                             </Link>
                                         )}
                                         <div className="space-y-0.5">
@@ -265,7 +278,7 @@ export default function NavBar({
 
                     <Link
                         href={bookingHref}
-                        className="hidden xl:block bg-primary text-on-primary px-6 py-2.5 rounded-lg font-headline font-bold text-sm tracking-wide hover:brightness-110 transition-all scale-95 duration-200 ease-in-out text-center"
+                        className="hidden xl:inline-flex bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary px-6 py-2.5 rounded-xl font-headline font-bold text-sm tracking-wide transition-all duration-200 ease-in-out text-center min-h-11 items-center justify-center"
                     >
                         UMÓW WIZYTĘ
                     </Link>
@@ -337,7 +350,7 @@ export default function NavBar({
 
                             <div className="flex flex-col gap-1">
                                 {MOBILE_LINKS.map(({ href, label, icon: Icon, promo }) => {
-                                    const active = pathname === href || pathname.startsWith(`${href}/`);
+                                    const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
                                     const showPromo = (promo === "services" && hasActiveServicePromo) || (promo === "membership" && hasActiveMembershipPromo);
                                     return (
                                         <Link
@@ -365,7 +378,7 @@ export default function NavBar({
                                 <Link
                                     href={bookingHref}
                                     onClick={() => setIsMobileMenuOpen(false)}
-                                    className="min-h-13 inline-flex items-center justify-center rounded-xl bg-primary text-on-primary font-headline font-black text-sm tracking-widest uppercase hover:brightness-110 transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                                    className="min-h-13 inline-flex items-center justify-center rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-headline font-black text-sm tracking-widest uppercase transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
                                 >
                                     Umów wizytę
                                 </Link>
@@ -377,6 +390,16 @@ export default function NavBar({
                                     >
                                         <ShieldCheck className="w-4.5 h-4.5" aria-hidden />
                                         Panel administratora
+                                    </Link>
+                                )}
+                                {user?.role === "STAFF" && user.canOpenAdmin && (
+                                    <Link
+                                        href="/admin"
+                                        onClick={() => setIsMobileMenuOpen(false)}
+                                        className="min-h-12 inline-flex items-center justify-center gap-2 rounded-xl border border-primary/45 bg-primary/8 text-primary text-sm font-bold hover:bg-primary/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    >
+                                        <ShieldCheck className="w-4.5 h-4.5" aria-hidden />
+                                        Zarządzanie salonem
                                     </Link>
                                 )}
                                 {user?.role === "STAFF" && (

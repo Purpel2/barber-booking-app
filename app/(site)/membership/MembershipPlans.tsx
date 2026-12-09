@@ -147,7 +147,7 @@ export default function MembershipPlans({ plans, isLoggedIn, current = null }: M
                                 <p className="text-sm text-center text-on-surface-variant">{current.statusText}</p>
                                 <Link
                                     href={MANAGE_HREF}
-                                    className="block text-center w-full py-4 rounded-xl font-bold uppercase tracking-widest transition-colors bg-primary text-on-primary hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                    className="block text-center w-full py-4 rounded-xl font-bold uppercase tracking-widest transition-colors bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                                 >
                                     Zarządzaj subskrypcją
                                 </Link>
@@ -167,7 +167,7 @@ export default function MembershipPlans({ plans, isLoggedIn, current = null }: M
                         <Link
                             href={getCheckoutUrl(plan.id)}
                             className={`block text-center cursor-pointer w-full py-4 font-bold uppercase tracking-widest transition-all active:scale-95 ${isPopular
-                                    ? "bg-primary text-on-primary hover:bg-primary/90 shadow-[0_10px_20px_rgba(233,193,118,0.2)]"
+                                    ? "bg-primary text-on-primary hover:bg-primary-hover active:scale-[0.98] shadow-[0_10px_20px_rgba(233,193,118,0.2)]"
                                     : "bg-transparent border-2 border-outline-variant text-on-surface hover:border-primary hover:text-primary"
                                 }`}
                         >

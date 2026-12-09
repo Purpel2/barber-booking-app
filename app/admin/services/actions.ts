@@ -443,7 +443,7 @@ export async function setBarberPerformsServiceAction(input: { serviceId: string;
 }
 
 /**
- * Zapisuje lub aktualizuje indywidualną stawkę / czas trwania usługi dla danego fryzjera.
+ * Zapisuje lub aktualizuje indywidualną stawkę / czas trwania usługi dla danego barbera.
  * Jeśli wszystkie parametry niestandardowe są puste (null), usuwa istniejące nadpisanie.
  */
 export async function upsertBarberServiceOverrideAction(input: {
@@ -511,7 +511,7 @@ export async function upsertBarberServiceOverrideAction(input: {
                 entityId: override.id,
                 oldValues: existing,
                 newValues: override,
-                reason: reason || "Indywidualna wycena usługi per fryzjer",
+                reason: reason || "Indywidualna wycena usługi per barber",
             });
         }
 
@@ -523,7 +523,7 @@ export async function upsertBarberServiceOverrideAction(input: {
         return { success: true };
     } catch (error) {
         console.error("Błąd podczas zapisywania nadpisania cennika:", error);
-        return { error: "Wystąpił błąd podczas zapisywania indywidualnej stawki fryzjera." };
+        return { error: "Wystąpił błąd podczas zapisywania indywidualnej stawki barbera." };
     }
 }
 
@@ -596,7 +596,7 @@ function validateServiceForm(data: ServiceFormInput): string | null {
         return "Wskaż co najmniej jedną usługę główną, do której pasuje dodatek.";
     }
     if (data.category === "COMBO" && data.comboItemIds && data.comboItemIds.length === 1) {
-        return "Pakiet powinien zawierać co najmniej dwie usługi (albo żadnej, jeśli nie ma być podpowiadany).";
+        return "Pakiet musi mieć co najmniej dwie usługi albo żadnej.";
     }
     return null;
 }

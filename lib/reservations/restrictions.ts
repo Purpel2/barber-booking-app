@@ -6,7 +6,7 @@ export interface RestrictionCheckResult {
 }
 
 /**
- * Sprawdza, czy klient posiada aktywną regułę zakazu obsługi u danego fryzjera (ClientBarberRestriction).
+ * Sprawdza, czy klient posiada aktywną regułę zakazu obsługi u danego barbera (ClientBarberRestriction).
  */
 export async function checkClientBarberRestriction(
     userId: string | null | undefined,
@@ -36,7 +36,7 @@ export async function checkClientBarberRestriction(
         if (restriction) {
             return {
                 isRestricted: true,
-                reason: restriction.reason || "Wybrany fryzjer nie realizuje usług dla tego klienta na mocy reguły wykluczenia.",
+                reason: restriction.reason || "Wybrany barber nie realizuje usług dla tego klienta na mocy reguły wykluczenia.",
             };
         }
     } catch (error) {

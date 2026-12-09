@@ -111,9 +111,10 @@ describe("Ustawienia salonu (SalonSettings)", () => {
                 noShowExpirationDays: 90,
                 autoUnblockOnClear: true,
                 vipDiscountEnabled: true,
-                termsOfService: "Regulamin testowy",
-                privacyPolicy: "RODO klauzula testowa",
-                cancellationPolicy: "Zasady anulacji 12h",
+                termsPdfUrl: "https://x.supabase.co/storage/v1/object/public/documents/terms-1.pdf",
+                termsPdfUpdatedAt: new Date("2026-12-01T10:00:00Z"),
+                privacyPdfUrl: null,
+                privacyPdfUpdatedAt: null,
                 moduleVipClubEnabled: false,
                 moduleBroadcastEnabled: true,
                 moduleReviewsEnabled: true,
@@ -130,7 +131,8 @@ describe("Ustawienia salonu (SalonSettings)", () => {
             expect(result.minBookingHoursAhead).toBe(2);
             expect(result.noShowExpirationDays).toBe(90);
             expect(result.moduleVipClubEnabled).toBe(false);
-            expect(result.termsOfService).toBe("Regulamin testowy");
+            expect(result.termsPdfUpdatedAt).toBe("2026-12-01T10:00:00.000Z");
+            expect(result.privacyPdfUrl).toBeNull();
         });
     });
 
@@ -146,13 +148,12 @@ describe("Ustawienia salonu (SalonSettings)", () => {
             expect(prisma.salonSettings.upsert).not.toHaveBeenCalled();
         });
 
-        it("aktualizuje rekord ustawień dla pól firmy, regulaminów i flag modułów przez upsert", async () => {
+        it("aktualizuje rekord ustawień dla pól firmy i flag modułów przez upsert", async () => {
             (prisma.salonSettings.upsert as any).mockResolvedValue({
                 id: "default",
                 companyName: "Fresh Cut Barbershop Zaktualizowany",
                 nip: "5252819283",
                 mapUrl: "https://maps.google.com/?q=freshcut",
-                termsOfService: "Nowy regulamin 2026",
                 moduleVipClubEnabled: false,
                 noShowExpirationDays: 45,
                 updatedAt: new Date("2026-10-26T14:00:00Z"),
@@ -162,7 +163,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
                 companyName: "Fresh Cut Barbershop Zaktualizowany",
                 nip: "5252819283",
                 mapUrl: "https://maps.google.com/?q=freshcut",
-                termsOfService: "Nowy regulamin 2026",
                 moduleVipClubEnabled: false,
                 noShowExpirationDays: 45,
             });
@@ -175,7 +175,6 @@ describe("Ustawienia salonu (SalonSettings)", () => {
                         companyName: "Fresh Cut Barbershop Zaktualizowany",
                         nip: "5252819283",
                         mapUrl: "https://maps.google.com/?q=freshcut",
-                        termsOfService: "Nowy regulamin 2026",
                         moduleVipClubEnabled: false,
                         noShowExpirationDays: 45,
                     }),

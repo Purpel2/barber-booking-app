@@ -73,7 +73,7 @@ export function WaitlistSheet({ isOpen, onClose, dateLabel, entries, onBook }: W
                                 <button
                                     type="button"
                                     onClick={() => onBook(e)}
-                                    className="min-h-11 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover transition-colors cursor-pointer ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                    className="min-h-11 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary transition-colors cursor-pointer ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 >
                                     <Plus className="w-4 h-4" aria-hidden="true" />
                                     Umów

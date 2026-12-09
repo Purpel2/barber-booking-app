@@ -245,7 +245,7 @@ export function Modal({
                                     ref={keepEditingRef}
                                     type="button"
                                     onClick={() => setConfirmingDiscard(false)}
-                                    className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                                    className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container transition-colors items-center justify-center"
                                 >
                                     Wróć do edycji
                                 </button>

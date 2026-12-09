@@ -37,8 +37,8 @@ export const SETTINGS_TABS: SettingsTabItem[] = [
     },
     {
         key: "legal",
-        label: "Treści Prawne",
-        description: "Regulamin świadczenia usług, RODO i polityka odwołań",
+        label: "Dokumenty",
+        description: "Regulamin i polityka prywatności (PDF w stopce strony)",
         icon: FileText,
     },
     {

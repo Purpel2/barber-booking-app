@@ -644,7 +644,7 @@ export async function setBarberServicesAction(barberId: string, serviceIds: stri
 }
 
 /**
- * Tworzy profil nowego fryzjera w salonie wraz z domyślnym harmonogramem pracy (Pn-Pt 08:00 - 16:00).
+ * Tworzy profil nowego barbera w salonie wraz z domyślnym harmonogramem pracy (Pn-Pt 08:00 - 16:00).
  */
 export async function createBarber(data: {
     name: string;
@@ -720,8 +720,8 @@ export async function createBarber(data: {
         revalidateBarberPages();
         return { success: true, barberId: newBarber.id };
     } catch (error) {
-        console.error("Błąd podczas dodawania nowego fryzjera:", error);
-        return { error: "Wystąpił błąd serwera podczas zapisywania profilu fryzjera." };
+        console.error("Błąd podczas dodawania nowego barbera:", error);
+        return { error: "Wystąpił błąd serwera podczas zapisywania profilu barbera." };
     }
 }
 
@@ -768,7 +768,7 @@ export async function removeBarberAction(barberId: string): Promise<{ success?: 
 }
 
 /**
- * Włącza lub wyłącza aktywność fryzjera w salonie (np. nieobecność długoterminowa bez kasowania historii).
+ * Włącza lub wyłącza aktywność barbera w salonie (np. nieobecność długoterminowa bez kasowania historii).
  */
 export async function toggleBarberActive(barberId: string, isActive: boolean) {
     const admin = await assertPermission("MANAGE_STAFF");
@@ -793,8 +793,8 @@ export async function toggleBarberActive(barberId: string, isActive: boolean) {
         revalidateBarberPages();
         return { success: true, isActive };
     } catch (error) {
-        console.error("Błąd podczas zmiany statusu aktywności fryzjera:", error);
-        return { error: "Wystąpił błąd podczas aktualizacji statusu fryzjera." };
+        console.error("Błąd podczas zmiany statusu aktywności barbera:", error);
+        return { error: "Wystąpił błąd podczas aktualizacji statusu barbera." };
     }
 }
 
@@ -871,7 +871,7 @@ export async function updateBarberWorkSchedule(
         revalidatePath("/admin/staff");
         revalidatePath("/admin/calendar");
         revalidatePath("/reservations");
-        await notifyBarberScheduleChange(barberId, admin.id, "Zmiana w Twoim grafiku", "Salon zaktualizował Twój grafik stały. Sprawdź godziny pracy.");
+        await notifyBarberScheduleChange(barberId, admin.id, "Zmiana w Twoim grafiku", "Salon zaktualizował Twój grafik stały.");
         return { success: true, collisionsAccepted: collisions.length };
     } catch (error) {
         console.error("Błąd podczas aktualizacji grafiku:", error);

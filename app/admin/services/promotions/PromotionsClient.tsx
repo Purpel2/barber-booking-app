@@ -436,7 +436,7 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
                             type="button"
                             onClick={() => setIsTypeChooserOpen(true)}
                             aria-haspopup="dialog"
-                            className="min-h-11 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                            className="min-h-11 px-4 py-2 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                         >
                             <Plus className="w-4 h-4" aria-hidden />
                             <span>Utwórz promocję</span>
@@ -534,7 +534,7 @@ export default function PromotionsClient({ initialPromotions, services, vipPromo
                             type="button"
                             onClick={handleCreatePromotion}
                             disabled={isPending}
-                            className="min-h-11 px-5 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex min-h-11 px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50 items-center justify-center"
                         >
                             {isPending ? "Zapisywanie..." : "Aktywuj Promocję"}
                         </button>

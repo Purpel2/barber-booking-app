@@ -439,7 +439,7 @@ export async function getRetentionMetricsAction(filters?: ReportFilters): Promis
 }
 
 /**
- * Aktualizuje stawki prowizji dla danego fryzjera (BarberCommissionRate).
+ * Aktualizuje stawki prowizji dla danego barbera (BarberCommissionRate).
  */
 export async function updateBarberCommissionRate(payload: {
     barberId: string;
@@ -477,7 +477,7 @@ export async function updateBarberCommissionRate(payload: {
         revalidatePath("/admin/staff");
         return { success: true, rateId: newRate.id };
     } catch (error) {
-        console.error("Błąd podczas aktualizacji prowizji fryzjera:", error);
+        console.error("Błąd podczas aktualizacji prowizji barbera:", error);
         return { error: "Wystąpił błąd podczas zapisywania stawek prowizji." };
     }
 }

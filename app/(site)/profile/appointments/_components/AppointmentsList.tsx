@@ -626,7 +626,7 @@ export default function AppointmentsList({
                                 </div>
                                 <Link
                                     href="/reservations"
-                                    className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-background font-bold text-xs uppercase tracking-wider transition-all shrink-0"
+                                    className="inline-flex px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs uppercase tracking-wider transition-all shrink-0 min-h-11 items-center justify-center"
                                 >
                                     Umów wizytę
                                 </Link>

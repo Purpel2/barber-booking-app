@@ -91,7 +91,7 @@ export function FaqPanel({ initialItems }: { initialItems: AdminFaqItem[] }) {
                 <p className="text-xs text-on-surface-variant">
                     {items.filter((i) => i.isPublished).length} opublikowanych · kolejność jak na stronie Kontakt
                 </p>
-                <button type="button" onClick={() => openEditor("new")} className="min-h-11 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                <button type="button" onClick={() => openEditor("new")} className="min-h-11 px-3 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
                     <Plus className="w-4 h-4" aria-hidden /> Dodaj pytanie
                 </button>
             </div>
@@ -144,7 +144,7 @@ export function FaqPanel({ initialItems }: { initialItems: AdminFaqItem[] }) {
                             <button type="button" onClick={() => setEditing(null)} className="min-h-11 px-4 rounded-xl text-xs bg-surface-input border border-surface-container-high text-on-surface-variant cursor-pointer">
                                 Anuluj
                             </button>
-                            <button type="button" onClick={save} disabled={isPending || question.trim().length < 5 || answer.trim().length < 5} className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer">
+                            <button type="button" onClick={save} disabled={isPending || question.trim().length < 5 || answer.trim().length < 5} className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">
                                 Zapisz
                             </button>
                         </div>

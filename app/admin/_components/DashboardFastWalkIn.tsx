@@ -12,16 +12,25 @@ import { extendedShiftEnd, pickAnyBarber, walkInBarberStatus, walkInFit } from "
 import { buildWalkInPrefillHref } from "@/lib/calendar/walkin-prefill";
 import { addDaysToDayKey } from "@/lib/admin/warsaw-range";
 import { useRouter } from "next/navigation";
-import { getFastWalkInBoardAction, startFastWalkInAction, type FastWalkInBarber, type FastWalkInBoard } from "@/app/admin/calendar/fast-walkin-actions";
+import {
+    getFastWalkInBoardAction,
+    getFastWalkInWindowAction,
+    startFastWalkInAction,
+    type FastWalkInBarber,
+    type FastWalkInBoard,
+} from "@/app/admin/calendar/fast-walkin-actions";
+import type { FreeWindow } from "@/lib/admin/fast-walkin";
 import { WalkInModal } from "@/app/admin/calendar/_components/WalkInModal";
 
 const REFRESH_MS = 60_000;
+const WINDOWS_SHOWN = 3;
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 const field = "w-full min-h-11 bg-surface-input border border-surface-container-high focus:border-primary text-on-surface text-sm rounded-xl px-3 outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 /**
- * „Wolni teraz”: kafel barbera z aktualnym wolnym oknem.
- * Dotknięcie kafla pokazuje usługi mieszczące się w oknie, a „Na fotel” zapisuje i rozpoczyna wizytę.
+ * „Wolni teraz”: kafel barbera z aktualnym wolnym oknem i listą wolnych okien dnia (godziny i minuty).
+ * Dotknięcie kafla albo okna pokazuje usługi mieszczące się w tym oknie; „Na fotel” zapisuje i rozpoczyna wizytę,
+ * a w późniejszym oknie zapisuje ją na jego początek.
  */
 export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refreshToken: number; onWalkInCreated: () => void }) {
     const [board, setBoard] = useState<FastWalkInBoard | null>(null);
@@ -35,6 +44,8 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
     const [overtimeAck, setOvertimeAck] = useState<string | null>(null);
     const [isLoading, startLoading] = useTransition();
     const [isSaving, startSaving] = useTransition();
+    const [isOpening, startOpening] = useTransition();
+    const [expanded, setExpanded] = useState<string | null>(null);
 
     const load = useCallback(() => {
         startLoading(async () => {
@@ -55,12 +66,24 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
         return () => window.clearInterval(timer);
     }, [load, refreshToken]);
 
-    const open = (b: FastWalkInBarber) => {
-        setTarget(b);
-        setPicked([]);
-        setOvertimeAck(null);
-        setName("");
-        setPhone("");
+    const open = (b: FastWalkInBarber, w?: FreeWindow) => {
+        const show = (row: FastWalkInBarber) => {
+            setTarget(row);
+            setPicked([]);
+            setOvertimeAck(null);
+            setName("");
+            setPhone("");
+        };
+        if (!w || w.isNow || w.startMinute === b.window?.startMinute) return show(b);
+        startOpening(async () => {
+            const row = await getFastWalkInWindowAction(b.barberId, w.startMinute);
+            if ("error" in row) {
+                notify.error(row.error);
+                load();
+                return;
+            }
+            show(row);
+        });
     };
 
     const used = target ? target.services.filter((s) => picked.includes(s.id)).reduce((acc, s) => acc + s.blockMinutes, 0) : 0;
@@ -76,7 +99,14 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
     const save = () => {
         if (!target) return;
         startSaving(async () => {
-            const res = await startFastWalkInAction({ barberId: target.barberId, serviceIds: picked, name, phone, confirmOvertime: acked });
+            const res = await startFastWalkInAction({
+                barberId: target.barberId,
+                serviceIds: picked,
+                name,
+                phone,
+                confirmOvertime: acked,
+                windowStartMinute: target.window && !target.window.isNow ? target.window.startMinute : undefined,
+            });
             if (res.code === "OVERTIME") {
                 setOvertimeAck(null);
                 notify.error(res.error ?? "Wizyta przekracza czas pracy – potwierdź nadgodziny.");
@@ -130,12 +160,12 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                 {board?.barbers.map((b) => {
                     const { label, tone, disabled } = walkInBarberStatus({ window: b.window, freeUntil: b.freeUntil, reason: b.reason, servicesCount: usable(b), overtimeOnly: b.overtimeOnly, shiftEnd: b.shiftEnd });
                     return (
-                        <li key={b.barberId}>
+                        <li key={b.barberId} className="rounded-xl border border-surface-container-high bg-surface-input">
                             <button
                                 type="button"
                                 onClick={() => open(b)}
                                 disabled={disabled}
-                                className="w-full min-h-14 flex items-center gap-3 rounded-xl border border-surface-container-high bg-surface-input px-3 py-2 text-left cursor-pointer hover:border-primary disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                className="w-full min-h-14 flex items-center gap-3 rounded-xl px-3 py-2 text-left cursor-pointer hover:bg-surface-container-high/50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 aria-label={`${b.name}: ${label}${disabled ? "" : ". Dodaj walk-in"}`}
                             >
                                 <Avatar seed={b.barberId} src={b.imageUrl} name={b.name} size="sm" />
@@ -145,6 +175,33 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                                 </span>
                                 {!disabled && <Armchair className="w-5 h-5 text-primary shrink-0" aria-hidden />}
                             </button>
+                            {!b.overtimeOnly && b.windows.length > 0 && (
+                                <div className="px-3 pb-3 flex flex-wrap gap-1.5" aria-label={`Wolne okna: ${b.name}`}>
+                                    {(expanded === b.barberId ? b.windows : b.windows.slice(0, WINDOWS_SHOWN)).map((w) => (
+                                        <button
+                                            key={w.startMinute}
+                                            type="button"
+                                            onClick={() => open(b, w)}
+                                            disabled={isOpening}
+                                            className="min-h-11 px-3 rounded-xl border border-surface-container-high bg-surface-container text-xs font-semibold text-on-surface tabular-nums cursor-pointer hover:border-primary hover:text-primary transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                            aria-label={`${b.name}: wolne ${hm(w.startMinute)}–${hm(w.startMinute + w.gapMinutes)}, ${w.gapMinutes} min. Dodaj walk-in`}
+                                        >
+                                            {w.isNow ? "Teraz" : hm(w.startMinute)}–{hm(w.startMinute + w.gapMinutes)}
+                                            <span className="text-on-surface-variant font-medium"> · {w.gapMinutes} min</span>
+                                        </button>
+                                    ))}
+                                    {b.windows.length > WINDOWS_SHOWN && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setExpanded((cur) => (cur === b.barberId ? null : b.barberId))}
+                                            aria-expanded={expanded === b.barberId}
+                                            className="min-h-11 px-3 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-on-surface cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                        >
+                                            {expanded === b.barberId ? "Mniej" : `+${b.windows.length - WINDOWS_SHOWN} więcej`}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                         </li>
                     );
                 })}
@@ -155,7 +212,7 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                     type="button"
                     onClick={() => any && open(any)}
                     disabled={!any || usable(any) === 0}
-                    className="min-h-11 flex-1 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="min-h-11 flex-1 px-3 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
                 >
                     <Shuffle className="w-4 h-4" aria-hidden /> Ktokolwiek
                 </button>
@@ -200,7 +257,7 @@ export function DashboardFastWalkIn({ refreshToken, onWalkInCreated }: { refresh
                                 type="button"
                                 onClick={save}
                                 disabled={isSaving || picked.length === 0 || selection?.status === "BLOCKED" || (needsAck && !acked)}
-                                className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5"
+                                className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 transition-colors"
                             >
                                 <Armchair className="w-4 h-4" aria-hidden />
                                 {isSaving ? "Zapisywanie…" : target.window?.isNow ? "Na fotel" : `Zapisz na ${target.window ? hm(target.window.startMinute) : ""}`}

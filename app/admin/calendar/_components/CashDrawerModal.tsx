@@ -86,7 +86,7 @@ export function CashDrawerModal({ isOpen, onClose }: CashDrawerModalProps) {
                         type="button"
                         onClick={handleClose}
                         disabled={!isValid || isPending || isLoading}
-                        className="min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                        className="min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
                     >
                         {isPending ? <Spinner size="sm" variant="current" /> : <Lock className="w-4 h-4" />}
                         <span>Zamknij zmianę</span>
@@ -126,7 +126,7 @@ export function CashDrawerModal({ isOpen, onClose }: CashDrawerModalProps) {
                     {!status.canViewExpected && (
                         <p className="flex items-start gap-2 text-xs text-on-surface-variant">
                             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                            <span>Liczenie na ślepo: kwota oczekiwana i ewentualna różnica trafią bezpośrednio do managera.</span>
+                            <span>Kwotę oczekiwaną i różnicę widzi osoba z odpowiednimi uprawnieniami.</span>
                         </p>
                     )}
 

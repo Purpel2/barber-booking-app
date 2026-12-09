@@ -1,7 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { assertPermission } from "@/lib/auth/permissions";
+import { assertPermission, hasPermission } from "@/lib/auth/permissions";
 import { revalidatePath } from "next/cache";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import type { ClientCutProfileView } from "@/lib/clients/cut-profile";
@@ -41,7 +41,8 @@ export interface AdminUserListItem {
     createdAt: string;
     isVip: boolean;
     totalVisits: number;
-    totalSpent: number;
+    /** Obrót klienta; null bez uprawnienia „Finanse”. */
+    totalSpent: number | null;
     lastVisitAt: string | null;
     lastBarberName: string | null;
     nextVisitAt: string | null;
@@ -59,9 +60,11 @@ export async function getNoShowLimit(): Promise<number> {
 
 /**
  * Pobiera listę wszystkich kont (klienci i personel) z historią No-Show i wskaźnikami.
+ * Suma wydatków klienta jest tylko dla osób z VIEW_FINANCES (pozostali dostają null).
  */
 export async function getAdminUsers(): Promise<AdminUserListItem[]> {
-    await assertPermission("VIEW_CUSTOMERS");
+    const viewer = await assertPermission("VIEW_CUSTOMERS");
+    const canViewFinances = hasPermission(viewer, "VIEW_FINANCES");
 
     const now = new Date();
     const users = await prisma.user.findMany({
@@ -121,7 +124,7 @@ export async function getAdminUsers(): Promise<AdminUserListItem[]> {
             createdAt: u.createdAt.toISOString(),
             isVip,
             totalVisits,
-            totalSpent: Math.round(totalSpent * 100) / 100,
+            totalSpent: canViewFinances ? Math.round(totalSpent * 100) / 100 : null,
             lastVisitAt: retention.lastVisitAt,
             lastBarberName: completed[0]?.barber?.name ?? null,
             nextVisitAt: retention.nextVisitAt,
@@ -353,13 +356,17 @@ export interface UserProfile360Data {
     isVip: boolean;
     vipPlanName?: string | null;
     vipExpiresAt?: string | null;
+    /** Czy oglądający ma uprawnienie „Finanse” (kwoty łączne i transakcje). */
+    canViewFinances: boolean;
     metrics: {
-        totalSpent: number;
+        /** null bez uprawnienia „Finanse”. */
+        totalSpent: number | null;
         completedVisits: number;
         confirmedVisits: number;
         cancelledVisits: number;
         noShowVisits: number;
-        averageSpend: number;
+        /** null bez uprawnienia „Finanse”. */
+        averageSpend: number | null;
         favoriteBarberName?: string | null;
     };
     reservations: {
@@ -407,9 +414,11 @@ export interface UserProfile360Data {
 
 /**
  * Pobiera pełną kartę klienta 360° wraz z historią wizyt, LTV, transakcjami i notatkami CRM.
+ * Bez VIEW_FINANCES suma wydatków i średni rachunek są null, a lista transakcji pusta (`canViewFinances: false`).
  */
 export async function getUserProfile360(userId: string): Promise<UserProfile360Data | null> {
-    await assertPermission("VIEW_CUSTOMERS");
+    const viewer = await assertPermission("VIEW_CUSTOMERS");
+    const canViewFinances = hasPermission(viewer, "VIEW_FINANCES");
 
     const user = await prisma.user.findUnique({
         where: { id: userId },
@@ -533,20 +542,21 @@ export async function getUserProfile360(userId: string): Promise<UserProfile360D
         restrictions: (user.restrictions || []).map((r) => ({
             id: r.id,
             barberId: r.barberId,
-            barberName: r.barber?.name || "Fryzjer",
+            barberName: r.barber?.name || "Barber",
             reason: r.reason,
             createdAt: r.createdAt.toISOString(),
         })),
         isVip,
         vipPlanName: activeSub?.plan.name || null,
         vipExpiresAt: activeSub ? activeSub.expiresAt.toISOString() : null,
+        canViewFinances,
         metrics: {
-            totalSpent: Math.round(totalSpent * 100) / 100,
+            totalSpent: canViewFinances ? Math.round(totalSpent * 100) / 100 : null,
             completedVisits,
             confirmedVisits,
             cancelledVisits,
             noShowVisits,
-            averageSpend,
+            averageSpend: canViewFinances ? averageSpend : null,
             favoriteBarberName,
         },
         reservations: user.reservations.map((r) => ({
@@ -570,7 +580,7 @@ export async function getUserProfile360(userId: string): Promise<UserProfile360D
                 price: Number(s.priceAtBooking),
             })),
         })),
-        transactions: user.transactions.map((t) => ({
+        transactions: (canViewFinances ? user.transactions : []).map((t) => ({
             id: t.id,
             number: t.number,
             type: t.type,
@@ -662,7 +672,7 @@ export async function updateClientTagsAndPreferencesAction(
 }
 
 /**
- * Pobiera listę aktywnych fryzjerów na potrzeby konfiguracji reguł wykluczeń.
+ * Pobiera listę aktywnych barberów na potrzeby konfiguracji reguł wykluczeń.
  */
 export async function getBarbersListForRestrictions() {
     await assertPermission("VIEW_CUSTOMERS");
@@ -675,7 +685,7 @@ export async function getBarbersListForRestrictions() {
 }
 
 /**
- * Dodaje regułę zakazu obsługi klienta u danego fryzjera (ClientBarberRestriction).
+ * Dodaje regułę zakazu obsługi klienta u danego barbera (ClientBarberRestriction).
  */
 export async function addClientBarberRestrictionAction(
     userId: string,
@@ -685,7 +695,7 @@ export async function addClientBarberRestrictionAction(
     await assertPermission("MANAGE_APPOINTMENTS");
 
     if (!userId || !barberId) {
-        return { error: "Wybierz klienta oraz fryzjera." };
+        return { error: "Wybierz klienta oraz barbera." };
     }
 
     try {
@@ -739,7 +749,7 @@ export async function addClientBarberRestrictionAction(
 }
 
 /**
- * Usuwa regułę zakazu obsługi klienta u fryzjera.
+ * Usuwa regułę zakazu obsługi klienta u barbera.
  */
 export async function removeClientBarberRestrictionAction(restrictionId: string, userId: string) {
     await assertPermission("MANAGE_APPOINTMENTS");

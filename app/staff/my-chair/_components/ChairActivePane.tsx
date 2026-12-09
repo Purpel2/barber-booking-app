@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { History, ListPlus, Pencil, Play, Receipt, RotateCcw, Save, UserX } from "lucide-react";
+import { CheckCircle2, Coins, History, ListPlus, Pencil, Play, Receipt, RotateCcw, Save, UserX } from "lucide-react";
 import { Avatar } from "@/lib/ui/Avatar";
 import { Money } from "@/lib/ui/Money";
 import { Spinner } from "@/lib/ui/Spinner";
@@ -12,8 +12,9 @@ import { RESERVATION_STATUS_BADGE } from "@/lib/ui/status-tones";
 import { CUT_FORMULA_FIELDS, CUT_FORMULA_LABELS, isCutFormulaEmpty } from "@/lib/clients/cut-profile";
 import type { ChairClientDetails, ChairDayAppointment } from "../actions";
 import { minuteToHHMM } from "../../_lib/day-key";
-import { KeyHint } from "../../_lib/KeyHint";
+import { canQuickFinish } from "../../_lib/quick-finish";
 import { VisitTimer } from "./VisitTimer";
+import { CompletedVisitActions } from "./CompletedVisitActions";
 import { BTN_DANGER_OUTLINE, BTN_GHOST, BTN_PRIMARY, BTN_SECONDARY, CARD, PANE, SECTION_LABEL } from "../../_lib/ui";
 
 export interface ChairPaneHandlers {
@@ -22,6 +23,8 @@ export interface ChairPaneHandlers {
     onNoShow: (appointment: ChairDayAppointment) => void;
     onUndoNoShow: (id: string) => void;
     onCheckout: (id: string) => void;
+    onQuickFinish: (id: string) => void;
+    onCompletedChange: () => void;
     onSaveNote: (id: string, note: string) => Promise<boolean>;
     onEditFormula: () => void;
     onChangeServices: (id: string) => void;
@@ -37,7 +40,8 @@ interface ChairActivePaneProps extends ChairPaneHandlers {
 
 /**
  * Panel aktywnego klienta: kim jest, co dziś robimy, jego formuła i historia, jedna główna akcja na stan.
- * Zacznij (CONFIRMED) → Rozlicz (IN_PROGRESS). „Nie przyszedł” zawsze z potwierdzeniem; cofnięcia obok.
+ * Zacznij (CONFIRMED) → Rozlicz (IN_PROGRESS); wizytę opłaconą online albo z pakietu VIP kończy jedno dotknięcie, napiwek osobnym przyciskiem.
+ * „Nie przyszedł” zawsze z potwierdzeniem; cofnięcia obok.
  */
 export function ChairActivePane({ appointment, details, canOperate, isToday, isPending, ...h }: ChairActivePaneProps) {
     if (!appointment) {
@@ -162,9 +166,8 @@ export function ChairActivePane({ appointment, details, canOperate, isToday, isP
                 <footer className="p-4 md:p-5 border-t border-outline-variant/30 flex flex-wrap items-center gap-2 bg-surface-container-low rounded-b-2xl">
                     {a.status === "CONFIRMED" && (
                         <>
-                            <button type="button" className={`${BTN_PRIMARY} flex-1 basis-48`} onClick={() => h.onStart(a.id)} disabled={isPending || !isToday} aria-keyshortcuts="S">
+                            <button type="button" className={`${BTN_PRIMARY} flex-1 basis-48`} onClick={() => h.onStart(a.id)} disabled={isPending || !isToday}>
                                 <Play className="w-5 h-5" aria-hidden /> Zacznij wizytę
-                                <KeyHint k="S" onPrimary />
                             </button>
                             <button type="button" className={BTN_DANGER_OUTLINE} onClick={() => h.onNoShow(a)} disabled={isPending}>
                                 <UserX className="w-5 h-5" aria-hidden /> Nie przyszedł
@@ -173,10 +176,20 @@ export function ChairActivePane({ appointment, details, canOperate, isToday, isP
                     )}
                     {a.status === "IN_PROGRESS" && (
                         <>
-                            <button type="button" className={`${BTN_PRIMARY} flex-1 basis-48`} onClick={() => h.onCheckout(a.id)} disabled={isPending} aria-keyshortcuts="R">
-                                <Receipt className="w-5 h-5" aria-hidden /> Rozlicz
-                                <KeyHint k="R" onPrimary />
-                            </button>
+                            {canQuickFinish(a) ? (
+                                <>
+                                    <button type="button" className={`${BTN_PRIMARY} flex-1 basis-48`} onClick={() => h.onQuickFinish(a.id)} disabled={isPending}>
+                                        <CheckCircle2 className="w-5 h-5" aria-hidden /> Zakończ wizytę · opłacona
+                                    </button>
+                                    <button type="button" className={BTN_SECONDARY} onClick={() => h.onCheckout(a.id)} disabled={isPending}>
+                                        <Coins className="w-5 h-5 text-primary" aria-hidden /> Dodaj napiwek
+                                    </button>
+                                </>
+                            ) : (
+                                <button type="button" className={`${BTN_PRIMARY} flex-1 basis-48`} onClick={() => h.onCheckout(a.id)} disabled={isPending}>
+                                    <Receipt className="w-5 h-5" aria-hidden /> Rozlicz
+                                </button>
+                            )}
                             <button type="button" className={BTN_SECONDARY} onClick={() => h.onChangeServices(a.id)} disabled={isPending}>
                                 <ListPlus className="w-5 h-5 text-primary" aria-hidden /> Zmień usługi
                             </button>
@@ -191,9 +204,12 @@ export function ChairActivePane({ appointment, details, canOperate, isToday, isP
                         </button>
                     )}
                     {a.status === "COMPLETED" && (
-                        <p className="text-sm text-on-surface-variant">
-                            Rozliczona{a.transaction ? ` · ${a.transaction.number}` : ""} · <Money amount={a.transaction?.totalAmount ?? a.totalPrice} />
-                        </p>
+                        <>
+                            <p className="text-sm text-on-surface-variant basis-full">
+                                Rozliczona{a.transaction ? ` · ${a.transaction.number}` : ""} · <Money amount={a.transaction?.totalAmount ?? a.totalPrice} />
+                            </p>
+                            <CompletedVisitActions appointment={a} isToday={isToday} onChanged={h.onCompletedChange} />
+                        </>
                     )}
                     {a.status === "CONFIRMED" && !isToday && <p className="w-full text-xs text-on-surface-variant">Wizytę rozpoczniesz w dniu wizyty.</p>}
                 </footer>

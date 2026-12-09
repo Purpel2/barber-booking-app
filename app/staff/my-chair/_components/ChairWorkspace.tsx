@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { ChevronRight, Play, Receipt } from "lucide-react";
+import { CheckCircle2, ChevronRight, Coins, Play, Receipt } from "lucide-react";
 import { notify } from "@/lib/ui/notify";
 import { Avatar } from "@/lib/ui/Avatar";
 import { Sheet } from "@/app/admin/_kit/ui/Sheet";
 import { ConfirmDestructive } from "@/app/admin/_kit/ConfirmDestructive/ConfirmDestructive";
 import { ChangeServicesModal } from "@/app/admin/calendar/_components/ChangeServicesModal";
 import { useNowMinute } from "@/app/admin/calendar/_components/useNowMinute";
+import { finalizeAppointmentCheckoutAction, getAppointmentCheckoutDetails } from "@/app/admin/calendar/checkout-actions";
 import {
     getChairClientDetails,
     getChairDay,
@@ -22,12 +23,12 @@ import type { ClientCutProfileView } from "@/lib/clients/cut-profile";
 import { upsertClientCutProfile } from "../cut-profile-actions";
 import { useLiveRefresh } from "@/lib/ui/use-live-refresh";
 import { useChairActionQueue, type QueuedChairAction } from "../../_lib/action-queue";
-import { useChairShortcuts, type ChairShortcut } from "../../_lib/shortcuts";
+import { canQuickFinish } from "../../_lib/quick-finish";
 import { useIdleCallback, usePrivacyMask, useStationMode } from "../../_lib/station-mode";
 import { minuteToHHMM } from "../../_lib/day-key";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FOCUS_RING } from "../../_lib/ui";
 import { ChairContextBar } from "./ChairContextBar";
-import { ChairQueue, filterQueue, type QueueFilter } from "./ChairQueue";
+import { ChairQueue, type QueueFilter } from "./ChairQueue";
 import { ChairActivePane, type ChairPaneHandlers } from "./ChairActivePane";
 import { ChairDaySummary, ChairTools, RunningLateDialog, useChairTools } from "./ChairDaySummary";
 import { CheckoutPanel } from "./CheckoutPanel";
@@ -196,6 +197,36 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
             }
             openCheckout(id);
         },
+        onQuickFinish: (id) => {
+            if (queue.pendingCount > 0 || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+                notify.error("Rozliczenie wymaga połączenia z siecią. Poczekaj, aż zaległe zmiany się zapiszą.");
+                return;
+            }
+            startTransition(async () => {
+                try {
+                    const details = await getAppointmentCheckoutDetails(id);
+                    if (!details.data) return void notify.error(details.error || "Nie udało się wczytać rachunku.");
+                    if (details.data.servicesDue > 0) {
+                        notify.info(`Do dopłaty ${details.data.servicesDue.toFixed(2).replace(".", ",")} zł – wybierz formę płatności.`);
+                        openCheckout(id);
+                        return;
+                    }
+                    const res = await finalizeAppointmentCheckoutAction({
+                        reservationId: id,
+                        discountType: "NONE",
+                        discountValue: 0,
+                        tipAmount: details.data.existingTransaction?.tipAmount ?? 0,
+                        payments: [],
+                        paymentType: "CARD",
+                    });
+                    if (res.error || !res.success) return void notify.error(res.error || "Nie udało się zakończyć wizyty.");
+                    finishCheckout(res.transactionNumber, res.totalAmount ?? 0);
+                } catch {
+                    notify.error("Brak połączenia – wizyta nie została zakończona.");
+                }
+            });
+        },
+        onCompletedChange: afterAction,
         onEditFormula: () => setFormula({ open: true, retry: null }),
         onChangeServices: (id) => {
             if (typeof navigator !== "undefined" && navigator.onLine === false) return void notify.error("Zmiana usług wymaga połączenia z siecią.");
@@ -276,43 +307,6 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
         return true;
     };
 
-    useChairShortcuts(true, (shortcut: ChairShortcut) => {
-        switch (shortcut) {
-            case "next":
-            case "prev": {
-                if (checkoutId) return false;
-                const list = filterQueue(appointments, filter);
-                if (list.length === 0) return false;
-                const idx = list.findIndex((a) => a.id === selected?.id);
-                const nextIdx = idx < 0 ? 0 : Math.min(list.length - 1, Math.max(0, idx + (shortcut === "next" ? 1 : -1)));
-                const id = list[nextIdx].id;
-                setManualSelection(id);
-                requestAnimationFrame(() => document.querySelector(`[data-reservation-id="${id}"]`)?.scrollIntoView({ block: "nearest" }));
-                return true;
-            }
-            case "start":
-                if (!selected || selected.status !== "CONFIRMED" || !isToday || !day.canOperate || isPending || checkoutId) return false;
-                handlers.onStart(selected.id);
-                return true;
-            case "checkout":
-                if (!selected || selected.status !== "IN_PROGRESS" || !day.canOperate || checkoutId) return false;
-                openCheckout(selected.id);
-                return true;
-            case "break":
-                if (!tools.usable) return false;
-                tools.toggleBreak();
-                return true;
-            case "late":
-                if (!tools.usable) return false;
-                tools.openLate();
-                return true;
-            case "cancel":
-                if (!checkoutId) return false;
-                setCheckoutId(null);
-                return true;
-        }
-    });
-
     const finishCheckout = (transactionNumber: string | undefined, total: number) => {
         setCheckoutId(null);
         setSheetOpen(false);
@@ -357,7 +351,7 @@ export function ChairWorkspace({ initial }: { initial: ChairDay }) {
                 className="max-w-400 mx-auto px-4 md:px-6 py-4 grid gap-4 items-start md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:grid-cols-[minmax(300px,360px)_minmax(0,720px)_minmax(280px,320px)] 2xl:grid-cols-[400px_minmax(0,800px)_360px] xl:justify-center"
             >
                 <div className="space-y-4 min-w-0">
-                    {focus && <MobileNowCard appointment={focus} canOperate={day.canOperate} onOpen={() => select(focus.id)} onStart={handlers.onStart} onCheckout={openCheckout} isPending={isPending} />}
+                    {focus && <MobileNowCard appointment={focus} canOperate={day.canOperate} onOpen={() => select(focus.id)} onStart={handlers.onStart} onCheckout={openCheckout} onQuickFinish={handlers.onQuickFinish} isPending={isPending} />}
                     <ChairQueue
                         appointments={appointments}
                         selectedId={selected?.id ?? null}
@@ -429,6 +423,7 @@ function MobileNowCard({
     onOpen,
     onStart,
     onCheckout,
+    onQuickFinish,
     isPending,
 }: {
     appointment: ChairDayAppointment;
@@ -436,6 +431,7 @@ function MobileNowCard({
     onOpen: () => void;
     onStart: (id: string) => void;
     onCheckout: (id: string) => void;
+    onQuickFinish: (id: string) => void;
     isPending: boolean;
 }) {
     return (
@@ -453,7 +449,16 @@ function MobileNowCard({
             </button>
             {canOperate && (
                 <div className="grid grid-cols-2 gap-2">
-                    {a.status === "IN_PROGRESS" ? (
+                    {a.status === "IN_PROGRESS" && canQuickFinish(a) ? (
+                        <>
+                            <button type="button" className={BTN_PRIMARY} onClick={() => onQuickFinish(a.id)} disabled={isPending}>
+                                <CheckCircle2 className="w-5 h-5" aria-hidden /> Zakończ
+                            </button>
+                            <button type="button" className={BTN_SECONDARY} onClick={() => onCheckout(a.id)} disabled={isPending}>
+                                <Coins className="w-5 h-5 text-primary" aria-hidden /> Napiwek
+                            </button>
+                        </>
+                    ) : a.status === "IN_PROGRESS" ? (
                         <button type="button" className={`${BTN_PRIMARY} col-span-2`} onClick={() => onCheckout(a.id)} disabled={isPending}>
                             <Receipt className="w-5 h-5" aria-hidden /> Rozlicz
                         </button>

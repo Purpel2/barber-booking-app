@@ -114,7 +114,7 @@ function AppointmentSheetContent({
                                 {appointment.user.fullName}
                             </Link>
                             {appointment.user.isVip && (
-                                <span className="px-2 py-0.5 rounded text-xs font-black uppercase tracking-wider bg-primary text-background flex items-center gap-1 shadow-xs">
+                                <span className="px-2 py-0.5 rounded text-xs font-black uppercase tracking-wider bg-primary text-on-primary flex items-center gap-1 shadow-xs">
                                     <Sparkles className="w-3 h-3" /> VIP
                                 </span>
                             )}
@@ -228,7 +228,7 @@ function AppointmentSheetContent({
                         <button
                             type="button"
                             onClick={() => onOpenCheckout(appointment.id)}
-                            className="min-h-11 p-3 rounded-xl bg-primary hover:bg-primary/90 text-on-primary font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md shadow-primary/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                            className="min-h-11 p-3 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md shadow-primary/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                             <Receipt className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                             <span>Rozlicz</span>

@@ -64,14 +64,10 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
         lateCancelFeeAmount: initialSettings.lateCancelFeeAmount,
     });
 
-    const [legalData, setLegalData] = useState({
-        termsOfService: initialSettings.termsOfService || "",
-        privacyPolicy: initialSettings.privacyPolicy || "",
-        cancellationPolicy: initialSettings.cancellationPolicy || "",
-    });
 
     const [modulesData, setModulesData] = useState({
         moduleVipClubEnabled: initialSettings.moduleVipClubEnabled ?? true,
+        onlineBookingEnabled: initialSettings.onlineBookingEnabled ?? true,
         demoLoginEnabled: initialSettings.demoLoginEnabled ?? false,
     });
 
@@ -117,17 +113,10 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
         );
     }, [paymentsData, initialSettings]);
 
-    const isLegalDirty = useMemo(() => {
-        return (
-            legalData.termsOfService !== (initialSettings.termsOfService || "") ||
-            legalData.privacyPolicy !== (initialSettings.privacyPolicy || "") ||
-            legalData.cancellationPolicy !== (initialSettings.cancellationPolicy || "")
-        );
-    }, [legalData, initialSettings]);
-
     const isModulesDirty = useMemo(() => {
         return (
             modulesData.moduleVipClubEnabled !== (initialSettings.moduleVipClubEnabled ?? true) ||
+            modulesData.onlineBookingEnabled !== (initialSettings.onlineBookingEnabled ?? true) ||
             modulesData.demoLoginEnabled !== (initialSettings.demoLoginEnabled ?? false)
         );
     }, [modulesData, initialSettings]);
@@ -137,7 +126,7 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
         bookings: isBookingsDirty,
         payments: isPaymentsDirty,
         blocks: false,
-        legal: isLegalDirty,
+        legal: false,
         modules: isModulesDirty,
     };
 
@@ -166,9 +155,6 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
                         return;
                     }
                     payload = { ...paymentsData };
-                    break;
-                case "legal":
-                    payload = { ...legalData };
                     break;
                 case "modules":
                     payload = { ...modulesData };
@@ -223,16 +209,10 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
                     lateCancelFeeAmount: initialSettings.lateCancelFeeAmount,
                 });
                 break;
-            case "legal":
-                setLegalData({
-                    termsOfService: initialSettings.termsOfService || "",
-                    privacyPolicy: initialSettings.privacyPolicy || "",
-                    cancellationPolicy: initialSettings.cancellationPolicy || "",
-                });
-                break;
             case "modules":
                 setModulesData({
                     moduleVipClubEnabled: initialSettings.moduleVipClubEnabled ?? true,
+                    onlineBookingEnabled: initialSettings.onlineBookingEnabled ?? true,
                     demoLoginEnabled: initialSettings.demoLoginEnabled ?? false,
                 });
                 break;
@@ -300,10 +280,10 @@ export default function SettingsClient({ initialSettings, initialRules }: Settin
 
                     {activeTab === "legal" && (
                         <LegalSection
-                            data={legalData}
-                            onChange={(field, val) =>
-                                setLegalData((prev) => ({ ...prev, [field]: val }))
-                            }
+                            documents={{
+                                terms: { url: initialSettings.termsPdfUrl, updatedAt: initialSettings.termsPdfUpdatedAt },
+                                privacy: { url: initialSettings.privacyPdfUrl, updatedAt: initialSettings.privacyPdfUpdatedAt },
+                            }}
                         />
                     )}
 

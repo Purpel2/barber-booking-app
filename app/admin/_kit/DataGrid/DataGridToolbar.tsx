@@ -136,7 +136,7 @@ export function DataGridToolbar<TData>({
               onClick={chip.onClick}
               className={`min-h-11 px-3 rounded-xl text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 chip.active
-                  ? "bg-primary text-background shadow-xs font-bold"
+                  ? "bg-primary text-on-primary shadow-xs font-bold"
                   : "bg-surface-input hover:bg-surface-bright text-on-surface-variant hover:text-on-surface border border-surface-container-high"
               }`}
             >

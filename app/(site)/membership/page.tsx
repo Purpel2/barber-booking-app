@@ -77,7 +77,7 @@ export default async function MembershipPage() {
                             <p className="font-headline text-lg font-black uppercase tracking-tight">Twój plan: {current.planName}</p>
                             <p className="text-sm text-on-surface-variant">{current.statusText}</p>
                         </div>
-                        <Link href="/profile/billing" className={`${BTN_BASE} ${BTN_SIZE.md} rounded-xl bg-primary text-on-primary font-bold hover:bg-primary/90 shrink-0`}>
+                        <Link href="/profile/billing" className={`${BTN_BASE} ${BTN_SIZE.md} rounded-xl bg-primary text-on-primary font-bold hover:bg-primary-hover active:scale-[0.98] shrink-0`}>
                             Zarządzaj subskrypcją
                         </Link>
                     </div>

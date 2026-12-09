@@ -171,6 +171,7 @@ Aplikacja działa pod `http://localhost:3000`.
 | `STRIPE_WEBHOOK_SECRET` | Sekret webhooka Stripe |
 | `CRON_SECRET` | Sekret zadań cyklicznych |
 | `NEXT_PUBLIC_APP_URL` | Publiczny adres aplikacji |
+| `NEXT_PUBLIC_SALON_PHONE` | Telefon salonu pokazywany przy awarii (opcjonalnie) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Wysyłka e-maili (opcjonalnie; `EMAIL_FROM` z domeny zweryfikowanej w Resend) |
 | `RESEND_WEBHOOK_SECRET` | Webhook statusów e-mail (opcjonalnie) |
 | `ABUSE_LEDGER_SECRET` | Sekret rejestru nadużyć, min. 16 znaków (opcjonalnie) |

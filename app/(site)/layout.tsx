@@ -12,12 +12,13 @@ import { blocksNewCheckout, getCurrentVipMembership } from "@/lib/membership/cur
 /**
  * Powłoka publicznej witryny salonu: NavBar, treść i stopka.
  * Panele /admin i /staff mają własne layouty i nie wykonują zapytań tej powłoki.
+ * Awaria bazy albo logowania nie wyłącza powłoki: pasek i stopka renderują się bez danych konta i promocji.
  */
 export default async function SiteLayout({ children }: { children: ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
+  const authUser = await createClient()
+    .then((supabase) => supabase.auth.getUser())
+    .then((res) => res.data.user)
+    .catch(() => null);
 
   const now = new Date();
 
@@ -26,11 +27,20 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       ?
         prisma.user.findUnique({
           where: { id: authUser.id },
-          select: { id: true, firstName: true, fullName: true, email: true, avatarUrl: true, role: true },
-        })
+          select: {
+            id: true,
+            firstName: true,
+            fullName: true,
+            email: true,
+            avatarUrl: true,
+            role: true,
+            customPermissions: true,
+            staffRole: { select: { permissions: true } },
+          },
+        }).catch(() => null)
       : Promise.resolve(null),
     authUser
-      ? prisma.notification.count({ where: { userId: authUser.id, isRead: false } })
+      ? prisma.notification.count({ where: { userId: authUser.id, isRead: false } }).catch(() => 0)
       : Promise.resolve(0),
     prisma.promotion
       .count({
@@ -41,7 +51,8 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           endDate: { gte: now },
         },
       })
-      .then((c) => c > 0),
+      .then((c) => c > 0)
+      .catch(() => false),
     hasVisibleMembershipPromo(now).catch(() => false),
     authUser ? getCurrentVipMembership(authUser.id, now).catch(() => null) : Promise.resolve(null),
   ]);
@@ -49,7 +60,21 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   return (
     <div className="min-h-dvh flex flex-col w-full">
       <NavBar
-        user={databaseUser}
+        user={
+          databaseUser
+            ? {
+                id: databaseUser.id,
+                firstName: databaseUser.firstName,
+                fullName: databaseUser.fullName,
+                email: databaseUser.email,
+                avatarUrl: databaseUser.avatarUrl,
+                role: databaseUser.role,
+                canOpenAdmin:
+                  databaseUser.role === "ADMIN" ||
+                  (databaseUser.role === "STAFF" && (databaseUser.customPermissions.length > 0 || (databaseUser.staffRole?.permissions.length ?? 0) > 0)),
+              }
+            : null
+        }
         isVip={Boolean(databaseUser && vipMembership)}
         vipPlanName={databaseUser && vipMembership ? vipMembership.planName : null}
         unreadNotificationsCount={unreadNotificationsCount}

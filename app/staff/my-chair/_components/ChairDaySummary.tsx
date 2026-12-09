@@ -9,7 +9,6 @@ import { StatusBadge } from "@/app/admin/_kit/ui/StatusBadge";
 import type { RunningLatePlan } from "@/lib/calendar/running-late";
 import { endQuickBreakAction, markMyselfRunningLateAction, previewRunningLateAction, startQuickBreakAction, type ChairDay } from "../actions";
 import { minuteToHHMM } from "../../_lib/day-key";
-import { KeyHint } from "../../_lib/KeyHint";
 import { BTN_PRIMARY, BTN_SECONDARY, CARD, FOCUS_RING, PANE, SECTION_LABEL } from "../../_lib/ui";
 
 const LATE_MINUTES = [5, 10, 15, 20, 30] as const;
@@ -155,15 +154,13 @@ export function ChairTools({ day, tools }: { day: ChairDay; tools: ChairToolsSta
     if (!tools.usable) return null;
     return (
         <div className={`${PANE} p-3 grid grid-cols-2 gap-2 [&>button]:px-2`}>
-            <button type="button" onClick={tools.toggleBreak} disabled={tools.isPending} className={day.activeBreak ? BTN_PRIMARY : BTN_SECONDARY} aria-pressed={Boolean(day.activeBreak)} aria-keyshortcuts="B">
+            <button type="button" onClick={tools.toggleBreak} disabled={tools.isPending} className={day.activeBreak ? BTN_PRIMARY : BTN_SECONDARY} aria-pressed={Boolean(day.activeBreak)}>
                 <Coffee className="w-5 h-5 shrink-0" aria-hidden />
                 <span className="leading-tight text-center">{day.activeBreak ? `Zakończ przerwę (${minuteToHHMM(day.activeBreak.endMinute)})` : "Przerwa 15 min"}</span>
-                <KeyHint k="B" />
             </button>
-            <button type="button" onClick={tools.openLate} disabled={tools.isPending} className={BTN_SECONDARY} aria-keyshortcuts="L">
+            <button type="button" onClick={tools.openLate} disabled={tools.isPending} className={BTN_SECONDARY}>
                 <Timer className="w-5 h-5 text-primary shrink-0" aria-hidden />
                 <span className="leading-tight text-center">Spóźniam się</span>
-                <KeyHint k="L" />
             </button>
         </div>
     );

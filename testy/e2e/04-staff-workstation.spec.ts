@@ -126,7 +126,7 @@ test.describe("Stanowisko barbera", () => {
         await expect(panel).toBeHidden();
     });
 
-    test("wizyta opłacona online: 0 zł za usługi, tylko napiwek", async ({ page }, info) => {
+    test("wizyta opłacona online: szybkie zakończenie albo napiwek, 0 zł za usługi", async ({ page }, info) => {
         test.skip(info.project.name === "mobile", "Sprawdzane na układzie dzielonym.");
         await openChair(page);
         await queue(page).getByRole("tab", { name: /w fotelu/i }).click();
@@ -136,7 +136,8 @@ test.describe("Stanowisko barbera", () => {
             await rows(page).nth(i).click();
             if (await pane(page).getByText("Opłacona online").count()) {
                 found = true;
-                await pane(page).getByRole("button", { name: /^rozlicz/i }).click();
+                await expect(pane(page).getByRole("button", { name: /zakończ wizytę · opłacona/i })).toBeVisible();
+                await pane(page).getByRole("button", { name: /dodaj napiwek/i }).click();
                 const panel = page.getByRole("region", { name: /^Rozliczenie:/ });
                 await expect(panel.getByText("Opłacone online")).toBeVisible();
                 await panel.getByRole("button", { name: "Brak", exact: true }).click();
@@ -236,42 +237,6 @@ test.describe("Stanowisko barbera", () => {
         const off = page.getByRole("switch", { name: /tryb stanowiska na tym urządzeniu/i });
         await off.click();
         await expect(off).toHaveAttribute("aria-checked", "false");
-    });
-
-    test("skróty klawiszowe (mysz/klawiatura): J/K, L, Esc; w polu tekstowym nie działają", async ({ page }, info) => {
-        test.skip(info.project.name !== "desktop", "Skróty działają tylko przy pointer: fine.");
-        await openChair(page);
-        const n = await rows(page).count();
-        test.skip(n < 2, "Potrzebne co najmniej 2 wizyty w kolejce.");
-
-        await rows(page).first().click();
-        await page.locator("body").press("j");
-        await expect(rows(page).nth(1)).toHaveAttribute("aria-current", "true");
-        await page.locator("body").press("k");
-        await expect(rows(page).first()).toHaveAttribute("aria-current", "true");
-
-        await page.keyboard.press("Control+j").catch(() => undefined);
-        await expect(rows(page).first()).toHaveAttribute("aria-current", "true");
-
-        const late = page.getByRole("button", { name: /spóźniam się/i }).filter({ visible: true });
-        if (await late.count()) {
-            await page.locator("body").press("l");
-            const dialog = page.getByRole("dialog", { name: "Spóźniam się" });
-            await expect(dialog).toBeVisible();
-            await page.keyboard.press("j");
-            await expect(rows(page).first()).toHaveAttribute("aria-current", "true");
-            await page.keyboard.press("Escape");
-            await expect(dialog).toBeHidden();
-        }
-
-        const note = page.getByLabel("Notatka do wizyty");
-        if (await note.count()) {
-            await note.fill("");
-            await note.type("jkls");
-            await expect(note).toHaveValue("jkls");
-            await expect(rows(page).first()).toHaveAttribute("aria-current", "true");
-            await note.fill("");
-        }
     });
 });
 

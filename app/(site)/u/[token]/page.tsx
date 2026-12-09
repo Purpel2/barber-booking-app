@@ -76,7 +76,7 @@ export default async function UnsubscribePage({ params, searchParams }: PageProp
                     </fieldset>
                     <button
                         type="submit"
-                        className="w-full min-h-11 rounded-xl bg-primary text-on-primary text-sm font-bold hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex w-full min-h-11 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors items-center justify-center"
                     >
                         Zapisz preferencje
                     </button>

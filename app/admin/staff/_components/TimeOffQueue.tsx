@@ -19,7 +19,7 @@ const STATUS: Record<TimeOffStatusValue, { label: string; tone: StatusTone }> = 
 };
 
 const BTN = "min-h-11 px-4 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const BTN_PRIMARY = `${BTN} bg-primary text-on-primary hover:bg-primary/90`;
+const BTN_PRIMARY = `${BTN} bg-primary text-on-primary hover:bg-primary-hover active:scale-[0.98]`;
 const BTN_SECONDARY = `${BTN} bg-surface-input border border-surface-container-high text-on-surface hover:bg-surface-container-high`;
 const BTN_DANGER = `${BTN} border border-danger-border text-danger-fg hover:bg-danger/10`;
 

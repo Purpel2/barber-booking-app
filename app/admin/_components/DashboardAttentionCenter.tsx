@@ -1,8 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, ChevronRight, Receipt, ShieldAlert } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronRight, Phone, Receipt, ShieldAlert, UserRound } from "lucide-react";
 import { Card } from "@/app/admin/_kit/ui";
 import type { DashboardAttentionItem } from "../actions";
 
@@ -26,10 +26,11 @@ const actionButtonClass =
     "min-h-11 shrink-0 inline-flex items-center gap-1 px-3 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-surface-container-high text-on-surface text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer";
 
 /**
- * "Wymaga uwagi": każda pozycja obsługiwana jednym kliknięciem –
- * wizyta do rozliczenia otwiera kasę (CheckoutModal), braki magazynowe → przefiltrowany Magazyn.
+ * „Wymaga uwagi”: wizyta do rozliczenia otwiera kasę (CheckoutModal); przy ryzyku no-show karta klienta
+ * i „Zadzwoń”, które najpierw pokazuje numer, a połączenie rusza dopiero po drugim dotknięciu.
  */
 export function DashboardAttentionCenter({ items, onCheckout }: DashboardAttentionCenterProps) {
+    const [callFor, setCallFor] = useState<string | null>(null);
     if (items.length === 0) {
         return (
             <Card variant="default" padding="md" className="border-success-border bg-success-bg">
@@ -84,6 +85,43 @@ export function DashboardAttentionCenter({ items, onCheckout }: DashboardAttenti
                                         className="flex items-center justify-between gap-2 rounded-xl bg-surface-container-lowest/60 border border-surface-container-high pl-3 min-w-0"
                                     >
                                         <span className="text-xs tabular-nums text-on-surface truncate">{target.label}</span>
+                                        {item.type === "NO_SHOW_RISK" && (
+                                            <span className="flex items-center gap-1.5 shrink-0">
+                                                {callFor === target.reservationId && target.phone ? (
+                                                    <>
+                                                        <a
+                                                            href={target.phone.href}
+                                                            onClick={() => setCallFor(null)}
+                                                            className={`${actionButtonClass} bg-primary/15 border-primary/40 text-primary hover:bg-primary/25 tabular-nums`}
+                                                            aria-label={`Połącz z numerem ${target.phone.display}`}
+                                                        >
+                                                            <Phone className="w-3.5 h-3.5" aria-hidden /> {target.phone.display}
+                                                        </a>
+                                                        <button type="button" onClick={() => setCallFor(null)} className={actionButtonClass}>
+                                                            Anuluj
+                                                        </button>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        {target.phone && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => setCallFor(target.reservationId)}
+                                                                className={actionButtonClass}
+                                                                aria-label={`Zadzwoń: ${target.label}`}
+                                                            >
+                                                                <Phone className="w-3.5 h-3.5 text-primary" aria-hidden /> Zadzwoń
+                                                            </button>
+                                                        )}
+                                                        {target.clientId && (
+                                                            <Link href={`/admin/users/${target.clientId}`} className={actionButtonClass} aria-label={`Karta klienta: ${target.label}`}>
+                                                                <UserRound className="w-3.5 h-3.5 text-primary" aria-hidden /> Karta
+                                                            </Link>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </span>
+                                        )}
                                         {item.action.kind === "checkout" && (
                                             <button
                                                 type="button"

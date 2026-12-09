@@ -170,7 +170,7 @@ export function BarberProfileModal({ member, services, onClose, onSaved }: Barbe
                         type="button"
                         onClick={handleSave}
                         disabled={isPending}
-                        className="min-h-11 px-5 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex min-h-11 px-5 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors items-center justify-center"
                     >
                         {isPending ? "Zapisywanie…" : isEdit ? "Zapisz profil" : "Dodaj pracownika"}
                     </button>

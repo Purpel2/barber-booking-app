@@ -83,7 +83,7 @@ export function InviteStaffModal({ roles, invitations, onClose, onChanged }: Inv
                                 ))}
                             </select>
                         </label>
-                        <button type="submit" disabled={isPending} className="w-full min-h-11 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-hover disabled:opacity-50 cursor-pointer">
+                        <button type="submit" disabled={isPending} className="inline-flex w-full min-h-11 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold disabled:opacity-50 cursor-pointer transition-colors items-center justify-center">
                             {isPending ? "Wysyłanie…" : "Wyślij zaproszenie"}
                         </button>
                         <p className="text-xs text-on-surface-variant">

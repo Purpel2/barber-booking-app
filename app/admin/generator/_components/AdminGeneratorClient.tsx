@@ -403,7 +403,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                         <button
                             onClick={() => handlePreset("FULL_MONTH_AND_FUTURE")}
                             disabled={isPending}
-                            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold bg-primary text-background hover:bg-primary-hover shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50"
+                            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50 min-h-11"
                         >
                             <Play className="w-3.5 h-3.5 fill-current" />
                             <span>{isPending ? "Generowanie..." : "Uruchom Scenariusz"}</span>
@@ -520,7 +520,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                                         type="button"
                                         onClick={() => setFormParams({ ...formParams, count: num })}
                                         className={`min-h-11 flex-1 py-1 text-[11px] font-bold rounded-lg border transition-colors ${formParams.count === num
-                                            ? "bg-primary text-background border-primary"
+                                            ? "bg-primary text-on-primary border-primary"
                                             : "bg-surface-container-low text-on-surface-variant border-surface-container-high/60 hover:text-on-surface"
                                             }`}
                                     >
@@ -727,7 +727,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-primary text-background hover:bg-primary-hover shadow-lg shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50"
+                            className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-lg shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50 min-h-11"
                         >
                             <Sparkles className="w-4 h-4 fill-current" />
                             <span>{isPending ? "Generowanie..." : `Wygeneruj ${formParams.count} Wizyt Testowych`}</span>
@@ -752,7 +752,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                             <button
                                 onClick={() => setTableFilter("ALL")}
                                 className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${tableFilter === "ALL"
-                                    ? "bg-primary text-background shadow-sm"
+                                    ? "bg-primary text-on-primary shadow-sm"
                                     : "text-on-surface-variant hover:text-on-surface"
                                     }`}
                             >
@@ -761,7 +761,7 @@ export default function AdminGeneratorClient({ initialData }: AdminGeneratorClie
                             <button
                                 onClick={() => setTableFilter("TEST_ONLY")}
                                 className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${tableFilter === "TEST_ONLY"
-                                    ? "bg-primary text-background shadow-sm"
+                                    ? "bg-primary text-on-primary shadow-sm"
                                     : "text-on-surface-variant hover:text-on-surface"
                                     }`}
                             >

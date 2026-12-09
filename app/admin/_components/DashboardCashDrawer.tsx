@@ -28,7 +28,7 @@ function hoursOpen(sinceIso: string, now: number): number {
 }
 
 /**
- * Stan bieżącej zmiany kasowej (recepcja). Kwoty oczekiwane tylko z VIEW_FINANCES – pozostali liczą "na ślepo".
+ * Stan bieżącej zmiany kasowej (recepcja). Kwoty oczekiwane tylko z VIEW_FINANCES – pozostali liczą gotówkę bez podglądu kwoty oczekiwanej.
  */
 export function DashboardCashDrawer({ initialStatus }: DashboardCashDrawerProps) {
     const [status, setStatus] = useState(initialStatus);
@@ -102,7 +102,7 @@ export function DashboardCashDrawer({ initialStatus }: DashboardCashDrawerProps)
                         ) : (
                             <span className="inline-flex items-center gap-1 text-xs font-bold text-on-surface-variant">
                                 <Lock className="w-3.5 h-3.5" aria-hidden />
-                                liczenie na ślepo
+                                Kwota oczekiwana ukryta
                             </span>
                         )}
                     </dd>
@@ -145,7 +145,7 @@ export function DashboardCashDrawer({ initialStatus }: DashboardCashDrawerProps)
                 <button
                     type="button"
                     onClick={() => setIsCloseOpen(true)}
-                    className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-primary text-background text-xs font-bold hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
+                    className="min-h-11 flex-1 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
                 >
                     Zamknij kasę
                 </button>

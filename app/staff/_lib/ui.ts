@@ -2,7 +2,7 @@ const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:rin
 
 const BTN = `inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors cursor-pointer select-none min-h-11 pointer-coarse:min-h-14 pointer-coarse:min-w-14 disabled:opacity-50 disabled:cursor-not-allowed ${FOCUS}`;
 
-export const BTN_PRIMARY = `${BTN} bg-primary text-on-primary hover:bg-primary/90 shadow-md shadow-primary/20`;
+export const BTN_PRIMARY = `${BTN} bg-primary text-on-primary hover:bg-primary-hover active:scale-[0.98] shadow-md shadow-primary/20`;
 export const BTN_SECONDARY = `${BTN} bg-surface-container-high text-on-surface border border-outline-variant/30 hover:bg-surface-container-highest`;
 export const BTN_GHOST = `${BTN} text-on-surface-variant hover:text-on-surface hover:bg-surface-container`;
 export const BTN_DANGER_OUTLINE = `${BTN} border border-danger-border text-danger-fg hover:bg-danger/10`;

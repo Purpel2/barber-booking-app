@@ -33,6 +33,7 @@ import {
 } from "./actions";
 import { RebookClientModal } from "./_components/RebookClientModal";
 import { Checkbox } from "@/app/admin/_kit/ui/Checkbox";
+import { useViewerCan } from "@/app/admin/_components/AdminViewerProvider";
 
 const dateFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "2-digit" });
 const nextFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -49,6 +50,7 @@ type UserFilter = "all" | "due" | "flagged" | "blocked" | "vip" | "archived";
  * z limitem z ustawień, "Umów ponownie". Role personelu: /admin/staff/roles.
  */
 export default function UsersClient({ initialUsers, noShowLimit }: UsersClientProps) {
+    const canViewFinances = useViewerCan("VIEW_FINANCES");
     const [users, setUsers] = useState<AdminUserListItem[]>(initialUsers);
     const [filter, setFilter] = useState<UserFilter>("all");
     const [showStaff, setShowStaff] = useState(false);
@@ -148,7 +150,7 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
         });
     }, [visibleUsers, filter]);
 
-    const columns: DataGridColumn<AdminUserListItem>[] = [
+    const allColumns: DataGridColumn<AdminUserListItem>[] = [
         {
             id: "client",
             header: "Klient",
@@ -300,10 +302,11 @@ export default function UsersClient({ initialUsers, noShowLimit }: UsersClientPr
             priority: "3xl",
             headerClassName: "text-right",
             className: "text-right font-bold text-on-surface",
-            cell: (user) => formatPLN(user.totalSpent),
-            csvAccessor: (u) => u.totalSpent,
+            cell: (user) => formatPLN(user.totalSpent ?? 0),
+            csvAccessor: (u) => u.totalSpent ?? "",
         },
     ];
+    const columns = canViewFinances ? allColumns : allColumns.filter((c) => c.id !== "spent");
 
     const bulkActions = useMemo<DataGridBulkAction[]>(() => [
         {

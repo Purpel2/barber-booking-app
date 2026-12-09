@@ -17,6 +17,9 @@ import { ANY_BARBER_ID, resolveDefaultBarber } from "@/lib/booking/default-barbe
 import { Users, TicketPercent, X } from "lucide-react";
 import { BookingSummaryRail } from "./_components/BookingSummaryRail";
 import { findComboSuggestion } from "@/lib/booking/combo-suggestion";
+import { pickVipCoverage, vipCoverageForService } from "@/lib/membership/vip-benefit";
+import { vipBookingNotes } from "@/lib/membership/vip-booking";
+import { VipBalanceBar } from "@/lib/ui/VipBalanceBar";
 
 /**
  * Funkcja pomocnicza pobierająca aktualny czas w strefie czasowej Warszawy.
@@ -387,10 +390,18 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
     }, [selectedBarberId, dateStr, requiredBlock, isAnyBarber, serviceKey]);
 
     const vipPlan = bookingConfig.vipSubscription ?? null;
-    const vipMain = selectedServices.filter((s) => !s.isAddon && !s.vipExcluded);
-    const vipHasRefresh = vipMain.length > 0 && vipMain.every((s) => s.isVipRefresh);
-    const vipUsesRefresh = Boolean(vipPlan && vipHasRefresh && vipPlan.remainingRefreshes > 0);
-    const vipApplicable = Boolean(vipPlan && vipMain.length > 0 && (vipUsesRefresh || vipPlan.remainingFreeVisits > 0));
+    const vipBalance = vipPlan ? { fullServicesRemaining: vipPlan.remainingFreeVisits, refreshServicesRemaining: vipPlan.remainingRefreshes } : null;
+    const vipCoverage =
+        vipBalance && selectedServices.length > 0
+            ? pickVipCoverage(
+                selectedServices.map((s) => ({ id: s.id, name: s.name, price: s.discountedPrice ?? s.price, isAddon: Boolean(s.isAddon), isVipRefresh: Boolean(s.isVipRefresh), vipExcluded: Boolean(s.vipExcluded) })),
+                vipBalance
+            )
+            : null;
+    const vipApplicable = Boolean(vipCoverage?.ok);
+    const vipNotes = vipCoverage ? vipBookingNotes(vipCoverage, selectedServices.filter((s) => !s.isAddon).length) : [];
+    /** Cena przed wyceną z serwera, gdy pakiet pokrywa usługę (serwer potwierdza ją po wyborze godziny). */
+    const vipEstimatedPrice = vipCoverage?.ok ? Math.max(0, estimatedPrice - vipCoverage.line.price) : null;
     const vipPoolLabel = vipPlan
         ? [
             vipPlan.remainingFreeVisits > 0 ? `${vipPlan.remainingFreeVisits} ${vipPlan.remainingFreeVisits === 1 ? "wizyta" : vipPlan.remainingFreeVisits < 5 ? "wizyty" : "wizyt"}` : null,
@@ -630,6 +641,13 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                     Wybierz barbera i usługi
                 </h1>
 
+                {vipPlan && !rescheduleId && (
+                    <VipBalanceBar
+                        vip={{ planName: vipPlan.planName, fullRemaining: vipPlan.remainingFreeVisits, refreshRemaining: vipPlan.remainingRefreshes, refreshTotal: vipPlan.refreshTotal, until: vipPlan.expiresAt }}
+                        className="mb-4 max-w-3xl"
+                        testId="booking-vip-balance"
+                    />
+                )}
                 {portfolioBarber && (
                     <p role="status" data-testid="portfolio-barber-chip" className="mb-3 inline-flex items-center gap-2 min-h-11 px-4 rounded-xl border border-primary/40 bg-primary/10 text-sm text-on-surface">
                         Wybrany barber: <strong>{portfolioBarber.name}</strong>
@@ -953,7 +971,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                     <button
                                         type="button"
                                         onClick={() => applyComboSuggestion(comboSuggestion.combo.id, comboSuggestion.replaceIds)}
-                                        className="min-h-11 px-4 rounded-xl bg-primary text-on-primary text-xs font-bold uppercase tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                        className="inline-flex min-h-11 px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold uppercase tracking-wider cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background transition-colors items-center justify-center"
                                     >
                                         Zamień na pakiet
                                     </button>
@@ -977,6 +995,9 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                     {categoryServices.map((service) => {
                                                         const isOffered = isServiceOfferedBy(service, selectedBarberId);
                                                         const isSelected = selectedServices.some((s) => s.id === service.id);
+                                                        const vipBenefit = vipBalance
+                                                            ? vipCoverageForService({ isAddon: Boolean(service.isAddon), isVipRefresh: Boolean(service.isVipRefresh), vipExcluded: Boolean(service.vipExcluded) }, vipBalance)
+                                                            : null;
 
                                                         let isTooLongForTimeSlot = false;
                                                         if (selectedTime && selectedBarberId) {
@@ -1025,6 +1046,11 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                                             <p className={`font-bold text-sm leading-snug ${isSelected && !isDisabled ? "text-primary" : "text-on-surface"}`}>
                                                                                 {service.name}
                                                                             </p>
+                                                                            {vipBenefit && (
+                                                                                <span className="text-xs font-black uppercase tracking-wider px-1.5 py-0.5 rounded-lg bg-primary text-on-primary" data-testid="booking-vip-badge">
+                                                                                    {vipBenefit === "REFRESH_SERVICE" ? "VIP · odświeżenie" : "VIP"}
+                                                                                </span>
+                                                                            )}
                                                                             {!isOffered && selectedBarberId && (
                                                                                 <span className="text-xs uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant/80">
                                                                                     Niedostępna
@@ -1062,6 +1088,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                                                         ) : (
                                                                             <p className="font-bold text-base text-on-surface whitespace-nowrap">{service.price} zł</p>
                                                                         )}
+                                                                        {vipBenefit && <span className="text-xs font-semibold text-primary mt-0.5 whitespace-nowrap">w pakiecie</span>}
                                                                         {service.offPeakOffers?.map((offer) => (
                                                                             <span key={offer} className="text-xs text-success mt-0.5 whitespace-nowrap">
                                                                                 {offer}
@@ -1264,7 +1291,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                     <div role="alert" className="mb-5 p-4 rounded-xl border border-primary/40 bg-primary/10 text-sm text-on-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                         <span>Rezerwacja online wymaga konta – dzięki temu wyślemy potwierdzenie i przypomnienie.</span>
                                         <span className="flex gap-2 shrink-0">
-                                            <Link href="/login?redirect=/reservations" className="min-h-11 inline-flex items-center px-4 rounded-xl bg-primary text-on-primary font-bold text-xs">Zaloguj się</Link>
+                                            <Link href="/login?redirect=/reservations" className="min-h-11 inline-flex items-center px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs transition-colors">Zaloguj się</Link>
                                             <Link href="/register" className="min-h-11 inline-flex items-center px-4 rounded-xl border border-primary/40 text-primary font-bold text-xs">Załóż konto</Link>
                                         </span>
                                     </div>
@@ -1284,25 +1311,21 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         data-testid="vip-toggle"
                                     >
                                         <span className="flex items-center gap-3 min-w-0">
-                                            <span className={`p-2 rounded-lg text-lg ${useVipFreeVisit && vipApplicable ? "bg-primary text-background" : "bg-surface-container text-primary"}`} aria-hidden>
+                                            <span className={`p-2 rounded-lg text-lg ${useVipFreeVisit && vipApplicable ? "bg-primary text-on-primary" : "bg-surface-container text-primary"}`} aria-hidden>
                                                 👑
                                             </span>
                                             <span className="min-w-0">
                                                 <span className="text-xs font-bold text-on-surface uppercase tracking-wider flex flex-wrap items-center gap-2">
                                                     <span>Pakiet VIP: {vipPlan.planName}</span>
-                                                    <span className="px-2 py-0.5 rounded-full text-xs bg-primary text-background font-black normal-case tracking-normal">
+                                                    <span className="px-2 py-0.5 rounded-full text-xs bg-primary text-on-primary font-black normal-case tracking-normal">
                                                         {vipPoolLabel}
                                                     </span>
                                                 </span>
-                                                <span className="block text-xs text-on-surface-variant mt-0.5">
-                                                    {vipApplicable
-                                                        ? vipUsesRefresh
-                                                            ? "Rozliczymy jako odświeżenie z pakietu. Dodatki płatne wg cennika."
-                                                            : "Rozliczymy jako wizytę z pakietu (usługa główna). Dodatki płatne wg cennika."
-                                                        : vipMain.length === 0
-                                                            ? "Wybrane usługi nie są objęte pakietem VIP."
-                                                            : "Pula wizyt w tym okresie wykorzystana – z pakietu możesz teraz zarezerwować tylko „Szybkie odświeżenie”."}
-                                                </span>
+                                                {vipNotes.map((note) => (
+                                                    <span key={note} className="block text-xs text-on-surface-variant mt-0.5">
+                                                        {note}
+                                                    </span>
+                                                ))}
                                             </span>
                                         </span>
                                         <span className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${useVipFreeVisit && vipApplicable ? "bg-primary" : "bg-surface-container-highest"}`} aria-hidden>
@@ -1383,7 +1406,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                 )}
 
                                 <button
-                                    className="w-full bg-primary text-on-primary py-4 rounded-xl font-bold text-base hover:scale-[1.01] transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xl shadow-primary/20 cursor-pointer active:scale-98"
+                                    className="w-full bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary py-4 rounded-xl font-bold text-base transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xl shadow-primary/20 cursor-pointer"
                                     disabled={locked || bookingConfig.isBlocked}
                                     onClick={handleBooking}
                                 >
@@ -1426,7 +1449,12 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                 ? "0 zł"
                                 : priceRange
                                     ? `od ${formatZl(priceRange.minPrice)}`
-                                    : formatZl(totalPrice)
+                                    : formatZl(!serverQuote && vipRequested && vipEstimatedPrice !== null ? vipEstimatedPrice : totalPrice)
+                    }
+                    vipNote={
+                        vipRequested && vipCoverage?.ok && !(serverQuote && !serverQuote.vipFreeVisit)
+                            ? `Pakiet VIP: „${serverQuote?.vipCoveredServiceName ?? vipCoverage.line.name}” w cenie pakietu`
+                            : null
                     }
                     policy={bookingConfig.policy ? `Bezpłatne odwołanie do ${bookingConfig.policy.minCancelHours} h przed wizytą. Płatność online zawsze zwracamy w całości.` : null}
                     onMissingStep={guideToMissingStep}
@@ -1448,14 +1476,14 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                             {selectedServices.map((s) => s.name).join(", ")}
                         </p>
                         <p className="text-sm font-bold text-primary">
-                            {vipCoversAll ? "0 zł" : priceRange ? `od ${formatZl(priceRange.minPrice)}` : formatZl(totalPrice)}{" "}
+                            {vipCoversAll ? "0 zł" : priceRange ? `od ${formatZl(priceRange.minPrice)}` : formatZl(!serverQuote && vipRequested && vipEstimatedPrice !== null ? vipEstimatedPrice : totalPrice)}{" "}
                             <span className="text-xs text-on-surface-variant font-normal">({totalDuration} min)</span>
                         </p>
                     </div>
                     <button
                         type="button"
                         onClick={() => summaryRef.current?.scrollIntoView({ behavior: "smooth" })}
-                        className="min-h-11 px-4 py-2.5 rounded-xl bg-primary text-on-primary font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-md active:scale-95"
+                        className="inline-flex min-h-11 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-md transition-colors items-center justify-center"
                     >
                         Podsumowanie
                     </button>
@@ -1508,7 +1536,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                             type="button"
                                             onClick={() => setWaitlistPreferredRange(p.key as "ALL_DAY" | "MORNING" | "AFTERNOON")}
                                             className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${waitlistPreferredRange === p.key
-                                                    ? "bg-primary text-background border-primary shadow-sm"
+                                                    ? "bg-primary text-on-primary border-primary shadow-sm"
                                                     : "bg-surface-container-lowest border-surface-container-high text-on-surface-variant hover:text-on-surface"
                                                 }`}
                                         >
@@ -1550,7 +1578,7 @@ function BookingContent({ initialBarbers }: { initialBarbers: BarberItem[] }) {
                                         notify.error(res.message || "Błąd podczas dodawania do kolejki.");
                                     }
                                 }}
-                                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer disabled:opacity-50 transition-all active:scale-95"
+                                className="inline-flex px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-black uppercase tracking-wider shadow-lg shadow-primary/20 cursor-pointer disabled:opacity-50 transition-all min-h-11 items-center justify-center"
                             >
                                 {isJoiningWaitlist ? "Zapisywanie..." : "Zapisz do kolejki"}
                             </button>

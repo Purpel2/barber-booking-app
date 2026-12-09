@@ -472,7 +472,7 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                         <button
                             type="button"
                             onClick={openCreateServiceModal}
-                            className="min-h-11 px-4 py-2 bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 shrink-0"
+                            className="min-h-11 px-4 py-2 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold rounded-xl transition-colors flex items-center gap-2 cursor-pointer shadow-md shadow-primary/20 shrink-0"
                         >
                             <Plus className="w-4 h-4" />
                             <span>Dodaj Usługę</span>
@@ -540,7 +540,7 @@ export default function ServicesClient({ initialServices }: ServicesClientProps)
                             type="button"
                             onClick={handleSaveService}
                             disabled={isPending || isUploadingImage}
-                            className="min-h-11 px-5 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:bg-primary-hover shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex min-h-11 px-5 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary shadow-md shadow-primary/20 transition-colors cursor-pointer disabled:opacity-50 items-center justify-center"
                         >
                             {isPending ? "Zapisywanie..." : editingServiceId ? "Zapisz Zmiany" : "Utwórz Usługę"}
                         </button>

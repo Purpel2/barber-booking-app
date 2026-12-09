@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 import { Permission } from "@prisma/client";
@@ -18,12 +19,14 @@ export const metadata = {
 };
 
 /**
- * Layout strefy panelu (/admin): serwerowa weryfikacja dostępu, pasek boczny (rail na lg, pełny na xl),
+ * Layout strefy panelu (/admin): serwerowa weryfikacja dostępu (pracownik bez żadnego uprawnienia panelu wraca na /staff),
+ * pasek boczny (rail na lg, pełny na xl),
  * górny pasek z breadcrumbs, dolna nawigacja mobilna i globalna paleta poleceń.
  * Uprawnienia efektywne (rola + indywidualne) liczone są tu, na serwerze – klient dostaje gotową listę.
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
     const adminUser = await assertStaffOrAdmin();
+    if (adminUser.role === "STAFF" && !Object.values(Permission).some((p) => hasPermission(adminUser, p))) redirect("/staff");
     const cookieStore = await cookies();
 
     const viewer: NavViewer = {
@@ -52,9 +55,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                         initialCollapsed={cookieStore.get("admin_sidebar_collapsed")?.value === "true"}
                     />
 
-                    <div className="flex-1 min-w-0 flex flex-col w-full pb-24 lg:pb-0">
+                    <div className="flex-1 min-w-0 flex flex-col w-full pb-24 lg:pb-0 print:pb-0">
                         <AdminTopBar user={userData} />
-                        <main className="flex-1 min-w-0 w-full py-6 md:py-8 px-4 sm:px-6 lg:px-10 3xl:px-14 4xl:px-16 max-w-680 mx-auto">
+                        <main className="flex-1 min-w-0 w-full py-6 md:py-8 px-4 sm:px-6 lg:px-10 3xl:px-14 4xl:px-16 max-w-680 mx-auto print:p-0 print:max-w-none">
                             {children}
                         </main>
                     </div>

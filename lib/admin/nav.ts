@@ -52,7 +52,11 @@ export interface NavItem {
     group: NavGroup;
     exact?: boolean;
     requiredPermission?: Permission;
+    /** Wystarczy jedno z uprawnień (strona wpuszcza każde z nich). */
+    requiredAnyOf?: Permission[];
     devOnly?: boolean;
+    /** Tylko konto administratora (np. narzędzia deweloperskie chronione `assertAdmin`). */
+    adminOnly?: boolean;
     barberOnly?: boolean;
     badgeKey?: NavBadgeKey;
     description?: string;
@@ -66,6 +70,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
         icon: LayoutDashboard,
         group: "DZIŚ",
         exact: true,
+        requiredPermission: "VIEW_SALON_CALENDAR",
         description: "Tablica operacyjna dnia: wolni barberzy, kasa, wizyty do rozliczenia",
     },
     {
@@ -193,7 +198,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
         icon: Users,
         group: "ZESPÓŁ",
         exact: true,
-        requiredPermission: "MANAGE_STAFF",
+        requiredAnyOf: ["MANAGE_STAFF", "MANAGE_SCHEDULES"],
         description: "Kadra, grafiki, urlopy, przerwy i zastępstwa",
     },
     {
@@ -241,6 +246,7 @@ export const ADMIN_NAV_ITEMS: NavItem[] = [
         icon: FlaskConical,
         group: "SYSTEM",
         devOnly: true,
+        adminOnly: true,
         description: "Narzędzie deweloperskie do generowania danych testowych",
     },
 ];
@@ -274,7 +280,7 @@ export function navViewerToUser(viewer: NavViewer): CurrentUserWithStaff {
 }
 
 /**
- * Filtruje elementy nawigacji w oparciu o rolę, uprawnienia, profil barbera oraz środowisko.
+ * Filtruje elementy nawigacji w oparciu o rolę (w tym pozycje tylko dla administratora), uprawnienia, profil barbera oraz środowisko.
  */
 export function getFilteredNavItems(options?: NavFilterOptions): NavItem[] {
     const isDev = options?.isDev ?? isDevEnvironment();
@@ -283,9 +289,13 @@ export function getFilteredNavItems(options?: NavFilterOptions): NavItem[] {
 
     return ADMIN_NAV_ITEMS.filter((item) => {
         if (item.devOnly && !isDev) return false;
+        if (item.adminOnly && user?.role !== "ADMIN") return false;
         if (item.barberOnly && !isBarber) return false;
         if (item.requiredPermission) {
             if (!user || !hasPermission(user, item.requiredPermission)) return false;
+        }
+        if (item.requiredAnyOf) {
+            if (!user || !item.requiredAnyOf.some((p) => hasPermission(user, p))) return false;
         }
         return true;
     });

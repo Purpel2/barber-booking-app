@@ -146,7 +146,7 @@ export function CommissionsPanel({ commissions, filters }: { commissions: Barber
                                 <Printer className="w-4 h-4" aria-hidden /> Drukuj / PDF
                             </button>
                             {canExport && (
-                                <button type="button" onClick={() => exportStatementCsv(statement)} className="min-h-11 px-3 rounded-xl bg-primary text-on-primary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                                <button type="button" onClick={() => exportStatementCsv(statement)} className="min-h-11 px-3 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
                                     <Download className="w-4 h-4" aria-hidden /> CSV
                                 </button>
                             )}

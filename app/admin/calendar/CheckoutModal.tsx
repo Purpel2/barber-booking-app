@@ -233,7 +233,7 @@ export function CheckoutModal({
                     type="button"
                     onClick={handleFinalize}
                     disabled={isPending || !isPaymentValid}
-                    className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors shadow-md shadow-primary/20 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
+                    className="min-h-11 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-colors shadow-md shadow-primary/20 cursor-pointer disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container"
                 >
                     {isPending ? (
                         <>
@@ -328,7 +328,7 @@ export function CheckoutModal({
                                 <div className="flex items-center gap-2">
                                     <Scissors className="w-4 h-4 text-primary" />
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface">
-                                        Usługi Fryzjerskie
+                                        Usługi
                                     </h3>
                                 </div>
                                 <span className="text-xs font-bold text-primary tabular-nums">
@@ -393,7 +393,7 @@ export function CheckoutModal({
                                                 setDiscountValue(0);
                                             }}
                                             className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${discountType === "NONE"
-                                                    ? "bg-primary text-background"
+                                                    ? "bg-primary text-on-primary"
                                                     : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
                                                 }`}
                                         >
@@ -406,7 +406,7 @@ export function CheckoutModal({
                                                 if (discountValue <= 0) setDiscountValue(10);
                                             }}
                                             className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${discountType === "PERCENTAGE"
-                                                    ? "bg-primary text-background"
+                                                    ? "bg-primary text-on-primary"
                                                     : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
                                                 }`}
                                         >
@@ -419,7 +419,7 @@ export function CheckoutModal({
                                                 if (discountValue <= 0) setDiscountValue(20);
                                             }}
                                             className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${discountType === "FIXED"
-                                                    ? "bg-primary text-background"
+                                                    ? "bg-primary text-on-primary"
                                                     : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
                                                 }`}
                                         >
@@ -454,7 +454,7 @@ export function CheckoutModal({
                                                             type="button"
                                                             onClick={() => setDiscountValue(val)}
                                                             className={`min-h-11 px-2 py-1 rounded-lg text-xs tabular-nums font-bold cursor-pointer ${discountValue === val
-                                                                    ? "bg-primary text-background"
+                                                                    ? "bg-primary text-on-primary"
                                                                     : "bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-surface-container-high/40"
                                                                 }`}
                                                         >
@@ -468,7 +468,7 @@ export function CheckoutModal({
                                                             type="button"
                                                             onClick={() => setDiscountValue(val)}
                                                             className={`min-h-11 px-2 py-1 rounded-lg text-xs tabular-nums font-bold cursor-pointer ${discountValue === val
-                                                                    ? "bg-primary text-background"
+                                                                    ? "bg-primary text-on-primary"
                                                                     : "bg-surface-container-lowest text-on-surface hover:bg-surface-container-high border border-surface-container-high/40"
                                                                 }`}
                                                         >
@@ -489,7 +489,7 @@ export function CheckoutModal({
                                 <div className="flex items-center gap-2">
                                     <Heart className="w-4 h-4 text-danger-fg fill-danger/20" />
                                     <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface">
-                                        Napiwek dla Fryzjera ({details.reservation.barber.name})
+                                        Napiwek dla barbera ({details.reservation.barber.name})
                                     </h3>
                                 </div>
                                 {effectiveTip > 0 && (
@@ -509,7 +509,7 @@ export function CheckoutModal({
                                             setCustomTip("");
                                         }}
                                         className={`min-h-11 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${tipAmount === amount && !customTip
-                                                ? "bg-primary text-background"
+                                                ? "bg-primary text-on-primary"
                                                 : "bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-surface-container-high/60"
                                             }`}
                                     >

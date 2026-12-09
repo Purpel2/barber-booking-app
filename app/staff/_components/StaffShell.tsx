@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, LogOut, Maximize, Settings, Store, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronsUpDown, LayoutDashboard, LogOut, Maximize, Settings, UserRound } from "lucide-react";
+import { PANEL_SIDE_BTN, PANEL_SIDE_ICON, PANEL_TONE } from "@/lib/ui/buttons";
 import { Avatar } from "@/lib/ui/Avatar";
 import { BrandMark, BrandMarkIcon } from "@/lib/ui/BrandMark";
 import { Sheet } from "@/app/admin/_kit/ui/Sheet";
@@ -93,19 +94,19 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
             )}
             {canUseChairMode && (
                 <Link href={FOCUS_CHAIR_PATH} className={menuItem} role="menuitem" onClick={close}>
-                    <Maximize className="w-4 h-4 text-primary shrink-0" aria-hidden /> Tryb fotela
+                    <Maximize className="w-4 h-4 text-chair-fg shrink-0" aria-hidden /> Tryb fotela
                 </Link>
             )}
             {canOpenAdmin && (
                 <Link href="/admin" className={menuItem} role="menuitem" onClick={close}>
-                    <LayoutDashboard className="w-4 h-4 text-primary shrink-0" aria-hidden /> Zarządzanie salonem
+                    <LayoutDashboard className="w-4 h-4 text-info-fg shrink-0" aria-hidden /> Zarządzanie salonem
                 </Link>
             )}
             <Link href="/profile" className={menuItem} role="menuitem" onClick={close}>
                 <UserRound className="w-4 h-4 text-primary shrink-0" aria-hidden /> Mój profil klienta
             </Link>
-            <Link href="/" className={menuItem} role="menuitem" onClick={close}>
-                <Store className="w-4 h-4 text-primary shrink-0" aria-hidden /> Strona salonu
+            <Link href="/" className={`${menuItem} text-danger-fg`} role="menuitem" onClick={close}>
+                <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden /> Opuść panel
             </Link>
             <button type="button" onClick={logout} className={`${menuItem} w-full text-left hover:text-danger-fg`} role="menuitem">
                 <LogOut className="w-4 h-4 shrink-0" aria-hidden /> Wyloguj
@@ -170,38 +171,27 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
                 </nav>
 
                 <div className="p-2 xl:p-4 border-t border-surface-container-high/60 shrink-0 flex flex-col gap-2">
-                    <Link
-                        href="/"
-                        className={`hidden xl:flex items-center gap-3 min-h-11 px-4 rounded-xl border border-surface-container-high hover:bg-surface-container text-sm font-bold text-on-surface transition-colors ${FOCUS_RING}`}
-                    >
-                        <Store className="w-4 h-4 shrink-0 text-primary" aria-hidden /> Strona salonu
-                    </Link>
-                    <Link
-                        href="/"
-                        aria-label="Strona salonu"
-                        title="Strona salonu"
-                        className={`xl:hidden w-11 h-11 pointer-coarse:w-14 pointer-coarse:h-14 mx-auto flex items-center justify-center rounded-xl border border-surface-container-high text-primary ${FOCUS_RING}`}
-                    >
-                        <Store className="w-5 h-5" aria-hidden />
-                    </Link>
                     {canUseChairMode && (
                         <>
-                            <Link
-                                href={FOCUS_CHAIR_PATH}
-                                className={`hidden xl:flex items-center gap-3 min-h-11 px-4 rounded-xl border border-primary/30 hover:border-primary/60 bg-primary/10 hover:bg-primary/20 text-sm font-bold text-primary transition-colors ${FOCUS_RING}`}
-                            >
+                            <Link href={FOCUS_CHAIR_PATH} className={`hidden xl:flex ${PANEL_SIDE_BTN} ${PANEL_TONE.chair}`}>
                                 <Maximize className="w-4 h-4 shrink-0" aria-hidden /> Tryb fotela
                             </Link>
-                            <Link
-                                href={FOCUS_CHAIR_PATH}
-                                aria-label="Tryb fotela"
-                                title="Tryb fotela"
-                                className={`xl:hidden w-11 h-11 pointer-coarse:w-14 pointer-coarse:h-14 mx-auto flex items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary ${FOCUS_RING}`}
-                            >
+                            <Link href={FOCUS_CHAIR_PATH} aria-label="Tryb fotela" title="Tryb fotela" className={`xl:hidden ${PANEL_SIDE_ICON} ${PANEL_TONE.chair}`}>
                                 <Maximize className="w-5 h-5" aria-hidden />
                             </Link>
                         </>
                     )}
+                    {canOpenAdmin && (
+                        <>
+                            <Link href="/admin" className={`hidden xl:flex ${PANEL_SIDE_BTN} ${PANEL_TONE.admin}`}>
+                                <LayoutDashboard className="w-4 h-4 shrink-0" aria-hidden /> Zarządzanie salonem
+                            </Link>
+                            <Link href="/admin" aria-label="Zarządzanie salonem" title="Zarządzanie salonem" className={`xl:hidden ${PANEL_SIDE_ICON} ${PANEL_TONE.admin}`}>
+                                <LayoutDashboard className="w-5 h-5" aria-hidden />
+                            </Link>
+                        </>
+                    )}
+                    <div className="h-px bg-surface-container-high/60 my-1" role="separator" />
                     <div className="relative" ref={menuRef}>
                         <button
                             type="button"
@@ -218,6 +208,7 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
                                     {user.roleLabel}
                                 </StatusBadge>
                             </span>
+                            <ChevronsUpDown className="hidden xl:block w-4 h-4 ml-auto shrink-0 text-on-surface-variant" aria-hidden />
                         </button>
                         {menuOpen && (
                             <div role="menu" className="absolute left-full xl:left-0 bottom-0 xl:bottom-full ml-2 xl:ml-0 xl:mb-2 w-64 p-2 rounded-2xl border border-outline-variant/30 bg-surface-container shadow-xl z-50">
@@ -229,6 +220,12 @@ function ShellFrame({ user, unreadCount, canOpenAdmin, isBarber, canUseChairMode
                             </div>
                         )}
                     </div>
+                    <Link href="/" className={`hidden xl:flex ${PANEL_SIDE_BTN} ${PANEL_TONE.exit}`}>
+                        <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden /> Opuść panel
+                    </Link>
+                    <Link href="/" aria-label="Opuść panel" title="Opuść panel" className={`xl:hidden ${PANEL_SIDE_ICON} ${PANEL_TONE.exit}`}>
+                        <ArrowLeft className="w-5 h-5" aria-hidden />
+                    </Link>
                 </div>
             </aside>
 

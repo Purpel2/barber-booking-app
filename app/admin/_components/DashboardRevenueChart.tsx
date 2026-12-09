@@ -63,7 +63,7 @@ export function DashboardRevenueChart({ data }: DashboardRevenueChartProps) {
                             type="button"
                             onClick={() => setViewMetric("revenue")}
                             className={`min-h-11 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${viewMetric === "revenue"
-                                    ? "bg-primary text-background shadow-xs"
+                                    ? "bg-primary text-on-primary shadow-xs"
                                     : "text-on-surface-variant hover:text-on-surface"
                                 }`}
                         >
@@ -76,7 +76,7 @@ export function DashboardRevenueChart({ data }: DashboardRevenueChartProps) {
                         type="button"
                         onClick={() => setViewMetric("appointments")}
                         className={`min-h-11 px-3 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${viewMetric === "appointments" || !canViewFinances
-                                ? "bg-primary text-background shadow-xs"
+                                ? "bg-primary text-on-primary shadow-xs"
                                 : "text-on-surface-variant hover:text-on-surface"
                             }`}
                     >

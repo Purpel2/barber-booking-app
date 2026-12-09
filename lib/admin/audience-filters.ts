@@ -51,7 +51,7 @@ export function getAudienceFilterFields(
         },
         {
             id: "favoriteBarberId",
-            label: "Ulubiony fryzjer",
+            label: "Ulubiony barber",
             type: "enum",
             operators: ["equals", "not_equals"],
             options: barbers.map((b) => ({ label: b.name, value: b.id })),

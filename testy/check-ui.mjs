@@ -35,6 +35,8 @@ const RULES = {
     handPill: /^(?!.*StatusBadge)(?=.*\b(?:success|warning|danger)-bg\b)(?=.*\btext-xs\b)(?=.*\bpx-[12](?:\.5)?\s+py-(?:0\.5|1)\b)(?=.*\brounded-(?:xl|full|md|lg)\b).*$/gm,
     badgePulse: /^(?=.*\banimate-pulse\b)(?=.*\b(?:warning|danger)-(?:bg|fg|border)\b).*$/gm,
     copyArrow: /^(?!\s*(?:\/\/|\*|\/\*|\{\s*\/\*))(?!.*(?:skrót|key:)).*→.*$/gm,
+    primaryHover: /^(?=.*(?<![\w:/-])bg-primary(?![\w/-]))(?=.*\btext-on-primary\b)(?=.*\bhover:(?:brightness-|bg-primary\/|scale-|bg-surface-tint)).*$/gm,
+    primaryDarkText: /^(?=.*(?<![\w:/-])bg-primary(?![\w/-]))(?=.*(?<![\w:-])text-background\b).*$/gm,
 };
 
 const EXEMPT = {

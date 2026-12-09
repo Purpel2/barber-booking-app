@@ -67,7 +67,7 @@ export default function BarberItem({ barber, index, rating }: BarberItemProps) {
                             fill
                             quality={85}
                             sizes="(max-width: 1023px) calc(100vw - 3rem), 40vw"
-                            className="object-cover object-[50%_15%] origin-[50%_30%] grayscale-65 group-hover:grayscale-0 group-hover:scale-105 transition-[filter,transform] duration-500 transform-gpu"
+                            className="object-cover object-[50%_15%] origin-[50%_30%] grayscale-65 group-hover:grayscale-0 group-hover:scale-105 transition-[filter,transform,scale,translate] duration-500 transform-gpu"
                         />
                     ) : (
                         <BarberInitial name={barber.name} className="text-9xl" />
@@ -138,10 +138,10 @@ export default function BarberItem({ barber, index, rating }: BarberItemProps) {
                 <div>
                     <Link
                         href={`/reservations?barber=${encodeURIComponent(barber.slug)}`}
-                        className="inline-flex items-center cursor-pointer gap-3 bg-primary text-on-primary px-8 py-4 rounded-md font-headline font-bold text-sm tracking-widest uppercase hover:brightness-110 hover:shadow-[0_0_30px_-5px_rgba(233,193,118,0.3)] transition-all group"
+                        className="inline-flex items-center cursor-pointer gap-3 bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary px-8 py-4 rounded-xl font-headline font-bold text-sm tracking-widest uppercase transition-[background-color,box-shadow,transform,scale,translate] duration-300 ease-out hover:shadow-[0_0_30px_-5px_rgba(233,193,118,0.35)] group"
                     >
                         Zarezerwuj wizytę {profile?.bookingName ? `u ${profile.bookingName}` : ""}
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 ease-out" />
                     </Link>
                 </div>
             </motion.div>

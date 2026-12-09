@@ -1,11 +1,12 @@
 "use client";
 
 import { Card } from "@/app/admin/_kit/ui";
-import { Sliders, Sparkles, Check, KeyRound } from "lucide-react";
+import { Sliders, Sparkles, Check, KeyRound, CalendarCheck } from "lucide-react";
 
 interface ModulesSectionProps {
     data: {
         moduleVipClubEnabled: boolean;
+        onlineBookingEnabled: boolean;
         demoLoginEnabled: boolean;
     };
     onChange: (field: string, value: boolean) => void;
@@ -14,6 +15,13 @@ interface ModulesSectionProps {
 /** Sekcja ustawień „Moduły”: włączanie i wyłączanie funkcji salonu. */
 export function ModulesSection({ data, onChange }: ModulesSectionProps) {
     const modules = [
+        {
+            key: "onlineBookingEnabled",
+            label: "Rezerwacje online",
+            description: "Wyłączone: klienci nie zarezerwują wizyty na stronie i widzą telefon salonu. Wizyty dodane w panelu i już umówione działają bez zmian. Przydatne przy awarii płatności lub przerwie technicznej.",
+            icon: CalendarCheck,
+            enabled: data.onlineBookingEnabled,
+        },
         {
             key: "moduleVipClubEnabled",
             label: "Klub VIP & Pakiety Członkowskie",
@@ -24,7 +32,7 @@ export function ModulesSection({ data, onChange }: ModulesSectionProps) {
         {
             key: "demoLoginEnabled",
             label: "Konta testowe na stronie logowania",
-            description: "Przyciski Admin, Barber i Klient wypełniające formularz logowania. Hasło kont ustawiasz w zmiennej DEMO_ACCOUNTS_PASSWORD. Wyłącz przed udostępnieniem salonu klientom.",
+            description: "Przyciski Admin, Barber i Klient wypełniające formularz logowania. Hasło kont ustawiasz w zmiennej DEMO_ACCOUNTS_PASSWORD. Przyciski widzi każdy na stronie logowania.",
             icon: KeyRound,
             enabled: data.demoLoginEnabled,
         },
@@ -62,7 +70,7 @@ export function ModulesSection({ data, onChange }: ModulesSectionProps) {
                             <div className="flex items-center gap-3.5 min-w-0">
                                 <div
                                     className={`p-2.5 rounded-xl shrink-0 ${mod.enabled
-                                            ? "bg-primary text-background"
+                                            ? "bg-primary text-on-primary"
                                             : "bg-surface-container-high text-on-surface-variant"
                                         }`}
                                 >

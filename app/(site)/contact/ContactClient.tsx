@@ -326,7 +326,7 @@ export default function ContactClient({
                                     <button
                                         type="button"
                                         onClick={() => setShowMap(true)}
-                                        className="min-h-11 px-5 rounded-xl bg-primary text-on-primary text-sm font-bold hover:bg-primary-hover transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                                        className="inline-flex min-h-11 px-5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-sm font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background items-center justify-center"
                                     >
                                         Pokaż mapę
                                     </button>
@@ -521,7 +521,7 @@ export default function ContactClient({
                                 <button
                                     type="submit"
                                     disabled={isPending}
-                                    className="w-full py-3 px-6 rounded-lg bg-primary text-on-primary font-headline font-bold text-xs sm:text-sm tracking-widest uppercase hover:bg-primary-hover hover:shadow-lg hover:shadow-primary/20 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] transform-gpu"
+                                    className="w-full py-3 px-6 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-headline font-bold text-xs sm:text-sm tracking-widest uppercase transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transform-gpu min-h-11"
                                 >
                                     {isPending ? (
                                         <>
@@ -564,7 +564,7 @@ export default function ContactClient({
                     <div className="shrink-0 w-full sm:w-auto">
                         <Link
                             href={bookingHref}
-                            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-lg bg-primary text-on-primary font-headline font-bold text-xs tracking-widest uppercase hover:bg-primary-hover hover:shadow-md transition-all cursor-pointer"
+                            className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-headline font-bold text-xs tracking-widest uppercase transition-all cursor-pointer min-h-11"
                         >
                             <Calendar className="w-4 h-4" />
                             <span>Umów wizytę</span>

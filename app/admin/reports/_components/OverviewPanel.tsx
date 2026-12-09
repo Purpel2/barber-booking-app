@@ -23,7 +23,7 @@ export function OverviewPanel({ overview }: { overview: FinancialOverviewReport 
 
                 <div className="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-high/60 shadow-xl space-y-2">
                     <span className="text-xs font-black uppercase tracking-wider text-on-surface-variant block">
-                        Usługi Fryzjerskie
+                        Usługi
                     </span>
                     <div className="text-3xl font-headline font-black text-on-surface">
                         {formatPLN(overview.servicesRevenue)}

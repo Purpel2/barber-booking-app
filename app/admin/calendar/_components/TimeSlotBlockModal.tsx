@@ -173,7 +173,7 @@ export function TimeSlotBlockModal({
                             className="w-full bg-surface-container-lowest border border-surface-container-high focus:border-primary text-on-surface text-xs rounded-xl px-3.5 py-2.5 outline-none cursor-pointer"
                         >
                             <option value="SALON">Cały Salon</option>
-                            <option value="BARBER">Konkretny Fryzjer</option>
+                            <option value="BARBER">Konkretny barber</option>
                         </select>
                     </div>
 
@@ -245,7 +245,7 @@ export function TimeSlotBlockModal({
                 {scope === "BARBER" && (
                     <div>
                         <label className="text-xs font-bold text-on-surface block mb-1 uppercase tracking-wider">
-                            Wybierz Fryzjera *
+                            Wybierz barbera *
                         </label>
                         <select
                             value={selectedBarberId}

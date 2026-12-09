@@ -137,7 +137,7 @@ export function BlocksSection({ rules, onUpdateRules }: BlocksSectionProps) {
                     <button
                         type="button"
                         onClick={() => setIsAddHolidayModalOpen(true)}
-                        className="min-h-11 px-3.5 py-2 rounded-xl bg-primary text-background text-xs font-bold flex items-center gap-1.5 transition-[color,background-color,border-color,transform] active:scale-95 cursor-pointer shadow-md shadow-primary/20"
+                        className="min-h-11 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold flex items-center gap-1.5 transition-[color,background-color,border-color,transform,scale,translate] cursor-pointer shadow-md shadow-primary/20"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Dodaj Dzień Wolny</span>
@@ -201,7 +201,7 @@ export function BlocksSection({ rules, onUpdateRules }: BlocksSectionProps) {
                     <button
                         type="button"
                         onClick={() => setIsAddBlockModalOpen(true)}
-                        className="min-h-11 px-3.5 py-2 rounded-xl bg-primary text-background text-xs font-bold flex items-center gap-1.5 transition-[color,background-color,border-color,transform] active:scale-95 cursor-pointer shadow-md shadow-primary/20"
+                        className="min-h-11 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold flex items-center gap-1.5 transition-[color,background-color,border-color,transform,scale,translate] cursor-pointer shadow-md shadow-primary/20"
                     >
                         <Plus className="w-4 h-4" />
                         <span>Dodaj Blokadę</span>
@@ -309,7 +309,7 @@ export function BlocksSection({ rules, onUpdateRules }: BlocksSectionProps) {
                         </button>
                         <button
                             type="submit"
-                            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-background text-xs font-bold cursor-pointer shadow-md"
+                            className="inline-flex min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold cursor-pointer shadow-md transition-colors items-center justify-center"
                         >
                             Zapisz Dzień Wolny
                         </button>
@@ -380,7 +380,7 @@ export function BlocksSection({ rules, onUpdateRules }: BlocksSectionProps) {
                         </button>
                         <button
                             type="submit"
-                            className="min-h-11 px-4 py-2 rounded-xl bg-primary text-background text-xs font-bold cursor-pointer shadow-md"
+                            className="inline-flex min-h-11 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary text-xs font-bold cursor-pointer shadow-md transition-colors items-center justify-center"
                         >
                             Zatwierdź Blokadę
                         </button>

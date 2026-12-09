@@ -130,7 +130,7 @@ export function PromotionItemsBuilder({
                         type="button"
                         onClick={save}
                         disabled={isPending || !name.trim() || items.length === 0 || invalid}
-                        className="min-h-11 px-4 rounded-xl text-xs font-bold bg-primary text-on-primary disabled:opacity-50 cursor-pointer"
+                        className="inline-flex min-h-11 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary disabled:opacity-50 cursor-pointer transition-colors items-center justify-center"
                     >
                         {isPending ? "Zapisywanie…" : editing ? "Zapisz zmiany" : "Utwórz promocję"}
                     </button>

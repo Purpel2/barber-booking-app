@@ -22,7 +22,7 @@ export function reasonIncomplete(v: ReasonValue): boolean {
 
 export const NO_REASON = "";
 
-export const RESCHEDULE_REASONS = ["Na prośbę klienta", "Dyspozycyjność fryzjera", "Przesunięcie organizacyjne", "Inny termin uzgodniony telefonicznie"];
+export const RESCHEDULE_REASONS = ["Na prośbę klienta", "Dyspozycyjność barbera", "Przesunięcie organizacyjne", "Inny termin uzgodniony telefonicznie"];
 export const CANCEL_REASONS = ["Na prośbę klienta", "Choroba / nieobecność barbera", "Brak kontaktu z klientem", "Zmiana organizacyjna salonu"];
 export const BLOCK_REASONS = ["Przerwa", "Szkolenie", "Spotkanie", "Sprzątanie / serwis", "Sprawy prywatne"];
 export const EXCEPTION_REASONS = ["Urlop", "Choroba (L4)", "Szkolenie", "Zamiana dni", "Sprawy prywatne"];

@@ -802,9 +802,17 @@ model SalonSettings {
   termsOfService     String? @db.Text
   privacyPolicy      String? @db.Text
   cancellationPolicy String? @db.Text
+  /// Regulamin w PDF wgrany w panelu (NULL = domyślny plik /dokumenty/regulamin.pdf)
+  termsPdfUrl         String?
+  termsPdfUpdatedAt   DateTime?
+  /// Polityka prywatności w PDF wgrana w panelu (NULL = domyślny plik /dokumenty/polityka-prywatnosci.pdf)
+  privacyPdfUrl       String?
+  privacyPdfUpdatedAt DateTime?
 
   moduleInventoryEnabled Boolean @default(true)
   moduleVipClubEnabled   Boolean @default(true)
+  /// Rezerwacje online przez klientów (false = tryb awaryjny: strona rezerwacji pokazuje telefon, panel działa dalej)
+  onlineBookingEnabled   Boolean @default(true)
   /// Przyciski kont testowych na stronie logowania (hasło w zmiennej DEMO_ACCOUNTS_PASSWORD)
   demoLoginEnabled       Boolean @default(false)
 

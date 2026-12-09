@@ -27,7 +27,7 @@ export default function AdminNotFound() {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                     <Link
                         href="/admin"
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-background font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-on-primary font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-md min-h-11"
                     >
                         <Home className="w-4 h-4" />
                         <span>Przejdź do pulpitu</span>
