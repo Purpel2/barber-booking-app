@@ -2,17 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { HelpCircle, Inbox, Star } from "lucide-react";
+import { HelpCircle, Inbox, MessageSquareQuote, Star } from "lucide-react";
 import { PageHeader } from "@/app/admin/_kit/ui";
 import type { CmsOverviewData } from "./actions";
 import { ReviewsPanel } from "./_components/ReviewsPanel";
 import { FaqPanel } from "./_components/FaqPanel";
 import { ReviewPromptCard } from "./_components/ReviewPromptCard";
+import { ReplyTemplatesPanel } from "./_components/ReplyTemplatesPanel";
 
-type CmsTab = "reviews" | "faq";
+export type CmsTab = "reviews" | "templates" | "faq";
 
 /**
- * Moderacja opinii i edycja FAQ.
+ * Moderacja opinii, formułki odpowiedzi i edycja FAQ.
  */
 export default function CmsClient({
     initialData,
@@ -22,6 +23,7 @@ export default function CmsClient({
     initialTab?: CmsTab;
 }) {
     const [tab, setTab] = useState<CmsTab>(initialTab);
+    const [templates, setTemplates] = useState(initialData.replyTemplates);
     const { stats } = initialData;
 
     return (
@@ -38,6 +40,7 @@ export default function CmsClient({
             <div role="tablist" aria-label="Sekcje" className="flex flex-wrap gap-2">
                 {([
                     ["reviews", `Opinie (${stats.totalReviews})`, Star],
+                    ["templates", `Formułki (${templates.length})`, MessageSquareQuote],
                     ["faq", `FAQ (${initialData.faqItems.length})`, HelpCircle],
                 ] as const).map(([id, label, Icon]) => (
                     <button
@@ -57,9 +60,10 @@ export default function CmsClient({
             {tab === "reviews" && (
                 <div className="space-y-4">
                     <ReviewPromptCard initial={initialData.reviewPrompt} />
-                    <ReviewsPanel initialReviews={initialData.reviews} />
+                    <ReviewsPanel initialReviews={initialData.reviews} templates={templates} />
                 </div>
             )}
+            {tab === "templates" && <ReplyTemplatesPanel initialTemplates={templates} onChange={setTemplates} />}
             {tab === "faq" && <FaqPanel initialItems={initialData.faqItems} />}
         </div>
     );

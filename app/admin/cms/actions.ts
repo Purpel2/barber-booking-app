@@ -5,6 +5,7 @@ import { assertPermission } from "@/lib/auth/permissions";
 import { recordAuditLog } from "@/lib/admin/audit-logger";
 import { revalidatePath } from "next/cache";
 import { notifyUser } from "@/lib/notifications/notify-user";
+import type { ReviewReplyTemplateItem } from "@/lib/cms/review-reply-templates";
 
 /**
  * Powiadomienie autora opinii o jej ukryciu albo przywróceniu na stronie.
@@ -73,6 +74,7 @@ export interface ReviewPromptSettings {
 export interface CmsOverviewData {
     reviews: AdminReviewItem[];
     faqItems: AdminFaqItem[];
+    replyTemplates: ReviewReplyTemplateItem[];
     barbers: { id: string; name: string }[];
     reviewPrompt: ReviewPromptSettings;
     stats: {
@@ -83,11 +85,11 @@ export interface CmsOverviewData {
     };
 }
 
-/** Dane zakładki CMS: opinie z autorami, pytania FAQ, barberzy, statystyki ocen i ustawienia próśb o opinię. */
+/** Dane zakładki CMS: opinie z autorami, pytania FAQ, formułki odpowiedzi, barberzy, statystyki ocen i ustawienia próśb o opinię. */
 export async function getCmsOverviewData(): Promise<CmsOverviewData> {
     await assertPermission("MANAGE_COMMUNICATIONS");
 
-    const [reviews, faqItems, barbers, reviewAgg, reviewPrompt] = await Promise.all([
+    const [reviews, faqItems, barbers, reviewAgg, reviewPrompt, replyTemplates] = await Promise.all([
         prisma.review.findMany({
             orderBy: { createdAt: "desc" },
             include: {
@@ -139,6 +141,10 @@ export async function getCmsOverviewData(): Promise<CmsOverviewData> {
             where: { id: "default" },
             select: { reviewPromptEnabled: true, googleReviewUrl: true, reviewPromptDelayHours: true },
         }),
+        prisma.reviewReplyTemplate.findMany({
+            orderBy: [{ order: "asc" }, { createdAt: "asc" }],
+            select: { id: true, label: true, text: true, minRating: true, maxRating: true, order: true },
+        }),
     ]);
 
     const pendingReviewsCount = reviews.filter((r) => !r.isApproved).length;
@@ -182,6 +188,7 @@ export async function getCmsOverviewData(): Promise<CmsOverviewData> {
             createdAt: f.createdAt.toISOString(),
             updatedAt: f.updatedAt.toISOString(),
         })),
+        replyTemplates,
         barbers,
         stats: {
             totalReviews: reviewAgg._count._all,
@@ -271,6 +278,30 @@ export async function replyToReview(reviewId: string, replyText: string) {
     } catch (err: unknown) {
         console.error("Błąd replyToReview:", err);
         return { error: err instanceof Error ? err.message : "Błąd podczas zapisywania odpowiedzi." };
+    }
+}
+
+/** Usuwa publiczną odpowiedź salonu na opinię (opinia zostaje). Klient nie dostaje powiadomienia. */
+export async function deleteReviewReply(reviewId: string) {
+    try {
+        const admin = await assertPermission("MANAGE_COMMUNICATIONS");
+        const before = await prisma.review.findUnique({ where: { id: reviewId }, select: { adminReply: true } });
+        if (!before) return { error: "Nie znaleziono opinii." };
+        await prisma.review.update({ where: { id: reviewId }, data: { adminReply: null } });
+        await recordAuditLog({
+            userId: admin.id,
+            action: "REVIEW_REPLY_DELETED",
+            entity: "Review",
+            entityId: reviewId,
+            oldValues: { adminReply: before.adminReply },
+        });
+        revalidatePath("/admin/cms");
+        revalidatePath("/reviews");
+        revalidatePath("/");
+        return { success: true };
+    } catch (err: unknown) {
+        console.error("Błąd deleteReviewReply:", err);
+        return { error: "Nie udało się usunąć odpowiedzi." };
     }
 }
 

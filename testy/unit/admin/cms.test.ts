@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { toggleReviewApproval, replyToReview, deleteReview, createFaqItem, updateFaqItem, deleteFaqItem } from "@/app/admin/cms/actions";
+import { toggleReviewApproval, replyToReview, deleteReview, deleteReviewReply, createFaqItem, updateFaqItem, deleteFaqItem } from "@/app/admin/cms/actions";
 import { replyToInquiryAction, setInquiryStatusAction } from "@/app/admin/communications/inbox-actions";
 import { sendEmail } from "@/lib/notifications/email-dispatcher";
 import { assertPermission } from "@/lib/auth/permissions";
@@ -143,6 +143,20 @@ describe("CMS: moderacja opinii, FAQ i uprawnienia", () => {
                     entity: "Review",
                     entityId: "rev-spam",
                 })
+            );
+        });
+
+        it("deleteReviewReply: czyści odpowiedź salonu, opinia zostaje, audyt z poprzednią treścią", async () => {
+            (prisma.review.findUnique as any).mockResolvedValueOnce({ adminReply: "Dziękujemy!" });
+            (prisma.review.update as any).mockResolvedValue({ id: "rev-1", adminReply: null });
+
+            const res = await deleteReviewReply("rev-1");
+
+            expect(res.success).toBe(true);
+            expect(prisma.review.update).toHaveBeenCalledWith({ where: { id: "rev-1" }, data: { adminReply: null } });
+            expect(prisma.review.delete).not.toHaveBeenCalledWith({ where: { id: "rev-1" } });
+            expect(recordAuditLog).toHaveBeenCalledWith(
+                expect.objectContaining({ action: "REVIEW_REPLY_DELETED", entityId: "rev-1", oldValues: { adminReply: "Dziękujemy!" } })
             );
         });
     });

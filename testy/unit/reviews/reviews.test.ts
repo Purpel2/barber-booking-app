@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import { buildReviewPromptMessage } from "@/lib/cron/review-prompts";
-import { fillReviewTemplate, REVIEW_REPLY_TEMPLATES } from "@/lib/cms/review-reply-templates";
+import { fillReviewTemplate, splitTemplatesForRating, validateReplyTemplate, type ReviewReplyTemplateItem } from "@/lib/cms/review-reply-templates";
 
 describe("Opinie", () => {
     it("prośba o opinię (e-mail, tekst) zawiera link Google i rezygnację", () => {
@@ -11,11 +11,23 @@ describe("Opinie", () => {
         expect(msg).toContain("https://g.page/r/x/review");
         expect(msg).toContain("Rezygnacja: https://fc.pl/u/t");
     });
-    it("szablony odpowiedzi mają treść i podstawiają imię", () => {
-        expect(REVIEW_REPLY_TEMPLATES.length).toBeGreaterThanOrEqual(4);
-        const out = fillReviewTemplate(REVIEW_REPLY_TEMPLATES[0].text, { firstName: "Jan", barberName: "Kuba" });
-        expect(out).toContain("Jan");
-        expect(out).toContain("Kuba");
-        expect(out).not.toMatch(/\{imie\}|\{barber\}/);
+    it("formułka podstawia imię klienta i barbera", () => {
+        const out = fillReviewTemplate("{imie}, dziękujemy! {barber} się ucieszy, {imie}.", { firstName: "Jan", barberName: "Kuba" });
+        expect(out).toBe("Jan, dziękujemy! Kuba się ucieszy, Jan.");
+    });
+
+    it("menu formułek: najpierw pasujące do oceny, potem pozostałe, w ustalonej kolejności", () => {
+        const t = (id: string, minRating: number, maxRating: number, order: number): ReviewReplyTemplateItem => ({ id, label: id, text: "Treść", minRating, maxRating, order });
+        const { matching, other } = splitTemplatesForRating([t("b", 4, 5, 1), t("a", 4, 5, 0), t("low", 1, 3, 2)], 5);
+        expect(matching.map((x) => x.id)).toEqual(["a", "b"]);
+        expect(other.map((x) => x.id)).toEqual(["low"]);
+    });
+
+    it("walidacja formułki: nazwa, treść i zakres ocen", () => {
+        expect(validateReplyTemplate({ label: "  Krótko  ", text: "Dziękujemy!", minRating: 4, maxRating: 5 })).toEqual({ value: { label: "Krótko", text: "Dziękujemy!", minRating: 4, maxRating: 5 } });
+        expect(validateReplyTemplate({ label: "X", text: "Dziękujemy!", minRating: 4, maxRating: 5 })).toHaveProperty("error");
+        expect(validateReplyTemplate({ label: "Krótko", text: "Hej", minRating: 4, maxRating: 5 })).toHaveProperty("error");
+        expect(validateReplyTemplate({ label: "Krótko", text: "Dziękujemy!", minRating: 5, maxRating: 3 })).toHaveProperty("error");
+        expect(validateReplyTemplate({ label: "Krótko", text: "Dziękujemy!", minRating: 0, maxRating: 6 })).toHaveProperty("error");
     });
 });

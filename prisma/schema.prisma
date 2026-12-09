@@ -510,6 +510,21 @@ model Review {
   @@index([isApproved])
 }
 
+/// Gotowa odpowiedź na opinię (Opinie i FAQ → Formułki); {imie} i {barber} są wstawiane przy wyborze
+model ReviewReplyTemplate {
+  id        String   @id @default(cuid())
+  label     String
+  text      String
+  /// Zakres ocen, przy których formułka jest proponowana jako pierwsza
+  minRating Int      @default(1)
+  maxRating Int      @default(5)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([order])
+}
+
 model PublicFaqItem {
   id          String   @id @default(cuid())
   question    String

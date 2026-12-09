@@ -1,22 +1,28 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Check, EyeOff, MessageSquareReply, Star, Trash2 } from "lucide-react";
+import { Check, EyeOff, MessageSquareReply, MessageSquareX, Star, Trash2 } from "lucide-react";
 import { Avatar } from "@/lib/ui/Avatar";
 import { notify } from "@/lib/ui/notify";
 import { ConfirmDestructive } from "@/app/admin/_kit/ConfirmDestructive";
-import { REVIEW_REPLY_TEMPLATES, fillReviewTemplate } from "@/lib/cms/review-reply-templates";
-import { bulkApproveReviews, deleteReview, replyToReview, toggleReviewApproval, type AdminReviewItem } from "../actions";
+import { fillReviewTemplate, type ReviewReplyTemplateItem } from "@/lib/cms/review-reply-templates";
+import { bulkApproveReviews, deleteReview, deleteReviewReply, replyToReview, toggleReviewApproval, type AdminReviewItem } from "../actions";
+import { ReplyTemplatePicker } from "./ReplyTemplatePicker";
 
 type Filter = "PENDING" | "NO_REPLY" | "LOW" | "ALL";
 const dateFmt = new Intl.DateTimeFormat("pl-PL", { timeZone: "Europe/Warsaw", day: "2-digit", month: "2-digit", year: "numeric" });
 
-/** Moderacja opinii: publikacja, odpowiedź z szybkich szablonów, usuwanie. */
-export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewItem[] }) {
+/**
+ * Moderacja opinii: publikacja, odpowiedź (z formułki, edytowalnej do zapisu), usuwanie odpowiedzi i opinii.
+ * @param initialReviews - Opinie z autorami.
+ * @param templates - Formułki odpowiedzi z zakładki „Formułki”.
+ */
+export function ReviewsPanel({ initialReviews, templates }: { initialReviews: AdminReviewItem[]; templates: ReviewReplyTemplateItem[] }) {
     const [reviews, setReviews] = useState(initialReviews);
     const [filter, setFilter] = useState<Filter>(initialReviews.some((r) => !r.isApproved) ? "PENDING" : "NO_REPLY");
     const [drafts, setDrafts] = useState<Record<string, string>>({});
     const [toDelete, setToDelete] = useState<AdminReviewItem | null>(null);
+    const [replyToDelete, setReplyToDelete] = useState<AdminReviewItem | null>(null);
     const [isPending, startTransition] = useTransition();
 
     const counts = {
@@ -64,6 +70,21 @@ export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewIt
             notify.success("Odpowiedź opublikowana.");
         });
 
+    const confirmDeleteReply = async () => {
+        if (!replyToDelete) return;
+        const target = replyToDelete;
+        const res = await deleteReviewReply(target.id);
+        setReplyToDelete(null);
+        if (res.error) return void notify.error(res.error);
+        patch(target.id, { adminReply: null });
+        setDrafts((prev) => {
+            const next = { ...prev };
+            delete next[target.id];
+            return next;
+        });
+        notify.success("Odpowiedź usunięta.");
+    };
+
     const confirmDelete = async () => {
         if (!toDelete) return;
         const res = await deleteReview(toDelete.id);
@@ -106,7 +127,6 @@ export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewIt
                 <ul className="grid grid-cols-1 xl:grid-cols-2 gap-3">
                     {visible.map((r) => {
                         const draft = drafts[r.id] ?? r.adminReply ?? "";
-                        const templates = REVIEW_REPLY_TEMPLATES.filter((t) => t.forRatings.includes(r.rating));
                         return (
                             <li key={r.id} className={`rounded-2xl border p-4 space-y-3 min-w-0 ${r.isApproved ? "border-surface-container-high bg-surface-container" : "border-warning-border bg-warning-bg/30"}`}>
                                 <header className="flex items-start justify-between gap-3">
@@ -131,23 +151,16 @@ export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewIt
                                 {r.comment && <p className="text-sm text-on-surface whitespace-pre-wrap">{r.comment}</p>}
 
                                 <div className="space-y-2">
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {templates.map((t) => (
-                                            <button
-                                                key={t.id}
-                                                type="button"
-                                                onClick={() =>
-                                                    setDrafts((prev) => ({
-                                                        ...prev,
-                                                        [r.id]: fillReviewTemplate(t.text, { firstName: r.user.firstName, barberName: r.barber.name }),
-                                                    }))
-                                                }
-                                                className="min-h-11 px-2.5 rounded-xl border border-surface-container-high bg-surface-input text-xs text-on-surface hover:border-primary/50 cursor-pointer"
-                                            >
-                                                {t.label}
-                                            </button>
-                                        ))}
-                                    </div>
+                                    <ReplyTemplatePicker
+                                        templates={templates}
+                                        rating={r.rating}
+                                        onPick={(t) =>
+                                            setDrafts((prev) => ({
+                                                ...prev,
+                                                [r.id]: fillReviewTemplate(t.text, { firstName: r.user.firstName, barberName: r.barber.name }),
+                                            }))
+                                        }
+                                    />
                                     <label className="sr-only" htmlFor={`reply-${r.id}`}>Odpowiedź salonu</label>
                                     <textarea
                                         id={`reply-${r.id}`}
@@ -163,6 +176,11 @@ export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewIt
                                     <button type="button" onClick={() => saveReply(r)} disabled={isPending || draft.trim().length < 3 || draft === r.adminReply} className={`${btn} bg-primary text-on-primary`}>
                                         <MessageSquareReply className="w-4 h-4" aria-hidden /> {r.adminReply ? "Zapisz odpowiedź" : "Odpowiedz"}
                                     </button>
+                                    {r.adminReply && (
+                                        <button type="button" onClick={() => setReplyToDelete(r)} disabled={isPending} className={`${btn} bg-surface-input border border-surface-container-high text-on-surface hover:text-danger`}>
+                                            <MessageSquareX className="w-4 h-4" aria-hidden /> Usuń odpowiedź
+                                        </button>
+                                    )}
                                     <button type="button" onClick={() => toggleApproval(r)} disabled={isPending} className={`${btn} bg-surface-input border border-surface-container-high text-on-surface`}>
                                         {r.isApproved ? <EyeOff className="w-4 h-4" aria-hidden /> : <Check className="w-4 h-4" aria-hidden />}
                                         {r.isApproved ? "Ukryj" : "Opublikuj"}
@@ -177,6 +195,15 @@ export function ReviewsPanel({ initialReviews }: { initialReviews: AdminReviewIt
                 </ul>
             )}
 
+            <ConfirmDestructive
+                isOpen={Boolean(replyToDelete)}
+                onClose={() => setReplyToDelete(null)}
+                onConfirm={confirmDeleteReply}
+                title="Usuń odpowiedź"
+                description="Odpowiedź salonu zniknie ze strony. Opinia klienta zostaje."
+                confirmButtonText="Usuń odpowiedź"
+                isDestructive
+            />
             <ConfirmDestructive
                 isOpen={Boolean(toDelete)}
                 onClose={() => setToDelete(null)}
