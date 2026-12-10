@@ -58,9 +58,9 @@ Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik bar
 
 ### Na telefonie
 
-| Strona główna | Rezerwacja | Moje wizyty | Profil |
+| Strona główna | Rezerwacja | Portfolio | Profil |
 |---|---|---|---|
-| ![Strona główna](docs/screenshots/home-mobile.webp) | ![Rezerwacja](docs/screenshots/reservations-mobile.webp) | ![Moje wizyty](docs/screenshots/appointments-mobile.webp) | ![Profil](docs/screenshots/profile-mobile.webp) |
+| ![Strona główna](docs/screenshots/home-mobile.webp) | ![Rezerwacja](docs/screenshots/reservations-mobile.webp) | ![Portfolio](docs/screenshots/portfolio-mobile.webp) | ![Profil](docs/screenshots/profile-mobile.webp) |
 
 ### Panel administratora
 
@@ -83,21 +83,26 @@ Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik bar
 - Płatność online przez Stripe (BLIK, Przelewy24, karta) lub w salonie; potwierdzenie z plikiem `.ics` i linkiem do Google Calendar.
 - Przekładanie i odwoływanie wizyt z automatycznym zwrotem płatności online.
 - Lista oczekujących na zwolniony termin.
-- Klub VIP: subskrypcje z limitami korzyści, promocja na pierwszy miesiąc, portal klienta Stripe.
+- Klub VIP: subskrypcje z limitami korzyści, promocja na pierwszy miesiąc, zmiana pakietu od kolejnego okresu, portal klienta Stripe.
+- Saldo pakietu VIP w cenniku i kreatorze rezerwacji: oznaczenia usług w pakiecie i informacja, z której puli zostanie rozliczona wizyta.
 - Profil: historia wizyt, opinie, preferowany barber, wiadomości i zgłoszenia do salonu, zgody marketingowe.
+- Regulamin i polityka prywatności w PDF, podmieniane przez salon w panelu.
 </details>
 
 <details>
 <summary><b>Panel administratora</b></summary>
 
 - Kalendarz dnia, tygodnia i miesiąca z kolumną dla każdego barbera, przenoszenie wizyt, wizyty telefoniczne i walk-in.
+- Pulpit dnia: wolne okna barberów dla walk-inów, wizyty do rozliczenia i klienci z ryzykiem nieobecności.
 - Grafiki tygodniowe, wyjątki dla pojedynczych dni (także dodatkowy dzień pracy), urlopy z akceptacją, blokady terminów i dni wolne salonu.
 - Usługi z indywidualnymi cenami i czasami dla barberów, pakiety, dodatki, promocje i kody rabatowe.
 - Kasa: płatność gotówką, kartą, BLIK-iem lub dzielona, rabat ręczny, napiwki, zwroty, zamknięcie zmiany kasowej.
 - Raporty obrotu, prowizje barberów ze stawką z dnia transakcji, zestawienia wypłat (PDF/CSV).
 - Baza klientów z kartą klienta, polityka nieobecności (no-show), rejestr nadużyć.
-- Kampanie e-mail z grupami odbiorców, przypomnienia o wizytach, moderacja opinii, FAQ i portfolio.
-- Role i uprawnienia sprawdzane po stronie serwera, dziennik zdarzeń, eksport i anonimizacja danych (RODO).
+- Kampanie e-mail z grupami odbiorców, przypomnienia o wizytach, moderacja opinii z edytowalnymi formułkami odpowiedzi, FAQ i portfolio.
+- Powiadomienia w aplikacji dla klientów i personelu (rezerwacje, zmiany grafiku, opinie, pakiet VIP, kasa).
+- Role i uprawnienia sprawdzane po stronie serwera (także widoczność finansów), dziennik zdarzeń, eksport i anonimizacja danych (RODO).
+- Na wypadek awarii: plan dnia do druku lub PDF, wyłącznik rezerwacji online i telefon salonu na stronach błędu.
 </details>
 
 <details>
@@ -105,7 +110,8 @@ Dostępność terminów liczy jedna reguła (godziny otwarcia salonu, grafik bar
 
 - „Mój fotel”: kolejka wizyt na dziś, rozpoczęcie i zakończenie wizyty, tryb pełnoekranowy na tablet.
 - Karta strzyżenia klienta (długości, broda, kosmetyk do stylizacji, notatki).
-- Rozliczenie przy fotelu z napiwkiem, zmiana usług w trakcie wizyty.
+- Rozliczenie przy fotelu z napiwkiem, zmiana usług w trakcie wizyty, zakończenie opłaconej wizyty jednym dotknięciem.
+- Napiwek dopisany po rozliczeniu i zgłoszenie korekty rachunku do administratora.
 - Własny grafik, wnioski urlopowe, zarobki dnia, portfolio prac.
 </details>
 
@@ -145,14 +151,14 @@ flowchart LR
 
 ## Uruchomienie lokalne
 
-Wymagania: Node.js 20+, projekt Supabase, konto Stripe (tryb testowy).
+Wymagania: Node.js 20+, projekt Supabase z publicznymi bucketami Storage `avatars`, `services`, `portfolio` i `documents`, konto Stripe (tryb testowy).
 
 ```bash
 git clone https://github.com/Purpel2/barber-booking-app.git
 cd barber-booking-app
 npm install
 cp .env.example .env    # uzupełnij wartości
-npx prisma migrate deploy
+npm run db:update      # migracje bazy i klient Prisma
 npm run dev
 ```
 
@@ -193,7 +199,7 @@ npm run test:e2e     # testy end-to-end (Playwright)
 npm run check:ui     # spójność interfejsu (kolory, fonty, kontrolki)
 ```
 
-Ponad 170 plików testów jednostkowych i 26 zestawów testów end-to-end: rezerwacje i dostępność, płatności i zwroty, prowizje, uprawnienia, RODO, dostępność interfejsu.
+Ponad 180 plików testów jednostkowych i 26 zestawów testów end-to-end: rezerwacje i dostępność, płatności i zwroty, prowizje, uprawnienia, RODO, dostępność interfejsu.
 
 ## Struktura projektu
 
