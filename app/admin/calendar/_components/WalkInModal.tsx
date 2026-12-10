@@ -22,25 +22,6 @@ interface WalkInModalProps {
     onSuccess: (barberId: string) => void;
 }
 
-const LAST_SERVICES_KEY = "freshcut.walkin.lastServices";
-
-function readLastServices(): string[] {
-    try {
-        const raw = window.localStorage.getItem(LAST_SERVICES_KEY);
-        const parsed: unknown = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
-    } catch {
-        return [];
-    }
-}
-
-function writeLastServices(ids: string[]) {
-    try {
-        window.localStorage.setItem(LAST_SERVICES_KEY, JSON.stringify(ids));
-    } catch {
-    }
-}
-
 function waitLabel(minutes: number): string {
     if (minutes <= 0) return "Teraz";
     if (minutes < 60) return `za ${minutes} min`;
@@ -51,8 +32,8 @@ function waitLabel(minutes: number): string {
 
 /**
  * Szybki walk-in: usługi → najbliższy wolny barber → jedno kliknięcie (lub Enter).
- * Ścieżka domyślna to 2 akcje: otwarcie (klawisz K) + Enter, bo ostatnio wybrane usługi
- * są zapamiętywane, a lista barberów liczy się automatycznie.
+ * Okno otwiera się bez wybranej usługi, żeby nie zapisać przez pomyłkę usługi z poprzedniej wizyty;
+ * lista wolnych barberów liczy się po wybraniu usług.
  */
 export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
     const [services, setServices] = useState<WalkInServiceOption[]>([]);
@@ -90,17 +71,13 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
             .then((list) => {
                 if (!alive) return;
                 setServices(list);
-                const remembered = readLastServices().filter((id) => list.some((s) => s.id === id));
-                const initial = remembered.length > 0 ? remembered : list[0] ? [list[0].id] : [];
-                setSelectedServiceIds(initial);
-                void search(initial);
             })
             .catch(() => alive && notify.error("Nie udało się pobrać listy usług."))
             .finally(() => alive && setIsLoadingServices(false));
         return () => {
             alive = false;
         };
-    }, [search]);
+    }, []);
 
     const toggleService = (id: string) => {
         const next = selectedServiceIds.includes(id)
@@ -129,7 +106,6 @@ export function WalkInModal({ isOpen, onClose, onSuccess }: WalkInModalProps) {
                     void search(selectedServiceIds);
                     return;
                 }
-                writeLastServices(selectedServiceIds);
                 const barberName = availability?.candidates.find((c) => c.barberId === barberId)?.barberName;
                 notify.success(`Walk-in zapisany: ${barberName ?? "barber"}, ${time}.`);
                 onSuccess(barberId);

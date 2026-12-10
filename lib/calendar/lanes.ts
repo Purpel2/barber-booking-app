@@ -56,3 +56,18 @@ export function layoutLanes(items: LaneInput[], maxLanes = 3): { slots: Map<stri
     flush();
     return { slots, clusters };
 }
+
+/**
+ * Tory kalendarza z odwołanymi wizytami: aktywne wizyty układają się normalnie, a odwołane nie zajmują toru.
+ * Odwołana wizyta jest ukryta, gdy nachodzi na aktywną; w przeciwnym razie zajmuje wąski pasek przy prawej krawędzi,
+ * żeby reszta komórki pozwalała dodać nową wizytę na tę godzinę.
+ */
+export function layoutLanesWithCancelled(items: (LaneInput & { cancelled: boolean })[], maxLanes = 3): { slots: Map<string, LaneSlot>; clusters: LaneCluster[] } {
+    const active = items.filter((i) => !i.cancelled);
+    const result = layoutLanes(active, maxLanes);
+    for (const c of items.filter((i) => i.cancelled)) {
+        const overlapsActive = active.some((a) => c.startMinute < a.endMinute && c.endMinute > a.startMinute);
+        result.slots.set(c.id, overlapsActive ? { lane: 0, laneCount: 1, hidden: true } : { lane: 2, laneCount: 3, hidden: false });
+    }
+    return result;
+}

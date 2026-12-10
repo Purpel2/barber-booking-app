@@ -71,6 +71,8 @@ export function createIcsDataUrl(params: {
  * Funkcja parseWarsawTimeToUTC konwertuje podaną datę i godzinę w strefie czasowej Warszawy na obiekt Date w formacie UTC.
  * @param dateStr - Data w formacie "YYYY-MM-DD".
  * @param timeStr - Czas w formacie "HH:mm".
+ * Różnica stref jest normalizowana do ±12 h, więc godziny tuż przed północą (gdy w Warszawie jest już kolejny dzień
+ * względem UTC) dają poprawny instant, a nie przesunięty o dobę.
  * @returns Zwraca obiekt Date reprezentujący podaną datę i godzinę w formacie UTC.
  */
 export function parseWarsawTimeToUTC(dateStr: string, timeStr: string): Date {
@@ -89,6 +91,8 @@ export function parseWarsawTimeToUTC(dateStr: string, timeStr: string): Date {
     const warsawHour = Number(parts.find((p) => p.type === "hour")?.value || 0) % 24;
     const warsawMinute = Number(parts.find((p) => p.type === "minute")?.value || 0);
 
-    const diffMinutes = (warsawHour * 60 + warsawMinute) - (h * 60 + min);
+    let diffMinutes = (warsawHour * 60 + warsawMinute) - (h * 60 + min);
+    if (diffMinutes < -720) diffMinutes += 1440;
+    else if (diffMinutes > 720) diffMinutes -= 1440;
     return new Date(refDate.getTime() - diffMinutes * 60 * 1000);
 }

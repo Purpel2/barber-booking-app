@@ -10,7 +10,7 @@ import { AppointmentCard } from "./AppointmentCard";
 import { OutOfAxisBand } from "./OutOfAxisBand";
 import { BlockOverlay, blocksForDay } from "./BlockOverlay";
 import { buildTimelineSlots, isMinuteInTimeline, isOutsideOpening, minuteToOffset, partitionByAxis, timeStringToMinute } from "@/lib/calendar/timeline";
-import { layoutLanes } from "@/lib/calendar/lanes";
+import { layoutLanesWithCancelled } from "@/lib/calendar/lanes";
 import { isoDayOfWeekFromKey } from "@/lib/settings/opening-hours-shared";
 import { getMinutesFromDate } from "@/lib/time-utils";
 import { useNowMinute } from "./useNowMinute";
@@ -41,7 +41,7 @@ export function WeekGrid({ data, colorMode, onSelectAppointment, onCellClick, on
             const dayStr = format(day, "yyyy-MM-dd");
             const dayAppointments = data.appointments.filter((apt) => isSameDay(new Date(apt.startTime), day));
             const parts = partitionByAxis(dayAppointments, startOf, data.timeline);
-            const lanes = layoutLanes(parts.inside.map((a) => ({ id: a.id, startMinute: startOf(a), endMinute: endOf(a) })), MAX_LANES);
+            const lanes = layoutLanesWithCancelled(parts.inside.map((a) => ({ id: a.id, startMinute: startOf(a), endMinute: endOf(a), cancelled: a.status === "CANCELLED" })), MAX_LANES);
             const opening = data.openingHours?.find((h) => h.dayOfWeek === isoDayOfWeekFromKey(dayStr));
             return { day, dayStr, parts, lanes, opening };
         });

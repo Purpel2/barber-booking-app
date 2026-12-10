@@ -9,7 +9,7 @@ import { SLOT_HEIGHT } from "./types";
 import { AppointmentCard } from "./AppointmentCard";
 import { OutOfAxisBand } from "./OutOfAxisBand";
 import { BlockOverlay, blocksForDay } from "./BlockOverlay";
-import { layoutLanes } from "@/lib/calendar/lanes";
+import { layoutLanesWithCancelled } from "@/lib/calendar/lanes";
 import { isoDayOfWeekFromKey } from "@/lib/settings/opening-hours-shared";
 import { getMinutesFromDate } from "@/lib/time-utils";
 import { buildTimelineSlots, isMinuteInTimeline, isOutsideOpening, minuteToOffset, partitionByAxis, timeStringToMinute } from "@/lib/calendar/timeline";
@@ -57,8 +57,8 @@ export function DayGrid({
             (a) => getMinutesFromDate(new Date(a.startTime)),
             data.timeline
         );
-        const lanes = layoutLanes(
-            parts.inside.map((a) => ({ id: a.id, startMinute: getMinutesFromDate(new Date(a.startTime)), endMinute: getMinutesFromDate(new Date(a.endTime)) || 1440 })),
+        const lanes = layoutLanesWithCancelled(
+            parts.inside.map((a) => ({ id: a.id, startMinute: getMinutesFromDate(new Date(a.startTime)), endMinute: getMinutesFromDate(new Date(a.endTime)) || 1440, cancelled: a.status === "CANCELLED" })),
             3
         );
         return { barber, parts, lanes };

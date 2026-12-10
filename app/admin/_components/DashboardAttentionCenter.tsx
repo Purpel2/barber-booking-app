@@ -114,8 +114,8 @@ export function DashboardAttentionCenter({ items, onCheckout }: DashboardAttenti
                                                             </button>
                                                         )}
                                                         {target.clientId && (
-                                                            <Link href={`/admin/users/${target.clientId}`} className={actionButtonClass} aria-label={`Karta klienta: ${target.label}`}>
-                                                                <UserRound className="w-3.5 h-3.5 text-primary" aria-hidden /> Karta
+                                                            <Link href={`/admin/users/${target.clientId}`} className={actionButtonClass} aria-label={`Profil klienta: ${target.label}`}>
+                                                                <UserRound className="w-3.5 h-3.5 text-primary" aria-hidden /> Profil
                                                             </Link>
                                                         )}
                                                     </>
