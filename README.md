@@ -151,7 +151,7 @@ flowchart LR
 
 ## Uruchomienie lokalne
 
-Wymagania: Node.js 20+, projekt Supabase z publicznymi bucketami Storage `avatars`, `services`, `portfolio` i `documents`, konto Stripe (tryb testowy).
+Wymagania: Node.js 22.12+, projekt Supabase z publicznymi bucketami Storage `avatars`, `services`, `portfolio` i `documents`, konto Stripe (tryb testowy).
 
 ```bash
 git clone https://github.com/Purpel2/barber-booking-app.git
